@@ -4,7 +4,7 @@
 <link rel="preconnect" href="https://script.google.com"><link rel="preconnect" href="https://script.googleusercontent.com">
 <script>/* 처음 열기 자료(todoBoot)를 화면 코드(약 150KB)를 읽기 전에 먼저 요청(2026-12-14, 주식점수 LITE_P·순위컷 __GK와 같음).
    TDA.post = 서버 부르기: 연결 끊김·배포 중·HTTP 오류·못 읽는 응답이면 1.5초 뒤 두 번 더(once면 한 번만: 쓰기는 다시 보내면 두 번 적힐 수 있음). TDA.B = 판 번호(build.py가 넣음) */
-var TDA={B:'84c18742',boot:null,post:function(fn,args,u,k,once){var n=0;function one(){n++;
+var TDA={B:'7c7d8e37',boot:null,post:function(fn,args,u,k,once){var n=0;function one(){n++;
   return fetch(u,{method:'POST',body:JSON.stringify({k:k,fn:fn,args:args||[]})}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.text();})
     .then(function(s){try{return JSON.parse(s);}catch(e){throw new Error('응답을 못 읽음: '+s.replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim().slice(0,60));}})
     .catch(function(e){if(!once&&n<3)return new Promise(function(z){setTimeout(z,1500);}).then(one);throw new Error(String(e&&e.message||e)+(n>1?' ('+n+'번 시도)':''));});}
@@ -32,8 +32,14 @@ button{font-family:inherit;cursor:pointer}
 .rf{border:0;background:var(--s);color:var(--t2);border-radius:12px;width:26px;height:22px;font-size:13px;margin-left:6px;padding:0;vertical-align:middle}.rf.spin{animation:sp 1s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
 .lnk{display:flex;gap:5px;justify-content:flex-end;margin-top:4px}.lnk a{font-size:11.5px;color:var(--c1);text-decoration:none;background:var(--s);border-radius:12px;padding:3px 9px;font-weight:600}
 .err{background:var(--errb);color:var(--errt);font-size:12px;border-radius:8px;padding:8px 10px;margin:8px 0 0;line-height:1.45}.err button{margin-left:6px;font-size:12px;border:0;border-radius:10px;padding:3px 9px;background:var(--s);color:var(--t1)}
-.tabs{display:flex;gap:3px;margin:10px -2px 10px;padding:0 2px}.tabs button{flex:1 1 0;min-width:0;font-size:13px;border:0;border-radius:16px;padding:7px 0;background:var(--s);color:var(--t2)}.tabs button.on{background:var(--t1);color:var(--s);font-weight:600}
+.tabs{display:flex;gap:3px;margin:10px -2px 10px;padding:0 2px}.tabs button{flex:1 1 0;min-width:0;font-size:min(13px,3.3vw);white-space:nowrap;overflow:hidden;letter-spacing:-.3px;border:0;border-radius:16px;padding:7px 0;background:var(--s);color:var(--t2)}.tabs button.on{background:var(--t1);color:var(--s);font-weight:600}
 .card{background:var(--s);border-radius:12px;padding:12px 13px;margin-bottom:10px}
+/* 답장 탭(2026-12-19 사용자): 견적서·거래명세서 고르기·마감전, 첨부 파일 이름 → 제목, 복사·붙여넣기 단추 */
+.rpk{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:8px 0 10px}.rpk button{border:0;border-radius:14px;padding:6px 12px;font-size:13px;background:var(--bg);color:var(--t2)}.rpk button.on{background:var(--t1);color:var(--s);font-weight:600}
+.rpk label{display:flex;align-items:center;gap:4px;font-size:13px;margin-left:4px;cursor:pointer}.rpk input{width:17px;height:17px;margin:0}
+.rpl{font-size:12px;color:var(--t2);margin:10px 0 4px;font-weight:600}.rpf{font-size:13px;width:100%}.rpn{font-size:12px;color:var(--t2);margin-top:4px;word-break:break-all}
+.rpr{display:flex;gap:6px;align-items:flex-start}.rpr input,.rpr textarea{flex:1;min-width:0;box-sizing:border-box;font:inherit;font-size:14px;border:1px solid var(--grid);border-radius:8px;padding:8px 9px;background:var(--bg);color:var(--t1)}
+.rpr textarea{min-height:260px;resize:vertical;line-height:1.5}.rpr button{flex:0 0 auto;border:0;border-radius:8px;padding:8px 10px;font-size:12.5px;font-weight:600;background:var(--bg);color:var(--c1);white-space:nowrap}
 .hd{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:2px}.hd b{font-size:14.5px;white-space:nowrap}.hd span{font-size:11.5px;color:var(--t2);text-align:right}.hd.red b{color:var(--neg)}
 .addb{display:flex;gap:8px;margin:0 0 10px}.addb button{flex:1;font-size:14px;font-weight:600;border:1px dashed var(--c1);color:var(--c1);background:var(--s);border-radius:10px;padding:10px}
 .tiles{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:10px}.tile{background:var(--s);border-radius:12px;padding:9px 10px;min-width:0;cursor:pointer}.tile small{font-size:10.5px;color:var(--t2);display:block;line-height:1.3}.tile b{display:block;font-size:16px;margin-top:2px}.tile .x{font-size:11px;color:var(--t2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
@@ -445,6 +451,31 @@ function moPick(){var used=MO.map(function(m){return hexHue(m.color);}).filter(f
   return hslHex(best,85,89);}
 function isDark(){try{return matchMedia('(prefers-color-scheme: dark)').matches;}catch(e){return false;}}
 function moBg(c){var h=hexHue(c);if(!isFinite(h))return '';return isDark()?'background:hsl('+Math.round(h)+',30%,25%);color:var(--t1)':'background:'+c+';color:#1f1f1f';}
+// ---------- 답장 탭(2026-12-19 사용자) ----------
+// 견적서·거래명세서(기본 견적서)·마감전 체크, 첨부 파일 → 파일 이름(확장자 뺌)을 '첨부 제목' 칸에, 제목·본문 복사, 제목은 클립보드 붙여넣기도.
+// 서버에 안 보내고 이 기기에만(td_rp). 칸을 칠 때는 다시 그리지 않음(커서 그대로).
+var RP={k:'견적서',pre:false,fn:'',ft:'',ti:'',bd:''};try{var rp0=JSON.parse(LS.getItem('td_rp')||'null');if(rp0)for(var rk in RP)if(rp0[rk]!=null)RP[rk]=rp0[rk];}catch(e){}
+function rpSave(){try{LS.setItem('td_rp',JSON.stringify(RP));}catch(e){}}
+function drawRp(){var kb=function(k){return '<button data-rp="k:'+k+'"'+(RP.k===k?' class="on"':'')+'>'+k+'</button>';};
+  return '<div class="card"><div class="hd"><b>답장</b><span>이 기기에만 저장</span></div>'+
+    '<div class="rpk">'+kb('견적서')+kb('거래명세서')+'<label><input type="checkbox" id="rp_pre"'+(RP.pre?' checked':'')+'>마감전</label></div>'+
+    '<div class="rpl">첨부 파일</div><input type="file" id="rp_file" class="rpf"><div class="rpn">'+(RP.fn?esc(RP.fn):'파일을 고르면 이름을 아래 칸에 적어요')+'</div>'+
+    '<div class="rpl">첨부 제목</div><div class="rpr"><input id="rp_ft" value="'+esc(RP.ft)+'" placeholder="첨부 파일 이름"></div>'+
+    '<div class="rpl">제목</div><div class="rpr"><input id="rp_ti" value="'+esc(RP.ti)+'" placeholder="제목"><button data-rp="cp:ti">복사</button><button data-rp="ps:ti">붙여넣기</button></div>'+
+    '<div class="rpl">본문</div><div class="rpr"><textarea id="rp_bd" placeholder="본문">'+esc(RP.bd)+'</textarea><button data-rp="cp:bd">복사</button></div></div>';}
+function rpCopy(t){var ok=function(){toast('복사했어요');},old=function(){var a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();
+    var r=false;try{r=document.execCommand('copy');}catch(e){}a.remove();toast(r?'복사했어요':'복사 못 했어요');};
+  if(!t){toast('복사할 내용이 없어요');return;}if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok,old);else old();}
+function rpAct(v){var p=v.split(':');
+  if(p[0]==='k'){RP.k=p[1];rpSave();render();}
+  else if(p[0]==='cp')rpCopy(RP[p[1]]);
+  else if(p[0]==='ps'){if(!(navigator.clipboard&&navigator.clipboard.readText)){toast('이 브라우저는 붙여넣기를 못 해요');return;}
+    navigator.clipboard.readText().then(function(t){t=String(t||'').replace(/\s*[\r\n]+\s*/g,' ').trim();if(!t){toast('클립보드가 비었어요');return;}RP.ti=t;rpSave();var e=$('rp_ti');if(e)e.value=t;toast('붙여넣었어요');},function(){toast('클립보드를 못 읽었어요(권한)');});}}
+app.addEventListener('click',function(e){var b=e.target.closest('[data-rp]');if(b)rpAct(b.dataset.rp);});
+app.addEventListener('input',function(e){var id=e.target.id,m={rp_ft:'ft',rp_ti:'ti',rp_bd:'bd'}[id];if(m){RP[m]=e.target.value;rpSave();}});
+app.addEventListener('change',function(e){var id=e.target.id;
+  if(id==='rp_pre'){RP.pre=e.target.checked;rpSave();}
+  else if(id==='rp_file'){var f=e.target.files&&e.target.files[0];if(!f)return;RP.fn=f.name;RP.ft=f.name.replace(/\.[^.]+$/,'');rpSave();render();}});
 function drawMo(){var two=MOCOL!=='1',n=MO.length,h='';
   h+='<div class="card"><div class="hd"><b>메모</b><span><button class="mot" data-w="moc">'+(two?'▥ 두 단':'▤ 한 단')+'</button></span></div>';
   h+='<div class="mog'+(two?' two':'')+'">'+(n?moPane(MO[0])+(n>1?moPane(MO[1]):'<div class="mop new" data-w="mon:1">＋ 새 메모</div>'):'<div class="mop new all" data-w="mon:0">＋ 메모 쓰기</div>')+'</div></div>';
@@ -693,7 +724,7 @@ function head(){var p=ymdP(TODAY),tz=B&&B.tz&&B.tz!=='KST'?B.tz:'KST';
   return '<div class="top"><h1>할 일</h1><div class="r"><span>'+p[1]+'월 '+p[2]+'일 ('+WD[wd(TODAY)]+') · '+esc(tz)+'</span><a class="lk" href="../household/">📒 가계부</a><a class="lk" href="/stock-score/journal.html">📈 매매일지</a><button class="rf" data-act="srch" aria-label="검색">🔍</button><button class="rf'+(LOADING?' spin':'')+'" data-act="reload" aria-label="새로 불러오기">↻</button>'+
     '</div></div>'+
     (ERR?'<div class="err">'+esc(ERR)+(/키/.test(ERR)?'<button data-act="rekey">주소·키 다시 입력</button>':'<button data-act="reload">다시 불러오기</button>')+'</div>':'')+
-    '<div class="tabs">'+[['today','오늘'],['cal','달력'],['dd','디데이'],['pr','생리'],['dy','일기'],['mo','메모'],['all','전체']].map(function(t){return '<button data-tab="'+t[0]+'"'+(TAB===t[0]?' class="on"':'')+'>'+t[1]+'</button>';}).join('')+'</div>';}
+    '<div class="tabs">'+[['today','오늘'],['cal','달력'],['dd','디데이'],['pr','생리'],['dy','일기'],['mo','메모'],['all','전체'],['rp','답장']].map(function(t){return '<button data-tab="'+t[0]+'"'+(TAB===t[0]?' class="on"':'')+'>'+t[1]+'</button>';}).join('')+'</div>';}
 function tile(cls,lab,big,sub,at){return '<div class="tile '+cls+'" '+at+'><small>'+lab+'</small><b>'+big+'</b><span class="x">'+esc(sub)+'</span></div>';}
 function drawToday(){var T=TODAY,P=ymdP(T),y=P[0],m=P[1],M0=dayOf(y,m,1),M1=dayOf(y,m,mlen(y,m)),h='';
   var st=nextStock(),mat=null,up=ddUp();HH.mats.forEach(function(r){var x=matDay(r);if(x!=null&&x>=T&&(!mat||x<mat.x))mat={x:x,r:r};});
@@ -896,9 +927,10 @@ function render(){var y0=window.scrollY;app.querySelectorAll('.mop[data-w]').for
   var dk=function(d){var u=d.querySelector('summary');return TAB+'|'+(u?u.textContent.replace(/[\d,]+/g,'#'):'');},dopen={};app.querySelectorAll('details').forEach(function(d){dopen[dk(d)]=d.open;});   // 접어 둔 칸(예정 줄·휴장 등)을 열어 뒀으면 다시 그려도 그대로(2026-12-16 사용자)
   render0();app.querySelectorAll('details').forEach(function(d){var k=dk(d);if(dopen[k]!==undefined)d.open=dopen[k];});
   app.querySelectorAll('.mop[data-w]').forEach(function(d){if(PSCR[d.dataset.w])d.scrollTop=PSCR[d.dataset.w];});if(window.scrollY!==y0)window.scrollTo(0,y0);}
-var WIDE=matchMedia('(min-width:1000px)').matches;window.addEventListener('resize',function(){var w=matchMedia('(min-width:1000px)').matches;if(w!==WIDE){WIDE=w;if(TAB==='today'||!/^(cal|dd|pr|all|dy|mo)$/.test(TAB))render();}});   // 오늘 탭은 PC·폰 배치가 달라 넘을 때 다시 그림
-function render0(){if(!B){app.innerHTML=head()+'<div class="card empty">'+(LOADING?'불러오는 중…':'자료가 없어요')+'</div>';return;}
-  app.innerHTML=head()+(TAB==='cal'?drawCal():TAB==='dd'?drawDD():TAB==='pr'?drawPr():TAB==='all'?drawAll():TAB==='dy'?drawDy():TAB==='mo'?drawMo():drawToday());
+var WIDE=matchMedia('(min-width:1000px)').matches;window.addEventListener('resize',function(){var w=matchMedia('(min-width:1000px)').matches;if(w!==WIDE){WIDE=w;if(TAB==='today'||!/^(cal|dd|pr|all|dy|mo|rp)$/.test(TAB))render();}});   // 오늘 탭은 PC·폰 배치가 달라 넘을 때 다시 그림
+function render0(){if(TAB==='rp'){app.innerHTML=head()+drawRp();return;}   // 답장 탭은 서버 자료 없이도
+  if(!B){app.innerHTML=head()+'<div class="card empty">'+(LOADING?'불러오는 중…':'자료가 없어요')+'</div>';return;}
+  app.innerHTML=head()+(TAB==='cal'?drawCal():TAB==='dd'?drawDD():TAB==='pr'?drawPr():TAB==='all'?drawAll():TAB==='dy'?drawDy():TAB==='mo'?drawMo():TAB==='rp'?drawRp():drawToday());
   var yy=app.querySelector('.ympk .yy'),yb=yy&&yy.querySelector('button.on');if(yb){var c=yy.getBoundingClientRect(),r=yb.getBoundingClientRect();yy.scrollLeft+=(r.left+r.width/2)-(c.left+c.width/2);}}
 function setTab(t){SCR[TAB]=window.scrollY;TAB=t;try{sessionStorage.setItem('td_tab',t);}catch(e){}render();window.scrollTo(0,SCR[t]||0);}
 
