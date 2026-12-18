@@ -9,7 +9,7 @@
 // ka = 쓰기(지금 찍기·산 값): 첫 시도만 keepalive(누르고 바로 화면을 닫아도 요청은 서버에 감, decoder-helper 기록 보내기와 같음).
 //      다시 시도할 땐 끔(keepalive로 Apps Script의 주소 넘김을 못 따라가는 브라우저가 있어도 두 번째에 받게. 서버 쪽 쓰기는 두 번 와도 같은 결과)
 // B = 판 번호(build.py --flight가 파일 내용으로 채움, version.txt와 비교해 새 판이면 새로 받음)
-var FL={T0:0,boot:null,B:'860f06b8',post:function(fn,args,u,k,ka){var n=0;function one(){n++;var t=performance.now();
+var FL={T0:0,boot:null,B:'078e7ccd',post:function(fn,args,u,k,ka){var n=0;function one(){n++;var t=performance.now();
   return fetch(u,{method:'POST',body:JSON.stringify({k:k,fn:fn,args:args||[]}),keepalive:!!ka&&n===1}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.text();})
     .then(function(s){var j;try{j=JSON.parse(s);}catch(e){throw new Error('응답을 못 읽음: '+s.replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim().slice(0,60));}if(j&&typeof j==='object'){j.sz=s.length;j.rt=performance.now()-t;j.n=n;}return j;})
     .catch(function(e){if(n<3)return new Promise(function(z){setTimeout(z,1500);}).then(one);throw new Error(String(e&&e.message||e)+(n>1?' ('+n+'번 시도)':''));});}
@@ -81,7 +81,6 @@ function kms(s){var m=String(s).match(/^(\d{4})-(\d{2})-(\d{2})(?: (\d{2}):(\d{2
 function kst(ms){var d=new Date(ms+9*3600e3);return d.getUTCFullYear()+'-'+('0'+(d.getUTCMonth()+1)).slice(-2)+'-'+('0'+d.getUTCDate()).slice(-2)+' '+('0'+d.getUTCHours()).slice(-2)+':'+('0'+d.getUTCMinutes()).slice(-2);}
 function nextGet(v){var gp=v.gplan||{},n=kst(Date.now());if(!v.has||!v.has.google||v.on===false)return '';if(String(v.now||'').slice(0,10)!==n.slice(0,10)||gp.k===null||gp.k===undefined)return '자정 뒤 정함';var hm=n.slice(11),at=(gp.at||[]).filter(function(x){return x>hm;})[0];return at?at+'~'+kst(kms(n.slice(0,10)+' '+at)+30*6e4).slice(11)+'쯤':'오늘 끝 · 내일 자정 뒤 정함';}   // 오늘 계획 칸 중 지금(KST) 뒤 첫 칸, 자동 실행은 칸보다 최대 30분 늦음
 function md(ms){var s=kst(ms);return (+s.slice(5,7))+'/'+(+s.slice(8,10));}
-function mdw(ymd){var t=kms(ymd),d=new Date(t+9*3600e3);return (d.getUTCMonth()+1)+'/'+d.getUTCDate()+'('+'일월화수목금토'[d.getUTCDay()]+')';}
 function call(fn,args,o){return FL.post(fn,args,U,K,o&&o.ka).then(function(j){if(!j||!j.ok){var e=new Error(j&&j.err==='badkey'?'키가 맞지 않아요.':(j&&j.err||'?'));e.srv=1;throw e;}return j.v;});}
 function f2(x){x=Math.max(0,x||0);return (x<1000?(x/1000).toFixed(2):(x/1000).toFixed(1))+'초';}
 function stamp(t){STAMP=t;var e=document.getElementById('flT');if(e)e.textContent=t;}
