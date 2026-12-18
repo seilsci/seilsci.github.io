@@ -67,7 +67,7 @@ def count(r, fetch):   # 셀 수 없으면(fetch 실패·origin/main 없음) Non
     name = os.path.basename(r)
     sp = next((v for k, v in SPLIT.items() if k.lower() == name.lower()), {})
     fmt = '--format=\x1e%at\x1f%an %ae\x1f%(trailers:key=Co-Authored-By,valueonly,separator=;)\x1f%cn\x1f%s\x1d'
-    out = git(r, '-c', 'core.quotepath=off', 'log', ref, '--no-merges', fmt, *(['--name-only'] if sp else []))
+    out = git(r, '-c', 'core.quotepath=off', 'log', ref, '--no-merges', fmt, *(['--name-only', '--no-renames'] if sp else []))   # --no-renames: 이름 바뀜 찾기는 파일 내용이 필요(Actions는 내용 없이 받음 → 중간에 멈춰 가계 106으로 잘림, 2026-12-19)
     new = lambda: defaultdict(lambda: [0, 0, 0, 0])
     days, sub = new(), {k: new() for k in sp}
     cx = CODEX.get(name, '')
