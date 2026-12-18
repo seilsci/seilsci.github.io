@@ -7,6 +7,6 @@
 - data.json(커밋 기록 자료) = Actions(.github/workflows/commit-stats.yml)와 각 저장소 notecheck 훅이 `tools/commit_stats.py`로 세어 자동으로 올림(제목 `commit-stats:`). Actions는 30분 사슬(환경 wait-30m의 Wait timer 30분이 켜져 있어야 함; GitHub 예약 cron은 하루 2~3번만 돌아 끊겼을 때 다시 잇기용). 수가 그대로면 안 올리고, 페이지 '갱신'은 마지막 성공 실행 시각(GitHub API)과 data.json 시각 중 늦은 것.
 
 ## 여기서 고치는 파일
-- index.html(첫 화면 = 커밋 기록): 고친 뒤 `python3 tools/page_ver.py index.html`(판 번호 → 열린 화면이 새 판으로) → 화면 오류 0 확인 → main.
+- index.html(첫 화면 = 커밋 기록): 고친 뒤 `python3 tools/page_ver.py index.html`(판 번호 → 열린 화면이 새 판으로) → `node tools/screen_check.js`(화면 오류 0, push 때 precheck 훅이 저절로 돌림) → main.
 - 방식·기록 규칙은 household-ledger CLAUDE.md와 같음(한국어로 짧게, 시각 KST, 개인정보·키·금액 넣지 않음, 새 페이지엔 화면 오류 상자). 기록은 household-ledger notes/13.
 - 커밋마다 한 일을 notes/작업기록.md 맨 아래에 `- YYYY-MM-DD HH:MM(KST): 요약(사용자 "말")` 한 줄로 같은 커밋에(자동 commit-stats 커밋은 빼고). 2026-12-18 사용자 "무언가 커밋을 하면 그때 한일을 요약해서 별도 파일에 기록을 날짜와 함께 남겨줘".
