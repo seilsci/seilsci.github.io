@@ -5,11 +5,20 @@
   /home/user(이 저장소의 부모) 아래 저장소들의 origin/main 기록을 KST 날짜별로 셈(merge 제외).
   저장소 목록은 정해 두지 않음: 옆 폴더 중 origin이 github.com/seilsci/… 이고 fetch(또는 origin/main)가 되는 것은 다 셈
   → 새 저장소가 생기면 자동으로 새 칸(2026-12-18 사용자 "새 저장소 생기면 자동으로 붙게"). GitHub에서 지운 옛 폴더(company-homepage 등)는 fetch가 안 돼 빠짐.
-  claude = 작성자나 Co-Authored-By에 claude가 있는 커밋. 여기 없는 저장소는 기존 data.json 값을 그대로 둠.
-  훅이 올리는 자동 커밋(제목 'commit-stats:')은 세지 않음.
-  하루 칸 = [전체, claude, 자동, codex]. 자동 = 봇(GitHub Actions)·PC 시험 결과 커밋, codex = CODEX 저장소의 그 날짜 전 Claude 아닌 커밋
-  (사용자 2026-12-18 "5월은 chatgpt codex"). 지금 화면은 전체 수만 씀(Claude 비율 카드는 12-18 뺌, 다시 쓰면 claude / (전체 − 자동 − codex)).
-통과 기준: data.json이 만들어지고 days 합 = 저장소별 total, 출력 줄의 '오늘' 수가 git log로 센 것과 같음.
+  여기 없는 저장소는 기존 data.json 값을 그대로 둠. 이 자료를 올리는 커밋(제목 'commit-stats:')은 아예 안 셈.
+  하루 칸 = [전체, claude, 자동, codex]. 화면 수 = 전체 − 자동 = 사용자가 시킨 일만 → 아무것도 안 시킨 날은 0
+  (2026-12-18 사용자 "내가 아무것도 안시키면 그날 커밋이 0이어야해 … 자동으로 쌓이는 커밋은 카운팅하지 않는거야",
+   "이번에만 그렇게 하는게 아니라 규칙으로 앞으로도 자동으로 걸러지게"). 커밋마다 kind()가 위에서부터 정함:
+    1. 제목 끝 '(자동)'·'(자동, …)' → 자동. 누가 올렸든 — 자동으로 커밋하는 프로그램·예약 작업은 이 표식을 붙임
+    2. Claude(작성자나 Co-Authored-By) → 셈(시킨 일)
+    3. 봇(이름·메일에 [bot]·github-actions) → 자동
+    4. 사람이 GitHub 웹에서 손으로(커미터 'GitHub': 업로드·웹 편집·PR 머지), CLAUDE_FROM 전 사람 커밋(Codex·직접) → 셈
+       (CODEX 저장소의 그 날짜 전이면 codex 칸, 사용자 "5월은 chatgpt codex")
+    5. 그 밖 = CLAUDE_FROM부터 사용자 이름으로 PC·API에서 올라온 Claude 아닌 커밋 → 자동(PC 시험·학습 결과, master.sh, 화면 저장 ghSave …).
+       이날부터 시키는 일은 모두 Claude로 하므로 제목이 무엇이든 프로그램이 올린 것 → 새 자동 프로그램이 생겨도 저절로 빠짐.
+  화면은 전체 − 자동만 씀(Claude 비율 카드는 12-18 뺌, 다시 쓰면 claude / (전체 − 자동 − codex)).
+통과 기준: data.json이 만들어지고 days 합 = 저장소별 total, 출력 줄의 '오늘' 수가 git log로 센 것과 같음,
+  Claude 커밋이 없는 날의 화면 수는 웹에서 손으로 한 커밋·CLAUDE_FROM 전 커밋뿐.
 """
 import json, os, re, subprocess, sys, datetime as dt
 from collections import defaultdict
@@ -19,7 +28,8 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 while not os.path.isdir(os.path.join(ROOT, '.git')) and os.path.dirname(ROOT) != ROOT: ROOT = os.path.dirname(ROOT)   # 이 파일이 든 저장소(stock-score tools/ 또는 seilsci.github.io tools/)
 BASE = os.path.dirname(ROOT)
 OUT = sys.argv[sys.argv.index('--out') + 1] if '--out' in sys.argv else os.path.join(ROOT, 'data.json')
-AUTO_SUBJ = ('시험 결과 (',)            # PC stock_exp.bat가 올리는 결과 커밋
+CLAUDE_FROM = '2026-11-18'   # 첫 Claude 커밋(디코더·VBA). 이날부터 사용자 이름으로 PC·API에서 올라온 Claude 아닌 커밋 = 프로그램(자동)
+AUTO_MARK = re.compile(r'\(자동(, [^)]*)?\)\s*$')   # 제목 끝 자동 표식: '…(자동)', '…(자동, Actions)'
 CODEX = {'seilsci-homepage': '2026-06-01'}   # 이 날짜 전 Claude 아닌 커밋은 ChatGPT Codex
 KST = dt.timezone(dt.timedelta(hours=9))
 
@@ -33,6 +43,14 @@ def repos():   # 옆 폴더 중 seilsci GitHub 저장소
         if os.path.isdir(os.path.join(r, '.git')) and re.search(r'github\.com[/:]seilsci/', git(r, 'remote', 'get-url', 'origin')): out.append(n)
     return out
 
+def kind(who, co, cn, s, d):   # 'claude' 시킨 일 · 'person' 사람이 직접 · 'auto' 안 셈 — 규칙은 맨 위 설명 1~5
+    # who = 작성자 '이름 메일', co = Co-Authored-By, cn = 커미터 이름(웹에서 손으로 하면 'GitHub', PC·API면 사용자 이름), s = 제목, d = KST 날짜
+    if AUTO_MARK.search(s): return 'auto'
+    if 'claude' in (who + co).lower(): return 'claude'
+    if '[bot]' in who or 'github-actions' in who.lower(): return 'auto'
+    if cn == 'GitHub' or d < CLAUDE_FROM: return 'person'
+    return 'auto'
+
 def count(r, fetch):   # 셀 수 없으면(fetch 실패·origin/main 없음) None
     if fetch:
         try:
@@ -40,16 +58,17 @@ def count(r, fetch):   # 셀 수 없으면(fetch 실패·origin/main 없음) Non
         except subprocess.TimeoutExpired: return None
     if not git(r, 'rev-parse', '-q', '--verify', 'origin/main').strip(): return None
     ref = 'origin/main'
-    out = git(r, 'log', ref, '--no-merges', '--format=%at\x1f%an %ae\x1f%(trailers:key=Co-Authored-By,valueonly,separator=;)\x1f%s\x1e')
+    out = git(r, 'log', ref, '--no-merges', '--format=%at\x1f%an %ae\x1f%(trailers:key=Co-Authored-By,valueonly,separator=;)\x1f%cn\x1f%s\x1e')
     days = defaultdict(lambda: [0, 0, 0, 0])
     cx = CODEX.get(os.path.basename(r), '')
     for rec in out.split('\x1e'):
         p = rec.strip('\n').split('\x1f')
-        if len(p) < 4 or not p[0].strip() or p[3].startswith('commit-stats:'): continue
+        if len(p) < 5 or not p[0].strip() or p[4].startswith('commit-stats:'): continue
         d = dt.datetime.fromtimestamp(int(p[0]), KST).strftime('%Y-%m-%d')
+        k = kind(p[1], p[2], p[3], p[4], d)
         days[d][0] += 1
-        if 'claude' in (p[1] + p[2]).lower(): days[d][1] += 1
-        elif '[bot]' in p[1] or p[3].startswith(AUTO_SUBJ): days[d][2] += 1
+        if k == 'claude': days[d][1] += 1
+        elif k == 'auto': days[d][2] += 1
         elif d < cx: days[d][3] += 1
     days = dict(sorted(days.items()))
     if git(r, 'rev-parse', '--is-shallow-repository').strip() == 'true' and days: days['_cut'] = next(iter(days))   # 얕은 받기: 이 날짜부터만 봄
@@ -92,7 +111,8 @@ def main():
         if cut: days = shallow_merge(data['repos'], name, days, cut)
         data['repos'][name] = {'days': days}
         t = [sum(v[i] for v in days.values()) for i in range(4)]
-        print(f"{name:24} 누적 {t[0]:4}  오늘 {days.get(today, [0])[0]:3}  claude {t[1]:4}  자동 {t[2]:3}  codex {t[3]:3}")
+        print(f"{name:24} 누적 {t[0]:4}  오늘 {days.get(today, [0])[0]:3}  claude {t[1]:4}  자동 {t[2]:3}  codex {t[3]:3}"
+              f"  사람 {t[0] - t[1] - t[2] - t[3]:3}  → 화면 {t[0] - t[2]:4}")
     case_merge(data['repos'], {n for n, d in zip(names, res) if d is not None})
     os.makedirs(os.path.dirname(OUT) or ".", exist_ok=True)
     s = json.dumps(data, ensure_ascii=False, separators=(',', ':'))
