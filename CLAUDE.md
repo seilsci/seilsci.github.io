@@ -4,7 +4,7 @@
 
 ## 여기서 직접 고치지 않는 파일
 - household/·todo/·flight/ = household-ledger 저장소 `tools/pages/build.py` 결과(원본·시험·올리기는 그쪽 CLAUDE.md, `tools/pages/ship.sh`).
-- commits/data.json = 각 저장소 notecheck 훅이 `tools/commit_stats.py`로 세어 자동으로 올림(제목 `commit-stats:`).
+- commits/data.json = Actions(.github/workflows/commit-stats.yml, 1시간마다, Secrets STATS_TOKEN이 있으면 비공개 저장소까지)와 각 저장소 notecheck 훅이 `tools/commit_stats.py`로 세어 자동으로 올림(제목 `commit-stats:`).
 
 ## 여기서 고치는 파일
 - commits/index.html(커밋 기록 화면): 고친 뒤 `python3 tools/page_ver.py commits/index.html`(판 번호 → 열린 화면이 새 판으로) → 화면 오류 0 확인 → main.
