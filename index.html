@@ -33,7 +33,7 @@ th,td{padding:5px 3px;border-bottom:1px solid var(--line);text-align:right;white
 th{color:var(--mut);font-weight:600;font-size:11px;vertical-align:bottom}th i{display:block;width:8px;height:8px;border-radius:2px;margin:0 0 3px auto}
 thead{position:sticky;top:0;background:var(--card)}tr.tot td{font-weight:700;color:var(--fg)}tr.tot:last-child td{border-bottom:2px solid var(--line)}
 #tip{font-size:12px;color:var(--mut);min-height:18px;margin-top:6px}
-.err{color:#c0392b}.err button{margin-left:8px}
+#tb.sm th,#tb.sm td{padding:5px 1px}#tb th{font-size:.85em}.err{color:#c0392b}.err button{margin-left:8px}
 </style>
 </head>
 <body><div class="wrap">
@@ -43,8 +43,9 @@ thead{position:sticky;top:0;background:var(--card)}tr.tot td{font-weight:700;col
 <div class="card tw"><table id="tb"></table></div>
 </div>
 <script>
-function fitLeg(){ var l=document.getElementById('leg'),f=10.5; l.style.fontSize=''; while(f>9&&l.firstChild&&l.offsetHeight>l.firstChild.offsetHeight*1.5){ f-=.5; l.style.fontSize=f+'px'; } }   // 범례가 넘치면 글자를 줄여 한 줄로(2026-12-18 S25 추가로 두 줄)
-var R=[['seilsci.github.io','커밋','#d4568a'],['household-ledger','가계','#2f6db5'],['stock-score','주식','#c0392b'],['decoder-helper','디코','#e08e0b'],['seilsci-homepage','세일','#2a9d8f'],['galaxy-ko','순위','#7b5ea7'],['seil-ledger-appscript','업무','#8c6d46'],['seil-bizautomation-vba','VBA','#6b7a8f'],['Galaxy25-update','S25','#3a9bd9']];
+function fitLeg(){ var l=document.getElementById('leg'),f=10.5; l.style.fontSize=''; l.style.gap=''; while(f>7&&l.firstChild&&l.offsetHeight>l.firstChild.offsetHeight*1.5){ f-=.5; l.style.fontSize=f+'px'; if(f<9) l.style.gap='2px 1px'; } }   // 범례가 넘치면 글자를 줄여 한 줄로(2026-12-18 S25, 2026-12-19 항공 추가로 두 줄 → 7px까지)
+function fitTbl(){ var w=document.querySelector('.tw'),t=document.getElementById('tb'),f=13; t.style.fontSize=''; t.classList.remove('sm'); while(f>8.5&&w.scrollWidth>w.clientWidth){ f-=.5; t.style.fontSize=f+'px'; if(f<11) t.classList.add('sm'); } }   // 표가 폭을 넘으면 글자·칸 여백을 줄여 가로 스크롤 없이(2026-12-19 사용자 "글자를 줄여서 한줄에 나오게")
+var R=[['seilsci.github.io','커밋','#d4568a'],['household-ledger','가계','#2f6db5'],['stock-score','주식','#c0392b'],['decoder-helper','디코','#e08e0b'],['seilsci-homepage','세일','#2a9d8f'],['galaxy-ko','순위','#7b5ea7'],['seil-ledger-appscript','업무','#8c6d46'],['seil-bizautomation-vba','VBA','#6b7a8f'],['Galaxy25-update','S25','#3a9bd9'],['flight-tracker','항공','#7cb342']];
 // 이름·색을 정해 둔 저장소. data.json에 새 저장소가 생기면 저장소 이름 그대로 + 남은 색으로 자동으로 붙음(이름은 여기에 한 줄 넣으면 바뀜)
 var XC=['#d4568a','#3a9bd9','#9c8f2a','#5a5fcf','#c46a2b','#2e8b57','#a04fb0','#7f8c3a'];
 function addNew(){ var have={}; R.forEach(function(r){ have[r[0]]=1; }); var i=0; caseMerge();
@@ -93,6 +94,7 @@ function draw(){
   days.slice().reverse().forEach(function(d){ var t=tot(d); if(!t) return;
     h+='<tr><td>'+(d.slice(0,4)==today.slice(0,4)?d.slice(5):d.slice(2))+'</td>'+T.map(function(r){ var n=day(r[0],d)[0]; return '<td>'+(n||'')+'</td>'; }).join('')+'<td><b>'+t+'</b></td></tr>'; });
   document.getElementById('tb').innerHTML=h+'</tbody>';
+  fitTbl();
 }
 document.getElementById('rng').innerHTML=[[30,'30일'],[90,'90일'],[0,'전체']].map(function(a){ return '<button data-r="'+a[0]+'"'+(a[0]==RNG?' class="on"':'')+'>'+a[1]+'</button>'; }).join('');
 document.getElementById('rng').onclick=function(e){ var b=e.target.closest('button'); if(!b) return; RNG=+b.dataset.r;
@@ -126,7 +128,7 @@ function load(){ ckRun(); var old=null; try{ old=JSON.parse(localStorage.getItem
 load();
 // 새 판 확인(가계부 household/와 같은 방식): 옆의 version.txt가 이 파일의 판(PB, tools/dev/page_ver.py가 넣음)과 다르면 옛 파일(폰이 복원한 탭·브라우저 캐시)
 // → 파일을 새로 받아 새로고침(같은 판으로는 한 번만: 무한 새로고침 없음). 돌아왔을 때 5분 지났으면 자료(data.json)도 새로 받아 다시 그림.
-var PB='026fad2e'; var VCK=0, LAST=Date.now();
+var PB='67ccab9a'; var VCK=0, LAST=Date.now();
 function fresh(){ fetch(location.href,{cache:'reload'}).then(function(){ location.reload(); },function(){ location.reload(); }); }
 function verCheck(){ if(location.protocol==='file:'||Date.now()-VCK<30000) return; VCK=Date.now();
   fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){ return r.ok?r.text():''; }).then(function(t){ t=String(t||'').trim();
