@@ -59,7 +59,7 @@ function draw(){
   var all=0; R.forEach(function(r){ var d=(D.repos[r[0]]||{days:{}}).days; for(var k in d) all+=d[k][0]; });
   document.getElementById('kpi').innerHTML=[[all.toLocaleString(),'누적'],[tot(today),'오늘'],[tot(kst(1)),'어제']]
     .map(function(a){ return '<div><span>'+a[1]+'</span><b>'+a[0]+'</b></div>'; }).join('');
-  document.getElementById('upd').textContent='시작 '+first+' · 갱신 '+D.updated+' KST';
+  document.getElementById('upd').textContent='시작 '+first+' · 갱신 '+updT()+' KST';
   var days=[]; var st=RNG?addDay(today,-RNG+1):first; for(var d=st;d<=today;d=addDay(d,1)) days.push(d);
   var max=1; days.forEach(function(d){ max=Math.max(max,tot(d)); });
   var c=document.getElementById('chart'),W=Math.max(300,(RW=c.clientWidth)||880),H=Math.round(Math.min(260,Math.max(180,W*.45))),L=26,B=18,bw=(W-L)/days.length,s='';
@@ -99,17 +99,25 @@ function pill(t,click){ var e=document.getElementById('csPill'); if(!t){ if(e) e
 function show(d){ D=d; addNew(); order(); draw(); }
 function got(p){ return p.then(function(d){ var t=JSON.stringify(d), o=null; try{ o=localStorage.getItem('cs_data'); localStorage.setItem('cs_data',t); }catch(e){}
     var same=D&&JSON.stringify(D.repos)===JSON.stringify(d.repos);
-    if(same&&t!==o){ D.updated=d.updated; var u=document.getElementById('upd'); u.textContent=u.textContent.replace(/갱신 .* KST$/,'갱신 '+d.updated+' KST'); }
+    if(same&&t!==o){ D.updated=d.updated; updSet(); }
     else if(!D||t!==o) show(d); pill(''); }).catch(function(e){
     if(D){ pill('최신 자료를 못 받음 · 눌러서 다시',function(){ pill('↻ 최신 확인 중'); got(fetchJ('data.json')); }); return; }
     document.getElementById('upd').innerHTML='<span class="err">자료를 못 받음('+String(e.message||e)+')<button onclick="load()">다시 불러오기</button></span>'; }); }
-function load(){ var old=null; try{ old=JSON.parse(localStorage.getItem('cs_data')||'null'); }catch(e){}
+// 마지막 확인 시각(2026-12-18 사용자 "1시간마다 갱신된다고 하지 않았나?"): 수가 그대로면 Actions가 data.json을 안 올려 '갱신'이 옛 시각으로 남음
+// → commit-stats의 마지막 성공 실행이 끝난 시각(공개 저장소라 키 없이 GitHub API 1번)이 더 늦으면 그걸 씀. 못 받으면 data.json 시각 그대로.
+var CK='';
+function updT(){ return CK>D.updated?CK:D.updated; }
+function updSet(){ var u=document.getElementById('upd'); if(D&&u) u.textContent=u.textContent.replace(/갱신 .* KST$/,'갱신 '+updT()+' KST'); }
+function ckRun(){ fetch('https://api.github.com/repos/seilsci/seilsci.github.io/actions/workflows/commit-stats.yml/runs?status=success&per_page=1')
+  .then(function(r){ return r.ok?r.json():null; }).then(function(j){ var r=j&&j.workflow_runs&&j.workflow_runs[0]; if(!r||!r.updated_at) return;
+    CK=new Date(new Date(r.updated_at).getTime()+9*36e5).toISOString().slice(0,16).replace('T',' '); updSet(); }).catch(function(){}); }
+function load(){ ckRun(); var old=null; try{ old=JSON.parse(localStorage.getItem('cs_data')||'null'); }catch(e){}
   if(old&&old.repos&&!D){ show(old); pill('↻ 최신 확인 중'); }
   got(P_D||fetchJ('data.json')); P_D=null; }
 load();
 // 새 판 확인(가계부 household/와 같은 방식): 옆의 version.txt가 이 파일의 판(PB, tools/dev/page_ver.py가 넣음)과 다르면 옛 파일(폰이 복원한 탭·브라우저 캐시)
 // → 파일을 새로 받아 새로고침(같은 판으로는 한 번만: 무한 새로고침 없음). 돌아왔을 때 5분 지났으면 자료(data.json)도 새로 받아 다시 그림.
-var PB='9f453a77'; var VCK=0, LAST=Date.now();
+var PB='91566756'; var VCK=0, LAST=Date.now();
 function fresh(){ fetch(location.href,{cache:'reload'}).then(function(){ location.reload(); },function(){ location.reload(); }); }
 function verCheck(){ if(location.protocol==='file:'||Date.now()-VCK<30000) return; VCK=Date.now();
   fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){ return r.ok?r.text():''; }).then(function(t){ t=String(t||'').trim();
@@ -117,7 +125,7 @@ function verCheck(){ if(location.protocol==='file:'||Date.now()-VCK<30000) retur
     try{ if(sessionStorage.getItem('csBuild')===t) return; sessionStorage.setItem('csBuild',t); }catch(e){ return; }
     fresh(); }).catch(function(){}); }
 function back(){ if(document.visibilityState==='hidden') return; verCheck();
-  if(Date.now()-LAST>300000){ LAST=Date.now(); pill('↻ 최신 확인 중'); got(fetchJ('data.json')); } }
+  if(Date.now()-LAST>300000){ LAST=Date.now(); pill('↻ 최신 확인 중'); got(fetchJ('data.json')); ckRun(); } }
 document.addEventListener('visibilitychange',back); addEventListener('focus',back);
 addEventListener('pageshow',function(e){ if(e.persisted){ VCK=0; LAST=0; back(); } });
 verCheck();

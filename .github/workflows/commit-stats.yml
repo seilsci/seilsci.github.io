@@ -1,18 +1,38 @@
-# 커밋 기록(data.json)을 1시간마다 셈 — 어느 Claude 세션·PC·사람이 올렸든 맞춤(notecheck 훅은 훅이 있는 세션에서만 돎).
-# 언제: 2026-12-18 사용자 "왜 갱신이 안돼? 훅이 일안하는듯" → "Actions로 1시간마다 세게 해줘".
-# 필요한 Secret: STATS_TOKEN(읽기 전용 fine-grained 토큰, seilsci 저장소 전부 Contents: Read). 없으면 공개 저장소만 세고 비공개는 지난 값 그대로.
+# 커밋 기록(data.json)을 30분마다 셈 — 어느 Claude 세션·PC·사람이 올렸든 맞춤(notecheck 훅은 훅이 있는 세션에서만 돎).
+# 언제: 2026-12-18 사용자 "Actions로 1시간마다 세게 해줘" → 같은 날 "근본 원인을 확인하고 해결해줘".
+# 원인: GitHub 예약(cron)은 '되는 만큼'만 돎. 이 계정 실측: galaxy-ko 매시 예약이 45일 동안 하루 2~3번(11%), 여기도 첫날 8번 중 1번.
+#   cron을 촘촘히 해도 그대로라 예약에 기대지 않음 → 사슬: 세고 나면 다음 실행을 걸고(workflow_dispatch는 GITHUB_TOKEN으로도 새 실행이 생김),
+#   다음 실행은 환경 wait-30m의 대기 시간(Wait timer 30분)만큼 기다렸다가 셈. 기다리는 동안은 러너를 안 써서 요금·부담 없음(공개 저장소).
+#   cron은 사슬이 끊겼을 때 다시 잇는 용도. 손으로: Actions → commit-stats → Run workflow(바로 셈, 사슬도 이 실행이 이어받음).
+# 사슬은 늘 하나: 이 실행보다 새 실행이나 아직 기다리는 실행이 있으면 다음을 안 걸음(그쪽이 이음).
+#   사슬 실행인데 25분을 안 기다렸으면(환경에 Wait timer가 없음) 다음을 안 걸어 쉬지 않고 도는 일 없음 → 그땐 예전처럼 cron만.
+# 필요한 설정(한 번, 사용자): Settings → Environments → wait-30m → Wait timer 체크·30 → Save protection rules.
+#   (환경은 첫 실행 때 저절로 생김. 대기는 공개 저장소에서만 무료로 됨 — 비공개 저장소엔 이 방법을 못 씀)
+# STATS_TOKEN(선택, 읽기 전용 fine-grained 토큰, Contents: Read): 있으면 그걸로 저장소 목록·받기. 12/18 실행은 없이도 비공개(household-ledger 등)까지
+#   받아짐(까닭 미확인). 못 받은 저장소는 지난 값 그대로.
 # 세는 법은 tools/commit_stats.py(옆 폴더의 저장소를 셈) — 여기선 저장소를 기록만(파일 없이, --filter=tree:0) 받아 옆에 둠.
-# 수가 그대로면 안 올림. 올리는 커밋 제목 'commit-stats:'은 세지 않음. 손으로: Actions → commit-stats → Run workflow.
+# 수가 그대로면 안 올림(페이지는 '갱신'에 이 실행의 마지막 성공 시각을 씀). 올리는 커밋 제목 'commit-stats:'은 세지 않음.
 name: commit-stats
+run-name: ${{ inputs.chain == '1' && 'commit-stats (30분 사슬)' || 'commit-stats' }}
 on:
-  schedule: [{ cron: '7,37 * * * *' }]   # 30분마다: GitHub 예약 실행은 자주 늦거나 빠짐(12/18 첫날 6시간에 1번만 돎) → 촘촘히 걸어 1시간 안엔 갱신되게
+  schedule: [{ cron: '7,37 * * * *' }]   # 사슬이 끊겼을 때 다시 잇기(예약은 자주 빠짐)
   workflow_dispatch:
-permissions: { contents: write }
-concurrency: { group: commit-stats, cancel-in-progress: false }
+    inputs:
+      chain: { description: '사슬 실행(30분 기다렸다 셈) — 손으로 돌릴 땐 비워 둠', required: false, default: '' }
+permissions: { contents: write, actions: write }
 jobs:
+  wait:   # 사슬 실행만: 환경 wait-30m의 대기 시간만큼 기다림(러너 안 씀)
+    if: inputs.chain == '1'
+    runs-on: ubuntu-latest
+    environment: wait-30m
+    steps:
+      - run: echo "30분 기다림 끝"
   count:
+    needs: wait
+    if: ${{ !cancelled() && needs.wait.result != 'failure' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    concurrency: { group: commit-stats, cancel-in-progress: false }
     steps:
       - uses: actions/checkout@v4
         with: { path: '${{ github.event.repository.name }}', fetch-depth: 0 }
@@ -26,7 +46,7 @@ jobs:
             L=$(gh api 'user/repos?affiliation=owner&per_page=100' --jq '.[] | select(.owner.login=="seilsci") | .name')
             H="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$T" | base64 -w0)"
           else
-            echo "STATS_TOKEN 없음 → 공개 저장소만 셈"; L=$(gh api 'users/seilsci/repos?per_page=100' --jq '.[].name'); H=""
+            echo "STATS_TOKEN 없음"; L=$(gh api 'users/seilsci/repos?per_page=100' --jq '.[].name'); H=""
           fi
           for n in $L; do
             [ "$n" = "$SELF" ] && continue
@@ -46,3 +66,22 @@ jobs:
             sleep 5
           done
           exit 1
+  next:   # 다음 사슬 실행 걸기(세기가 실패해도 사슬은 이어 감, 손으로 취소한 실행은 안 이음)
+    needs: [wait, count]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      R: ${{ github.repository }}
+      ME: ${{ github.run_id }}
+      CHAIN: ${{ inputs.chain }}
+    steps:
+      - run: |
+          if [ "$CHAIN" = 1 ]; then
+            c=$(gh api "repos/$R/actions/runs/$ME" --jq .created_at); el=$(( $(date +%s) - $(date -d "$c" +%s) ))
+            if [ "$el" -lt 1500 ]; then echo "::warning::30분 대기가 안 걸림(${el}초) — Settings → Environments → wait-30m → Wait timer 30. 사슬 멈춤(cron만)"; exit 0; fi
+          fi
+          n=$(gh api "repos/$R/actions/workflows/commit-stats.yml/runs?per_page=30" --jq "[.workflow_runs[] | select(.id != $ME and .status != \"completed\" and (.id > $ME or (.status | IN(\"queued\",\"waiting\",\"pending\",\"requested\"))))] | length")
+          if [ "$n" -gt 0 ]; then echo "다른 실행 ${n}개가 이어 감 → 안 걸음"; exit 0; fi
+          gh api -X POST "repos/$R/actions/workflows/commit-stats.yml/dispatches" -f ref=main -f 'inputs[chain]=1' && echo "다음 사슬 실행 걸음(30분 뒤 셈)"

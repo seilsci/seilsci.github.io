@@ -4,7 +4,7 @@
 
 ## 여기서 직접 고치지 않는 파일
 - household/·todo/·flight/ = household-ledger 저장소 `tools/pages/build.py` 결과(원본·시험·올리기는 그쪽 CLAUDE.md, `tools/pages/ship.sh`).
-- data.json(커밋 기록 자료) = Actions(.github/workflows/commit-stats.yml, 1시간마다, Secrets STATS_TOKEN이 있으면 비공개 저장소까지)와 각 저장소 notecheck 훅이 `tools/commit_stats.py`로 세어 자동으로 올림(제목 `commit-stats:`).
+- data.json(커밋 기록 자료) = Actions(.github/workflows/commit-stats.yml)와 각 저장소 notecheck 훅이 `tools/commit_stats.py`로 세어 자동으로 올림(제목 `commit-stats:`). Actions는 30분 사슬(환경 wait-30m의 Wait timer 30분이 켜져 있어야 함; GitHub 예약 cron은 하루 2~3번만 돌아 끊겼을 때 다시 잇기용). 수가 그대로면 안 올리고, 페이지 '갱신'은 마지막 성공 실행 시각(GitHub API)과 data.json 시각 중 늦은 것.
 
 ## 여기서 고치는 파일
 - index.html(첫 화면 = 커밋 기록): 고친 뒤 `python3 tools/page_ver.py index.html`(판 번호 → 열린 화면이 새 판으로) → 화면 오류 0 확인 → main.
