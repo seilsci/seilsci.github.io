@@ -125,7 +125,7 @@ details.grp .tx{font-size:12.5px}
 <div class="modal" id="modal"><div class="sheet"><div class="sh-h"><button class="x" id="mx">✕</button><b id="mt"></b><div class="sh-sum" id="ms"></div><div class="chips" id="mc"></div></div><div class="sh-b" id="mb"></div></div></div>
 <script>
 (function(){
-  var ls=window.localStorage,U=ls.getItem('hh_u'),K=ls.getItem('hh_k'),HB='3c76e0b4';
+  var ls=window.localStorage,U=ls.getItem('hh_u'),K=ls.getItem('hh_k'),HB='d12b27d9';
   // 알림 글 + 단추: btn 1 = '주소·키 다시 입력'(키가 틀림), 2 = 앞에 '다시 불러오기'도(연결 실패는 대개 잠깐이라 주소·키는 그대로 두고 다시, 2026-12-14)
   function msg(t,btn){var bs='font-size:15px;padding:8px 14px;margin:0 8px 8px 0';
     document.body.insertAdjacentHTML('afterbegin','<div style="font:14px sans-serif;padding:16px;max-width:520px;margin:0 auto">'+t+(btn?'<p>'+(btn>1?'<button id="hhRl" style="'+bs+'">다시 불러오기</button>':'')+'<button id="hhRe" style="'+bs+'">주소·키 다시 입력</button></p>':'')+'</div>');
@@ -837,8 +837,10 @@ function subOpts(kind,cat,cur){var sel=document.getElementById('fSubSel'),inp=do
   sel.onchange=function(){if(sel.value==='__new'){inp.value='';inp.style.display='';inp.focus();}else{inp.value=sel.value;inp.style.display='none';}};}
 // 농협카드 할인(엑셀 농협 시트 C열과 같은 식): INT(금액×0.983+0.99). 새 거래만 적용(고치기·예정에서 고른 금액 그대로는 이미 할인된 금액)
 function nhAmt(a){return Math.floor(a*0.983+0.99);}
+// 할인된 금액 → 원래 금액(nhAmt로 그 값이 되는 금액, 보통 1개·가끔 2개)
+function nhOrig(b){var r=[],x0=Math.floor((b-0.99)/0.983)-2;for(var x=x0;x<x0+6;x++)if(x>0&&nhAmt(x)===b)r.push(x);return r;}
 function nhApply(c){var a=Number(String(c.amt).replace(/,/g,''));return !ED&&c.kind==='지출'&&c.pay==='농협카드'&&a>0&&a!==PLAMT;}
-function nhHint(){var h=document.getElementById('fNh');if(!h)return;var c=readForm();if(nhApply(c)){var a=Number(String(c.amt).replace(/,/g,''));h.style.color='var(--c1)';h.textContent='농협 할인 반영 → '+won(nhAmt(a))+'원으로 저장돼요 (식: 금액×0.983, 엑셀과 같음)';}else if(!ED&&PLAMT&&c.pay==='농협카드'&&Number(String(c.amt).replace(/,/g,''))===PLAMT){h.style.color='var(--c1)';h.textContent='예정 금액은 이미 농협 할인된 값이라 그대로 저장돼요 (금액을 바꾸면 그 금액에 할인)';}else h.textContent='';}
+function nhHint(){var h=document.getElementById('fNh');if(!h)return;var c=readForm();if(nhApply(c)){var a=Number(String(c.amt).replace(/,/g,''));h.style.color='var(--c1)';h.textContent='농협 할인 반영 → '+won(nhAmt(a))+'원으로 저장돼요 (식: 금액×0.983, 엑셀과 같음)';}else if(!ED&&PLAMT&&c.pay==='농협카드'&&Number(String(c.amt).replace(/,/g,''))===PLAMT){h.style.color='var(--c1)';var o=nhOrig(PLAMT);h.textContent='예정 금액은 이미 농협 할인된 값이라 그대로 저장돼요'+(o.length?' (원래 금액 '+o.map(won).join(' 또는 ')+'원 × 0.983)':'')+' · 금액을 바꾸면 그 금액에 할인';}else h.textContent='';}
 function restore(c){if(c.text)document.getElementById('fText').value=c.text;if(c.amt)document.getElementById('fAmt').value=c.amt;if(c.date)document.getElementById('fDate').value=c.date;if(c.memo)document.getElementById('fMemo').value=c.memo;if(c.text)hint();}
 // 현금 거래 ↔ 수시입출금 통장(메모 끝 '통장: 이름', 서버 accTagOf_와 같은 규칙)
 function cashAccs(){var A=D.accounts;if(!A||!A.head)return[];var H=A.head,ck=H.indexOf('종류'),cx=H.indexOf('만기'),cm=H.indexOf('자금');
