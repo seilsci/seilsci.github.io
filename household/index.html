@@ -125,7 +125,7 @@ details.grp .tx{font-size:12.5px}
 <div class="modal" id="modal"><div class="sheet"><div class="sh-h"><button class="x" id="mx">✕</button><b id="mt"></b><div class="sh-sum" id="ms"></div><div class="chips" id="mc"></div></div><div class="sh-b" id="mb"></div></div></div>
 <script>
 (function(){
-  var ls=window.localStorage,U=ls.getItem('hh_u'),K=ls.getItem('hh_k'),HB='0e8b237d';
+  var ls=window.localStorage,U=ls.getItem('hh_u'),K=ls.getItem('hh_k'),HB='3c76e0b4';
   // 알림 글 + 단추: btn 1 = '주소·키 다시 입력'(키가 틀림), 2 = 앞에 '다시 불러오기'도(연결 실패는 대개 잠깐이라 주소·키는 그대로 두고 다시, 2026-12-14)
   function msg(t,btn){var bs='font-size:15px;padding:8px 14px;margin:0 8px 8px 0';
     document.body.insertAdjacentHTML('afterbegin','<div style="font:14px sans-serif;padding:16px;max-width:520px;margin:0 auto">'+t+(btn?'<p>'+(btn>1?'<button id="hhRl" style="'+bs+'">다시 불러오기</button>':'')+'<button id="hhRe" style="'+bs+'">주소·키 다시 입력</button></p>':'')+'</div>');
@@ -742,7 +742,8 @@ function dropTx(row){row=Number(row);for(var om in OLD)if(OLD[om].some(function(
   for(var k in TXC)TXC[k]=TXC[k].filter(function(x){return x[10]!==row;}).map(function(x){if(x[10]>row){x=x.slice();x[10]--;}return x;});
   TXV++;if(DRAW[PAGE])DRAW[PAGE]();}
 function commaIn(el){el.oninput=null;el.onblur=function(){var n=el.value.replace(/[^\d-]/g,'');el.value=n&&n!=='-'?Number(n).toLocaleString():n;};}   // 입력 중에는 글자 그대로(커서가 끝으로 튀지 않게), 칸을 벗어날 때만 쉼표
-function openTx(ed,defDate){if(ed&&ed.row<0){toast('자동 계산 줄이에요 (월말 자산 주식 증감)');return;}ED=ed?Object.assign({},ed,{chk:{date:ed.date,text:ed.text,amt:ed.amt}}):null;if(defDate)F.date=defDate;openPop(ed?'거래 고치기':'거래 추가');
+var PLAMT=0;   // 예정 지출에서 고른 금액(이미 농협 할인된 값, 2026-12-18 사용자 "이중 할인"): 이 금액 그대로면 할인을 또 안 함
+function openTx(ed,defDate){PLAMT=0;if(ed&&ed.row<0){toast('자동 계산 줄이에요 (월말 자산 주식 증감)');return;}ED=ed?Object.assign({},ed,{chk:{date:ed.date,text:ed.text,amt:ed.amt}}):null;if(defDate)F.date=defDate;openPop(ed?'거래 고치기':'거래 추가');
   document.getElementById('ms').textContent=ed?('시트 '+ed.row+'행'+(ed.ok?'':' · 예정(확정 전)')):'시트 거래 탭 맨 아래에 한 줄 추가돼요';
   document.getElementById('mb').innerHTML='<div class="fm" id="inForm"></div>';drawForm();}
 // 예정 줄 고르기(2026-12-14 사용자): 새 거래 창에서 그 달의 확정 전 예정 지출·수입을 눌러 고르면 내용·금액·결제·분류가 채워짐(날짜는 그대로). 저장하면 같은 내용 확정 거래가 생겨 예정 줄은 사라짐
@@ -755,7 +756,7 @@ function planPick(){var L=document.getElementById('fPlanL');if(!L)return;if(!L.h
     L.innerHTML='<div class="plst">'+pl.map(function(t,i){return '<button type="button" class="prow" data-i="'+i+'"><span>'+esc(t[0].slice(5).replace('-','/')+' · '+t[2])+'</span><b>'+won(t[3])+'</b></button>';}).join('')+'</div>';
     L.querySelectorAll('.prow').forEach(function(b){b.onclick=function(){planFill(pl[Number(b.dataset.i)]);L.hidden=true;};});});}
 function planFill(t){var k=t[1],g=function(id){return document.getElementById(id);};
-  g('fText').value=t[2];g('fAmt').value=Number(t[3]).toLocaleString();if(t[12]&&g('fMemo'))g('fMemo').value=accStrip(t[12]);
+  PLAMT=Number(t[3])||0;g('fText').value=t[2];g('fAmt').value=Number(t[3]).toLocaleString();if(t[12]&&g('fMemo'))g('fMemo').value=accStrip(t[12]);
   var sb=function(id,v){var w=g(id);if(!w||!v)return;w.querySelectorAll('button').forEach(function(z){z.classList.toggle('on',z.dataset.v===v);});};
   if(k==='지출'){sb('fPay',t[4]);F.pay=t[4]||F.pay;}else{sb('fWho',t[5]||'기타');F.who=t[5]||'';}
   var fc=g('fCat');if(fc&&t[6]!==''&&t[6]!=null){fc.value=String(t[6]);if(fc.value!==String(t[6]))fc.value='__auto';subOpts(k,fc.value,t[7]||'');}
@@ -834,10 +835,10 @@ function subOpts(kind,cat,cur){var sel=document.getElementById('fSubSel'),inp=do
   sel.innerHTML='<option value="">자동 (빈칸)</option>'+l.map(function(x){return '<option value="'+esc(x)+'"'+(x===cur?' selected':'')+'>'+esc(x)+'</option>';}).join('')+'<option value="__new">직접 적기…</option>';
   inp.value=cur||'';inp.style.display='none';
   sel.onchange=function(){if(sel.value==='__new'){inp.value='';inp.style.display='';inp.focus();}else{inp.value=sel.value;inp.style.display='none';}};}
-// 농협카드 할인(엑셀 농협 시트 C열과 같은 식): INT(금액×0.983+0.99). 새 거래만 적용(고치기는 이미 할인된 금액)
+// 농협카드 할인(엑셀 농협 시트 C열과 같은 식): INT(금액×0.983+0.99). 새 거래만 적용(고치기·예정에서 고른 금액 그대로는 이미 할인된 금액)
 function nhAmt(a){return Math.floor(a*0.983+0.99);}
-function nhApply(c){return !ED&&c.kind==='지출'&&c.pay==='농협카드'&&Number(String(c.amt).replace(/,/g,''))>0;}
-function nhHint(){var h=document.getElementById('fNh');if(!h)return;var c=readForm();if(nhApply(c)){var a=Number(String(c.amt).replace(/,/g,''));h.style.color='var(--c1)';h.textContent='농협 할인 반영 → '+won(nhAmt(a))+'원으로 저장돼요 (식: 금액×0.983, 엑셀과 같음)';}else h.textContent='';}
+function nhApply(c){var a=Number(String(c.amt).replace(/,/g,''));return !ED&&c.kind==='지출'&&c.pay==='농협카드'&&a>0&&a!==PLAMT;}
+function nhHint(){var h=document.getElementById('fNh');if(!h)return;var c=readForm();if(nhApply(c)){var a=Number(String(c.amt).replace(/,/g,''));h.style.color='var(--c1)';h.textContent='농협 할인 반영 → '+won(nhAmt(a))+'원으로 저장돼요 (식: 금액×0.983, 엑셀과 같음)';}else if(!ED&&PLAMT&&c.pay==='농협카드'&&Number(String(c.amt).replace(/,/g,''))===PLAMT){h.style.color='var(--c1)';h.textContent='예정 금액은 이미 농협 할인된 값이라 그대로 저장돼요 (금액을 바꾸면 그 금액에 할인)';}else h.textContent='';}
 function restore(c){if(c.text)document.getElementById('fText').value=c.text;if(c.amt)document.getElementById('fAmt').value=c.amt;if(c.date)document.getElementById('fDate').value=c.date;if(c.memo)document.getElementById('fMemo').value=c.memo;if(c.text)hint();}
 // 현금 거래 ↔ 수시입출금 통장(메모 끝 '통장: 이름', 서버 accTagOf_와 같은 규칙)
 function cashAccs(){var A=D.accounts;if(!A||!A.head)return[];var H=A.head,ck=H.indexOf('종류'),cx=H.indexOf('만기'),cm=H.indexOf('자금');
