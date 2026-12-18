@@ -4,7 +4,7 @@
 <link rel="preconnect" href="https://script.google.com"><link rel="preconnect" href="https://script.googleusercontent.com">
 <script>/* 처음 열기 자료(todoBoot)를 화면 코드(약 150KB)를 읽기 전에 먼저 요청(2026-12-14, 항공권 FL.boot·주식점수 LITE_P·순위컷 __GK와 같음).
    TDA.post = 서버 부르기: 연결 끊김·배포 중·HTTP 오류·못 읽는 응답이면 1.5초 뒤 두 번 더(once면 한 번만: 쓰기는 다시 보내면 두 번 적힐 수 있음). TDA.B = 판 번호(build.py가 넣음) */
-var TDA={B:'324d70e9',boot:null,post:function(fn,args,u,k,once){var n=0;function one(){n++;
+var TDA={B:'92f0eaa3',boot:null,post:function(fn,args,u,k,once){var n=0;function one(){n++;
   return fetch(u,{method:'POST',body:JSON.stringify({k:k,fn:fn,args:args||[]})}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.text();})
     .then(function(s){try{return JSON.parse(s);}catch(e){throw new Error('응답을 못 읽음: '+s.replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim().slice(0,60));}})
     .catch(function(e){if(!once&&n<3)return new Promise(function(z){setTimeout(z,1500);}).then(one);throw new Error(String(e&&e.message||e)+(n>1?' ('+n+'번 시도)':''));});}
@@ -589,7 +589,7 @@ function sqCard(title,rows,hh){var w=document.createElement('div');w.id='plq';w.
   document.body.appendChild(w);w.addEventListener('click',function(e){e.stopPropagation();var b=e.target.closest('button');if(b||e.target===w)w.remove();});}
 function openPl(row){var r=null;HH.plan.forEach(function(q){if(+q[6]===row)r=q;});if(!r)return;var exp=r[1]==='지출';
   var w=document.createElement('div');w.id='plq';w.className='mdl';
-  w.innerHTML='<div class="lvb"><b>'+esc(r[1]||'')+' 예정 줄</b><label>날짜<input id="pl_d" type="date" value="'+esc(r[0])+'"></label><label>내용<input id="pl_t" value="'+esc(r[2])+'"></label><label>금액<input id="pl_a" inputmode="numeric" value="'+esc(String(r[3]))+'"></label>'+
+  w.innerHTML='<div class="lvb"><b>'+esc(r[1]||'')+' 예정 줄</b><label>날짜<input id="pl_d" type="date" max="9999-12-31" value="'+esc(r[0])+'"></label><label>내용<input id="pl_t" value="'+esc(r[2])+'"></label><label>금액<input id="pl_a" inputmode="numeric" value="'+esc(String(r[3]))+'"></label>'+
     (exp?'<label>결제<select id="pl_p">'+PLPAY.map(function(p){return '<option'+(p===String(r[4]||'')?' selected':'')+' value="'+p+'">'+(p||'(고정 이체)')+'</option>';}).join('')+'</select></label>':'')+
     '<label class="cb"><input id="pl_ok" type="checkbox" checked> 확정 (실제로 '+(exp?'나간':'들어온')+' 돈)</label><button type="button" data-v="rep" class="rpb">🔁 할 일로 매달 추가</button><div class="pb"><button data-v="del" class="dl">지우기</button><span></span><button data-v="no">취소</button><button data-v="save" class="y">저장</button></div></div>';
   document.body.appendChild(w);
@@ -947,7 +947,7 @@ function formHtml(){if(F.mode==='pr')return prForm();var f=F,x=parseD(f.date),h=
   if(!f.row&&!f.fromDd)h+='<div class="pick top2"><button data-f="mode:td"'+on(f.mode==='td')+'>할 일</button><button data-f="mode:dd"'+on(f.mode==='dd')+'>디데이</button></div>';
   h+='<label for="f_title">제목</label><input id="f_title" maxlength="120" autocomplete="off" value="'+esc(f.title)+'" placeholder="'+(f.mode==='td'?'예: 분리수거':'예: 결혼기념일')+'">';
   if(f.mode==='td'){
-    h+='<div class="two"><div><label for="f_date">'+(f.rep?'시작 날짜':'날짜')+(f.rep==='매년'&&f.lu?' (음력)':'')+'</label><input type="date" id="f_date" value="'+esc(f.date)+'"></div><div><label for="f_time">시각 (안 적어도 됨)</label><input type="time" id="f_time" value="'+esc(f.time)+'"></div></div>';
+    h+='<div class="two"><div><label for="f_date">'+(f.rep?'시작 날짜':'날짜')+(f.rep==='매년'&&f.lu?' (음력)':'')+'</label><input type="date" max="9999-12-31" id="f_date" value="'+esc(f.date)+'"></div><div><label for="f_time">시각 (안 적어도 됨)</label><input type="time" id="f_time" value="'+esc(f.time)+'"></div></div>';
     h+='<label>반복</label><div class="pick sm">'+[['','안 함'],['매일','매일'],['매주','매주'],['매월','매월'],['매년','매년'],['마다','N일·N주·N개월마다']].map(function(r){return '<button data-f="rep:'+r[0]+'"'+on(f.rep===r[0])+'>'+r[1]+'</button>';}).join('')+'</div>';
     if(f.rep==='매주')h+='<label>요일</label><div class="wkd">'+[1,2,3,4,5,6,0].map(function(w){return '<button data-f="wk:'+w+'"'+on(f.wk.indexOf(w)>=0)+'>'+WD[w]+'</button>';}).join('')+'</div>';
     if(f.rep==='매월'&&x!=null)h+='<label>매월 어느 날</label><div class="pick sm">'+monthOpts(x).map(function(o){return '<button data-f="ms:'+o[0]+'"'+on(f.ms===o[0])+'>'+esc(o[1])+'</button>';}).join('')+'</div>'+
@@ -961,15 +961,15 @@ function formHtml(){if(F.mode==='pr')return prForm();var f=F,x=parseD(f.date),h=
       ((f.evU==='개월'||f.evU==='년')?'<label>그 뒤 처음 오는 N째 요일로 (안 고르면 같은 날짜)</label><div class="wkd">'+[1,2,3,4,5,-1].map(function(n){return '<button data-f="evnth:'+n+'"'+on(f.evNth.indexOf(n)>=0)+'>'+(n>0?NTH[n-1]:'마지막')+'</button>';}).join('')+'</div>'+
         (f.evNth.length?'<div class="wkd mt6">'+[1,2,3,4,5,6,0].map(function(w){return '<button data-f="evw:'+w+'"'+on(f.evW===w)+'>'+WD[w]+'</button>';}).join('')+'</div>':''):'');
     if(f.rep)h+='<label>끝</label><div class="pick sm"><button data-f="endk:"'+on(!f.endK)+'>계속</button><button data-f="endk:d"'+on(f.endK==='d')+'>날짜까지</button><button data-f="endk:n"'+on(f.endK==='n')+'>횟수만큼</button></div>'+
-      (f.endK==='d'?'<input type="date" id="f_endd" class="mt6" value="'+esc(f.endD)+'">':f.endK==='n'?'<input type="number" id="f_endn" class="mt6" min="1" max="999" inputmode="numeric" placeholder="몇 번" value="'+esc(f.endN)+'">':'');
+      (f.endK==='d'?'<input type="date" max="9999-12-31" id="f_endd" class="mt6" value="'+esc(f.endD)+'">':f.endK==='n'?'<input type="number" id="f_endn" class="mt6" min="1" max="999" inputmode="numeric" placeholder="몇 번" value="'+esc(f.endN)+'">':'');
     h+='<div class="hint" id="f_hint">'+tdHint()+'</div>';
     var leads=[0,1,3,7,14,30];if(leads.indexOf(f.lead)<0)leads.push(f.lead);leads.sort(function(a,b){return a-b;});
     h+='<label>미리 보기 (오늘 할 일에 언제부터 보일지)</label><div class="pick sm">'+leads.map(function(n){return '<button data-f="lead:'+n+'"'+on(f.lead===n)+'>'+(n?n+'일 전':'당일')+'</button>';}).join('')+'</div>';
     h+='<div class="chk2"><label><input type="checkbox" id="f_carry"'+(f.carry?' checked':'')+'> 못 하면 다음 날에도 \'놓친 일\'로 남기기</label></div>';
   }else{
-    h+='<div class="two"><div><label for="f_date">날짜'+(f.lu?' (음력)':'')+'</label><input type="date" id="f_date" value="'+esc(f.date)+'"></div><div><label>&nbsp;</label><div class="chk2 in"><label><input type="checkbox" id="f_lu"'+(f.lu?' checked':'')+'> 음력</label><label><input type="checkbox" id="f_yr"'+(f.yr?' checked':'')+'> 매년</label></div></div></div>';
+    h+='<div class="two"><div><label for="f_date">날짜'+(f.lu?' (음력)':'')+'</label><input type="date" max="9999-12-31" id="f_date" value="'+esc(f.date)+'"></div><div><label>&nbsp;</label><div class="chk2 in"><label><input type="checkbox" id="f_lu"'+(f.lu?' checked':'')+'> 음력</label><label><input type="checkbox" id="f_yr"'+(f.yr?' checked':'')+'> 매년</label></div></div></div>';
     h+='<div class="chk2"><label><input type="checkbox" id="f_vac"'+(f.vac?' checked':'')+'> 휴가 (이 기간은 세일과학 영업일에서 뺌)</label></div>';
-    if(!f.lu)h+='<label for="f_dend">끝 날짜 (여러 날 일정이면, 달력에 길게 표시)</label><input type="date" id="f_dend" value="'+esc(f.end||'')+'">';
+    if(!f.lu)h+='<label for="f_dend">끝 날짜 (여러 날 일정이면, 달력에 길게 표시)</label><input type="date" max="9999-12-31" id="f_dend" value="'+esc(f.end||'')+'">';
     if(!f.yr)h+='<label>지난 날이면 어떻게 보일지</label><div class="pick sm">'+[['','D+날 수'],['며칠째','며칠째'],['년월일','몇 년 몇 개월 며칠']].map(function(o){return '<button data-f="disp:'+o[0]+'"'+on((f.disp||'')===o[0]||(o[0]===''&&f.disp==='D-day'))+'>'+o[1]+'</button>';}).join('')+'</div>';
     h+='<div class="hint" id="f_hint">'+ddHint()+'</div>';
   }
@@ -982,7 +982,7 @@ function openPr(p,x){var S=prStat();F={mode:'pr',row:0,chk:null,start:'',end:'',
   else{var s0=x!=null?x:TODAY;F.start=ymd(s0);F.end=ymd(s0+S.dur-1);}
   showForm();}
 function prForm(){var f=F,s0=parseD(f.start),e0=parseD(f.end),h='';
-  h+='<div class="two"><div><label for="f_ps">시작일</label><input type="date" id="f_ps" value="'+esc(f.start)+'"></div><div><label for="f_pe">종료일</label><input type="date" id="f_pe" value="'+esc(f.end)+'"></div></div>';
+  h+='<div class="two"><div><label for="f_ps">시작일</label><input type="date" max="9999-12-31" id="f_ps" value="'+esc(f.start)+'"></div><div><label for="f_pe">종료일</label><input type="date" max="9999-12-31" id="f_pe" value="'+esc(f.end)+'"></div></div>';
   h+='<label>기간</label><div class="pick sm">'+[3,4,5,6,7,8].map(function(n){return '<button data-f="plen:'+n+'"'+on(s0!=null&&e0!=null&&e0-s0+1===n)+'>'+n+'일</button>';}).join('')+'</div>';
   h+='<div class="hint" id="f_hint">'+prHint()+'</div>';
   h+='<label for="f_memo">메모</label><input id="f_memo" maxlength="200" autocomplete="off" value="'+esc(f.memo)+'">';
@@ -1135,6 +1135,7 @@ document.addEventListener('click',function(e){var al=e.target.closest('a[href]')
   else if(a.w)wAct(a.w);
   else if(a.pe){var q=PR.filter(function(z){return z.row===+a.pe;})[0];if(q)openPr(q);}});
 $('md').addEventListener('input',function(e){if(!F||F.mode==='imp')return;syncIn();if(e.target.id!=='f_date')upHint();});
+// 날짜 칸(type=date)엔 모두 max="9999-12-31": 연도 4자리 치면 월로, 월 2자리 치면 일로 넘어감(없으면 크롬은 연도 6자리까지 받음, 2026-12-18 사용자)
 // 날짜 칸은 연도를 치는 중에도 change가 나서(2 → 0002) 그때 다시 그리면 더 못 침 → 칸을 떠날 때 다시 그림(2026-12-18 사용자 "2035 입력")
 var DPEND=null;
 function fChg(id){if(F.mode==='pr'){if(id==='f_ps'){var ps=parseD(F.start),pe=parseD(F.end);if(ps!=null&&(!F.row||pe==null||pe<ps))F.end=ymd(ps+prStat().dur-1);}return true;}
