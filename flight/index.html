@@ -9,7 +9,7 @@
 // ka = 쓰기(지금 찍기·산 값): 첫 시도만 keepalive(누르고 바로 화면을 닫아도 요청은 서버에 감, decoder-helper 기록 보내기와 같음).
 //      다시 시도할 땐 끔(keepalive로 Apps Script의 주소 넘김을 못 따라가는 브라우저가 있어도 두 번째에 받게. 서버 쪽 쓰기는 두 번 와도 같은 결과)
 // B = 판 번호(build.py --flight가 파일 내용으로 채움, version.txt와 비교해 새 판이면 새로 받음)
-var FL={T0:0,boot:null,B:'1f668d4d',post:function(fn,args,u,k,ka){var n=0;function one(){n++;var t=performance.now();
+var FL={T0:0,boot:null,B:'ed295e1c',post:function(fn,args,u,k,ka){var n=0;function one(){n++;var t=performance.now();
   return fetch(u,{method:'POST',body:JSON.stringify({k:k,fn:fn,args:args||[]}),keepalive:!!ka&&n===1}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.text();})
     .then(function(s){var j;try{j=JSON.parse(s);}catch(e){throw new Error('응답을 못 읽음: '+s.replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim().slice(0,60));}if(j&&typeof j==='object'){j.sz=s.length;j.rt=performance.now()-t;j.n=n;}return j;})
     .catch(function(e){if(n<3)return new Promise(function(z){setTimeout(z,1500);}).then(one);throw new Error(String(e&&e.message||e)+(n>1?' ('+n+'번 시도)':''));});}
@@ -137,7 +137,7 @@ function candleChart(C,sc,tg,ov){
       '<rect x="'+(x(c)-cw/2).toFixed(1)+'" y="'+top.toFixed(1)+'" width="'+cw.toFixed(1)+'" height="'+Math.max(1.5,Math.abs(y(c.o.v)-y(c.c.v))).toFixed(1)+'" fill="'+col+'"/>'+
       '<rect x="'+(x(c)-cw/2).toFixed(1)+'" y="'+(VT+VH-vh).toFixed(1)+'" width="'+cw.toFixed(1)+'" height="'+vh.toFixed(1)+'" fill="'+(c.c.v===c.o.v?'var(--t3)':up?'#e8a3a3':'#9fb3dd')+'"/>'+
       '<rect class="cd" data-k="'+c.k+'" x="'+(x(c)-(W-L-R)/n/2).toFixed(1)+'" y="'+T+'" width="'+((W-L-R)/n).toFixed(1)+'" height="'+(VT+VH-T)+'" fill="transparent"/>';});
-  var gap=(c0=C[0].unit<24?58:34)*n/(W-L-R),lx=-1e9,c0;C.forEach(function(c){if(c.k-lx<gap)return;lx=c.k;h+='<text x="'+x(c).toFixed(1)+'" y="'+(H-4)+'" text-anchor="middle">'+md(c.t)+(c.unit<24?' '+(new Date(c.t+9*36e5).getUTCHours())+'시':'')+'</text>';});   // 날짜 글자가 겹치지 않게 글자 폭만큼 띄움
+  var gap=(C[0].unit<24?58:34)*n/(W-L-R),lx=-1e9;C.forEach(function(c){if(c.k-lx<gap)return;lx=c.k;h+='<text x="'+x(c).toFixed(1)+'" y="'+(H-4)+'" text-anchor="middle">'+md(c.t)+(c.unit<24?' '+(new Date(c.t+9*36e5).getUTCHours())+'시':'')+'</text>';});   // 날짜 글자가 겹치지 않게 글자 폭만큼 띄움
   h+='<text x="'+(W-R+4)+'" y="'+(VT+9)+'">찍은 수</text><text x="'+(W-R+4)+'" y="'+(VT+21)+'">최대 '+mx+'</text>';
   // 점선 + 오른쪽 꼬리표(겹치면 14px씩 밀어 냄)
   tg=tg.slice();tg.forEach(function(t){t.y=y(t.v);h+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+t.y.toFixed(1)+'" y2="'+t.y.toFixed(1)+'" stroke="'+t.c+'" stroke-width="1.3" stroke-dasharray="5 4"/>';});
@@ -145,7 +145,7 @@ function candleChart(C,sc,tg,ov){
   tg.forEach(function(t){h+='<path d="M'+(W-R+1)+' '+t.y.toFixed(1)+' l5 -7 h'+(R-4)+' v14 h-'+(R-4)+'z" fill="'+t.c+'"/><text x="'+(W-R+7)+'" y="'+(t.y+3.6).toFixed(1)+'" style="fill:#fff;font-weight:700">'+won(t.v/1000)+'천</text>';});
   return '<svg viewBox="0 0 '+W+' '+H+'" class="cdl">'+h+'</svg>';
 }
-function candleBox(c,paid,pv){var d=pv?c.c.v-pv.c.v:0,wd='일월화수목금토'[new Date(c.t+9*36e5).getUTCDay()],tm=function(p){return esc(p.from.ts.slice(11));},pc=function(a,b){var r=(a-b)/b*100;return '<span style="color:'+(r>0?'#dc2626':r<0?'#1d4ed8':'inherit')+'">'+(r>0?'+':'')+r.toFixed(1)+'%</span>';};
+function candleBox(c,paid,pv){var wd='일월화수목금토'[new Date(c.t+9*36e5).getUTCDay()],tm=function(p){return esc(p.from.ts.slice(11));},pc=function(a,b){var r=(a-b)/b*100;return '<span style="color:'+(r>0?'#dc2626':r<0?'#1d4ed8':'inherit')+'">'+(r>0?'+':'')+r.toFixed(1)+'%</span>';};
   return '<div class="box"><div class="row"><b>'+esc(kst(c.t).slice(5,10).replace('-','.'))+' ('+wd+')'+(c.unit<24?' '+esc(kst(c.t).slice(11))+'부터 '+c.unit+'시간':' 하루')+'</b></div><div class="g2">'+
     '<span>시가</span><b>'+won(c.o.v)+'</b><span>종가</span><b class="'+(paid&&c.c.v<paid?'dn':'')+'" style="font-weight:700">'+won(c.c.v)+'</b>'+
     '<span>고가</span><b>'+won(c.h.v)+' <small>'+tm(c.h)+'</small></b><span>저가</span><b>'+won(c.l.v)+' <small>'+tm(c.l)+'</small></b>'+
