@@ -4,7 +4,7 @@
 <meta charset="utf-8"><script>/* 화면 오류 상자: 화면 코드가 고장 났을 때만 맨 위에 원인을 보여 줌 */window.addEventListener("error",function(ev){var m=String(ev.message||"");if(!m||m==="Script error.")return;var t="화면 오류: "+m+(ev.lineno?" (줄 "+ev.lineno+")":"");function show(){if(document.getElementById("scrErr"))return;var d=document.createElement("div");d.id="scrErr";d.style.cssText="position:relative;z-index:99999;font:13px/1.5 sans-serif;padding:10px 14px;margin:8px;border-radius:10px;background:#fde8e8;color:#b42318;word-break:break-all";d.appendChild(document.createTextNode(t));d.appendChild(document.createElement("br"));d.appendChild(document.createTextNode("이 글을 캡처해서 보내 주세요."));document.body.insertBefore(d,document.body.firstChild);}if(document.body)show();else document.addEventListener("DOMContentLoaded",show);});</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow,noarchive,nosnippet">
-<link rel="icon" href="household/icon.svg" type="image/svg+xml">
+<link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="icon" href="icon-192.png" sizes="192x192"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>커밋 기록</title>
 <script>
 // 자료 받기: 실패하면 1.5초 뒤 두 번 더(새로 받기), 끝내 실패하면 원인·다시 불러오기 단추
@@ -109,7 +109,7 @@ function load(){ var old=null; try{ old=JSON.parse(localStorage.getItem('cs_data
 load();
 // 새 판 확인(가계부 household/와 같은 방식): 옆의 version.txt가 이 파일의 판(PB, tools/dev/page_ver.py가 넣음)과 다르면 옛 파일(폰이 복원한 탭·브라우저 캐시)
 // → 파일을 새로 받아 새로고침(같은 판으로는 한 번만: 무한 새로고침 없음). 돌아왔을 때 5분 지났으면 자료(data.json)도 새로 받아 다시 그림.
-var PB='5e63410a'; var VCK=0, LAST=Date.now();
+var PB='9f453a77'; var VCK=0, LAST=Date.now();
 function fresh(){ fetch(location.href,{cache:'reload'}).then(function(){ location.reload(); },function(){ location.reload(); }); }
 function verCheck(){ if(location.protocol==='file:'||Date.now()-VCK<30000) return; VCK=Date.now();
   fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){ return r.ok?r.text():''; }).then(function(t){ t=String(t||'').trim();
