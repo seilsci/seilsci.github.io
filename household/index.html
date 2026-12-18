@@ -125,7 +125,7 @@ details.grp .tx{font-size:12.5px}
 <div class="modal" id="modal"><div class="sheet"><div class="sh-h"><button class="x" id="mx">✕</button><b id="mt"></b><div class="sh-sum" id="ms"></div><div class="chips" id="mc"></div></div><div class="sh-b" id="mb"></div></div></div>
 <script>
 (function(){
-  var ls=window.localStorage,U=ls.getItem('hh_u'),K=ls.getItem('hh_k'),HB='19f02ae1';
+  var ls=window.localStorage,U=ls.getItem('hh_u'),K=ls.getItem('hh_k'),HB='3bc5aeb4';
   // 알림 글 + 단추: btn 1 = '주소·키 다시 입력'(키가 틀림), 2 = 앞에 '다시 불러오기'도(연결 실패는 대개 잠깐이라 주소·키는 그대로 두고 다시, 2026-12-14)
   function msg(t,btn){var bs='font-size:15px;padding:8px 14px;margin:0 8px 8px 0';
     document.body.insertAdjacentHTML('afterbegin','<div style="font:14px sans-serif;padding:16px;max-width:520px;margin:0 auto">'+t+(btn?'<p>'+(btn>1?'<button id="hhRl" style="'+bs+'">다시 불러오기</button>':'')+'<button id="hhRe" style="'+bs+'">주소·키 다시 입력</button></p>':'')+'</div>');
@@ -1184,9 +1184,9 @@ function openGuri(){var a=maOf(D.now),s=a['구리수철']||0,h=a['구리이화']
   // 한 줄: 수철 지갑 | > 주기 · <> 바꾸기 · < 받기 | 이화 지갑 (2026-12-18 사용자 "두 지갑 사이에 맨위 > 가운데 <> 맨아래 <")
   var M={give:['&gt;','수철 전액 → 이화',0,s+h],swap:['&lt;&gt;','잔액 맞바꿈',h,s],take:['&lt;','이화 전액 → 수철',s+h,0]},f=function(n){return Number(n).toLocaleString();};
   openPop('구리 지갑 옮기기');document.getElementById('ms').textContent='나에게 송금(전액) · '+today()+' · 거래 탭에 조정 두 줄';
-  var wl=function(id,nm,v){return '<div style="flex:1;min-width:0;background:var(--grid);border-radius:12px;padding:12px 4px;text-align:center"><div style="font-size:13px;color:var(--t2)">'+nm+'</div><div style="font-size:18px;font-weight:700">'+f(v)+'</div><div id="'+id+'" style="font-size:12px;color:#1a7f5a;min-height:16px"></div></div>';};
-  document.getElementById('mb').innerHTML='<div class="fm"><div style="display:flex;gap:8px;align-items:center">'+wl('gS','구리수철',s)+
-    '<div style="display:flex;flex-direction:column;gap:6px;flex:0 0 58px">'+Object.keys(M).map(function(k){return '<button type="button" class="gm" data-m="'+k+'" aria-label="'+M[k][1]+'" style="border:1px solid var(--t2);background:none;color:var(--t1);border-radius:10px;padding:7px 0;font-size:17px;font-weight:700;line-height:1">'+M[k][0]+'</button>';}).join('')+'</div>'+
+  var wl=function(id,nm,v){return '<div style="flex:1;min-width:0;background:var(--grid);border-radius:12px;padding:6px 4px;text-align:center;display:flex;flex-direction:column;justify-content:center"><div style="font-size:13px;color:var(--t2)">'+nm+'</div><div style="font-size:18px;font-weight:700">'+f(v)+'</div><div id="'+id+'" style="font-size:12px;color:#1a7f5a;min-height:16px"></div></div>';};
+  document.getElementById('mb').innerHTML='<div class="fm"><div style="display:flex;gap:8px;align-items:stretch">'+wl('gS','구리수철',s)+
+    '<div style="display:flex;flex-direction:column;gap:5px;flex:0 0 54px">'+Object.keys(M).map(function(k){return '<button type="button" class="gm" data-m="'+k+'" aria-label="'+M[k][1]+'" style="border:1px solid var(--t2);background:none;color:var(--t1);border-radius:8px;padding:3px 0;font-size:15px;font-weight:700;line-height:1.2">'+M[k][0]+'</button>';}).join('')+'</div>'+
     wl('gH','구리이화',h)+'</div><div id="gDesc" style="text-align:center;font-size:13px;color:var(--t2);margin-top:10px;min-height:18px">가운데 버튼을 골라 주세요</div>'+
     '<div class="btns"><button class="b-cancel" id="bCancel">닫기</button><button class="b-save" id="bSave" disabled style="opacity:.5">옮기기</button></div><div class="msg" id="fMsg"></div></div>';
   document.getElementById('bCancel').onclick=closePop;
