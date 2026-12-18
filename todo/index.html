@@ -4,7 +4,7 @@
 <link rel="preconnect" href="https://script.google.com"><link rel="preconnect" href="https://script.googleusercontent.com">
 <script>/* 처음 열기 자료(todoBoot)를 화면 코드(약 150KB)를 읽기 전에 먼저 요청(2026-12-14, 항공권 FL.boot·주식점수 LITE_P·순위컷 __GK와 같음).
    TDA.post = 서버 부르기: 연결 끊김·배포 중·HTTP 오류·못 읽는 응답이면 1.5초 뒤 두 번 더(once면 한 번만: 쓰기는 다시 보내면 두 번 적힐 수 있음). TDA.B = 판 번호(build.py가 넣음) */
-var TDA={B:'54285cfc',boot:null,post:function(fn,args,u,k,once){var n=0;function one(){n++;
+var TDA={B:'121cb353',boot:null,post:function(fn,args,u,k,once){var n=0;function one(){n++;
   return fetch(u,{method:'POST',body:JSON.stringify({k:k,fn:fn,args:args||[]})}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.text();})
     .then(function(s){try{return JSON.parse(s);}catch(e){throw new Error('응답을 못 읽음: '+s.replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim().slice(0,60));}})
     .catch(function(e){if(!once&&n<3)return new Promise(function(z){setTimeout(z,1500);}).then(one);throw new Error(String(e&&e.message||e)+(n>1?' ('+n+'번 시도)':''));});}
@@ -726,11 +726,11 @@ function monthCard(y,m,M0,M1,sp){var T=TODAY,rows=[],sums=[],tot=0,dn=0;
   var hA=h;if(sp)h='<div class="card"><div class="hd"><b>남은 일</b><span>'+(up.length?up.length+'개':'')+'</span></div>';   // PC: 남은 일은 오른쪽 카드로   // 항상 펼쳐서 맨 위에(2026-12-13 사용자)
   if(cur)h+=(hol?'<div class="holn">오늘 '+esc(hol[0])+(hol[1]?' · 증시 휴장':' · 공휴일(증시 휴장)')+'</div>':'')+fLines(T);
   h+=up.map(function(o){return itemRow(o);}).join('');
-  if(oldPlan.length)h+=planGroup(oldPlan,'가계부에서 확정 안 한 지난 예정 줄 '+oldPlan.length+'개');
-  if(plans.length)h+=planGroup(plans,'가계부 예정 줄 '+plans.length+'개 · 확정하면 사라져요');
-  if(mks.length)h+='<details class="fold"><summary>'+m+'월 증시 휴장 (한국·미국·일본·프랑스) '+mks.length+' ▾</summary>'+mks.map(function(o){return itemRow(o);}).join('')+'</details>';
-  if(sp?!up.length&&!plans.length&&!oldPlan.length&&!mks.length:!sums.length&&!up.length&&!bill&&!plans.length&&!oldPlan.length&&!past.length&&!mks.length)h+='<div class="empty">이번 달 남은 일이 없어요</div>';
-  if(!sp)h+=pastH;
+  var folds=(oldPlan.length?planGroup(oldPlan,'가계부에서 확정 안 한 지난 예정 줄 '+oldPlan.length+'개'):'')+(plans.length?planGroup(plans,'가계부 예정 줄 '+plans.length+'개 · 확정하면 사라져요'):'')+
+    (mks.length?'<details class="fold"><summary>'+m+'월 증시 휴장 (한국·미국·일본·프랑스) '+mks.length+' ▾</summary>'+mks.map(function(o){return itemRow(o);}).join('')+'</details>':'');   // 접는 세 줄은 끝난 일 아래로(2026-12-18 사용자)
+  if(sp)hA+=folds;
+  if(sp?!up.length:!sums.length&&!up.length&&!bill&&!plans.length&&!oldPlan.length&&!past.length&&!mks.length)h+='<div class="empty">이번 달 남은 일이 없어요</div>';
+  if(!sp)h+=pastH+folds;
   return sp?[hA+'</div>',h+'</div>']:h+'</div>';}
 function ddUpRow(e){var d=e.d,tag=d.yr?'<span class="tg'+(d.lu?' lu':'')+'">'+(d.lu?'음력 매년':'매년')+'</span>':'';if(d.vac)tag+='<span class="tg">휴가</span>';
   var base=d.lu?'음력 '+d.y+'.'+pad(d.m)+'.'+pad(d.d):fullD(d.base);
