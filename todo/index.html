@@ -4,7 +4,7 @@
 <link rel="preconnect" href="https://script.google.com"><link rel="preconnect" href="https://script.googleusercontent.com">
 <script>/* 처음 열기 자료(todoBoot)를 화면 코드(약 150KB)를 읽기 전에 먼저 요청(2026-12-14, 주식점수 LITE_P·순위컷 __GK와 같음).
    TDA.post = 서버 부르기: 연결 끊김·배포 중·HTTP 오류·못 읽는 응답이면 1.5초 뒤 두 번 더(once면 한 번만: 쓰기는 다시 보내면 두 번 적힐 수 있음). TDA.B = 판 번호(build.py가 넣음) */
-var TDA={B:'7c7d8e37',boot:null,post:function(fn,args,u,k,once){var n=0;function one(){n++;
+var TDA={B:'d5b47136',boot:null,post:function(fn,args,u,k,once){var n=0;function one(){n++;
   return fetch(u,{method:'POST',body:JSON.stringify({k:k,fn:fn,args:args||[]})}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.text();})
     .then(function(s){try{return JSON.parse(s);}catch(e){throw new Error('응답을 못 읽음: '+s.replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim().slice(0,60));}})
     .catch(function(e){if(!once&&n<3)return new Promise(function(z){setTimeout(z,1500);}).then(one);throw new Error(String(e&&e.message||e)+(n>1?' ('+n+'번 시도)':''));});}
@@ -39,7 +39,7 @@ button{font-family:inherit;cursor:pointer}
 .rpk label{display:flex;align-items:center;gap:4px;font-size:13px;margin-left:4px;cursor:pointer}.rpk input{width:17px;height:17px;margin:0}
 .rpl{font-size:12px;color:var(--t2);margin:10px 0 4px;font-weight:600}.rpf{font-size:13px;width:100%}.rpn{font-size:12px;color:var(--t2);margin-top:4px;word-break:break-all}
 .rpr{display:flex;gap:6px;align-items:flex-start}.rpr input,.rpr textarea{flex:1;min-width:0;box-sizing:border-box;font:inherit;font-size:14px;border:1px solid var(--grid);border-radius:8px;padding:8px 9px;background:var(--bg);color:var(--t1)}
-.rpr textarea{min-height:260px;resize:vertical;line-height:1.5}.rpr button{flex:0 0 auto;border:0;border-radius:8px;padding:8px 10px;font-size:12.5px;font-weight:600;background:var(--bg);color:var(--c1);white-space:nowrap}
+.rpc{display:flex;flex-direction:column;gap:6px}.rpr textarea{min-height:260px;resize:vertical;line-height:1.5}.rpr button{flex:0 0 auto;border:0;border-radius:8px;padding:8px 8px;font-size:12.5px;font-weight:600;background:var(--bg);color:var(--c1);white-space:nowrap}
 .hd{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:2px}.hd b{font-size:14.5px;white-space:nowrap}.hd span{font-size:11.5px;color:var(--t2);text-align:right}.hd.red b{color:var(--neg)}
 .addb{display:flex;gap:8px;margin:0 0 10px}.addb button{flex:1;font-size:14px;font-weight:600;border:1px dashed var(--c1);color:var(--c1);background:var(--s);border-radius:10px;padding:10px}
 .tiles{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:10px}.tile{background:var(--s);border-radius:12px;padding:9px 10px;min-width:0;cursor:pointer}.tile small{font-size:10.5px;color:var(--t2);display:block;line-height:1.3}.tile b{display:block;font-size:16px;margin-top:2px}.tile .x{font-size:11px;color:var(--t2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
@@ -453,28 +453,32 @@ function isDark(){try{return matchMedia('(prefers-color-scheme: dark)').matches;
 function moBg(c){var h=hexHue(c);if(!isFinite(h))return '';return isDark()?'background:hsl('+Math.round(h)+',30%,25%);color:var(--t1)':'background:'+c+';color:#1f1f1f';}
 // ---------- 답장 탭(2026-12-19 사용자) ----------
 // 견적서·거래명세서(기본 견적서)·마감전 체크, 첨부 파일 → 파일 이름(확장자 뺌)을 '첨부 제목' 칸에, 제목·본문 복사, 제목은 클립보드 붙여넣기도.
+// 제목·본문 [저장] = 지금 고른 종류·마감전 조합(rpKey)의 기본 문구(RP.tp). 종류·마감전을 바꾸면 그 조합에 저장된 문구로 채움(없는 칸은 그대로).
 // 서버에 안 보내고 이 기기에만(td_rp). 칸을 칠 때는 다시 그리지 않음(커서 그대로).
-var RP={k:'견적서',pre:false,fn:'',ft:'',ti:'',bd:''};try{var rp0=JSON.parse(LS.getItem('td_rp')||'null');if(rp0)for(var rk in RP)if(rp0[rk]!=null)RP[rk]=rp0[rk];}catch(e){}
+var RP={k:'견적서',pre:false,fn:'',ft:'',ti:'',bd:'',tp:{}};try{var rp0=JSON.parse(LS.getItem('td_rp')||'null');if(rp0)for(var rk in RP)if(rp0[rk]!=null)RP[rk]=rp0[rk];}catch(e){}
+function rpKey(){return RP.k+(RP.pre?'|마감전':'');}
+function rpLoad(){var t=RP.tp[rpKey()];if(!t)return;if(t.ti!=null)RP.ti=t.ti;if(t.bd!=null)RP.bd=t.bd;}
 function rpSave(){try{LS.setItem('td_rp',JSON.stringify(RP));}catch(e){}}
 function drawRp(){var kb=function(k){return '<button data-rp="k:'+k+'"'+(RP.k===k?' class="on"':'')+'>'+k+'</button>';};
   return '<div class="card"><div class="hd"><b>답장</b><span>이 기기에만 저장</span></div>'+
     '<div class="rpk">'+kb('견적서')+kb('거래명세서')+'<label><input type="checkbox" id="rp_pre"'+(RP.pre?' checked':'')+'>마감전</label></div>'+
     '<div class="rpl">첨부 파일</div><input type="file" id="rp_file" class="rpf"><div class="rpn">'+(RP.fn?esc(RP.fn):'파일을 고르면 이름을 아래 칸에 적어요')+'</div>'+
     '<div class="rpl">첨부 제목</div><div class="rpr"><input id="rp_ft" value="'+esc(RP.ft)+'" placeholder="첨부 파일 이름"></div>'+
-    '<div class="rpl">제목</div><div class="rpr"><input id="rp_ti" value="'+esc(RP.ti)+'" placeholder="제목"><button data-rp="cp:ti">복사</button><button data-rp="ps:ti">붙여넣기</button></div>'+
-    '<div class="rpl">본문</div><div class="rpr"><textarea id="rp_bd" placeholder="본문">'+esc(RP.bd)+'</textarea><button data-rp="cp:bd">복사</button></div></div>';}
+    '<div class="rpl">제목</div><div class="rpr"><input id="rp_ti" value="'+esc(RP.ti)+'" placeholder="제목"><button data-rp="cp:ti">복사</button><button data-rp="ps:ti">붙여넣기</button><button data-rp="sv:ti">저장</button></div>'+
+    '<div class="rpl">본문</div><div class="rpr"><textarea id="rp_bd" placeholder="본문">'+esc(RP.bd)+'</textarea><span class="rpc"><button data-rp="cp:bd">복사</button><button data-rp="sv:bd">저장</button></span></div></div>';}
 function rpCopy(t){var ok=function(){toast('복사했어요');},old=function(){var a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();
     var r=false;try{r=document.execCommand('copy');}catch(e){}a.remove();toast(r?'복사했어요':'복사 못 했어요');};
   if(!t){toast('복사할 내용이 없어요');return;}if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok,old);else old();}
 function rpAct(v){var p=v.split(':');
-  if(p[0]==='k'){RP.k=p[1];rpSave();render();}
+  if(p[0]==='k'){RP.k=p[1];rpLoad();rpSave();render();}
+  else if(p[0]==='sv'){var k=rpKey(),t=RP.tp[k]||{};t[p[1]]=RP[p[1]];RP.tp[k]=t;rpSave();toast(k.replace('|',' · ')+' 기본 '+(p[1]==='ti'?'제목':'본문')+'으로 저장했어요');}
   else if(p[0]==='cp')rpCopy(RP[p[1]]);
   else if(p[0]==='ps'){if(!(navigator.clipboard&&navigator.clipboard.readText)){toast('이 브라우저는 붙여넣기를 못 해요');return;}
     navigator.clipboard.readText().then(function(t){t=String(t||'').replace(/\s*[\r\n]+\s*/g,' ').trim();if(!t){toast('클립보드가 비었어요');return;}RP.ti=t;rpSave();var e=$('rp_ti');if(e)e.value=t;toast('붙여넣었어요');},function(){toast('클립보드를 못 읽었어요(권한)');});}}
 app.addEventListener('click',function(e){var b=e.target.closest('[data-rp]');if(b)rpAct(b.dataset.rp);});
 app.addEventListener('input',function(e){var id=e.target.id,m={rp_ft:'ft',rp_ti:'ti',rp_bd:'bd'}[id];if(m){RP[m]=e.target.value;rpSave();}});
 app.addEventListener('change',function(e){var id=e.target.id;
-  if(id==='rp_pre'){RP.pre=e.target.checked;rpSave();}
+  if(id==='rp_pre'){RP.pre=e.target.checked;rpLoad();rpSave();render();}
   else if(id==='rp_file'){var f=e.target.files&&e.target.files[0];if(!f)return;RP.fn=f.name;RP.ft=f.name.replace(/\.[^.]+$/,'');rpSave();render();}});
 function drawMo(){var two=MOCOL!=='1',n=MO.length,h='';
   h+='<div class="card"><div class="hd"><b>메모</b><span><button class="mot" data-w="moc">'+(two?'▥ 두 단':'▤ 한 단')+'</button></span></div>';
