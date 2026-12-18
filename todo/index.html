@@ -4,17 +4,17 @@
 <link rel="preconnect" href="https://script.google.com"><link rel="preconnect" href="https://script.googleusercontent.com">
 <script>/* 처음 열기 자료(todoBoot)를 화면 코드(약 150KB)를 읽기 전에 먼저 요청(2026-12-14, 항공권 FL.boot·주식점수 LITE_P·순위컷 __GK와 같음).
    TDA.post = 서버 부르기: 연결 끊김·배포 중·HTTP 오류·못 읽는 응답이면 1.5초 뒤 두 번 더(once면 한 번만: 쓰기는 다시 보내면 두 번 적힐 수 있음). TDA.B = 판 번호(build.py가 넣음) */
-var TDA={B:'ff156d2b',boot:null,post:function(fn,args,u,k,once){var n=0;function one(){n++;
+var TDA={B:'73ec1390',boot:null,post:function(fn,args,u,k,once){var n=0;function one(){n++;
   return fetch(u,{method:'POST',body:JSON.stringify({k:k,fn:fn,args:args||[]})}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.text();})
     .then(function(s){try{return JSON.parse(s);}catch(e){throw new Error('응답을 못 읽음: '+s.replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim().slice(0,60));}})
     .catch(function(e){if(!once&&n<3)return new Promise(function(z){setTimeout(z,1500);}).then(one);throw new Error(String(e&&e.message||e)+(n>1?' ('+n+'번 시도)':''));});}
   return one();}};
 /* 2026-12-18 시트 나누기: 할 일 탭(TDA.TS 함수)은 '할 일' 웹 앱(td_u·td_k), 가계부 부분(todoHh·검색·예정 줄 확정 등)은 가계부 웹 앱(hh_u·hh_k)에 동시에 물음.
-   td_u가 아직 없으면(null) 예전처럼 가계부 웹 앱 하나(todoBoot). 가계부 쪽이 실패해도 할 일은 열림(v.hhErr). */
+   가계부 쪽이 실패해도 할 일은 열림(v.hhErr). td_u가 없으면 열 때 할 일 주소·키를 물음. */
 TDA.TS={tdBoot:1,todoSave:1,todoDel:1,todoDone:1,todoImport:1,todoOps:1,ddSave:1,ddDel:1,ddImport:1,prSave:1,prDel:1,prImport:1,prPregSet:1,loveSet:1,dySave:1,dyDel:1,moSave:1,moDel:1,moOrder:1};
 TDA.boot2=function(u,k,tu,tk){var a=TDA.post('tdBoot',[],tu,tk),b=TDA.post('todoHh',[],u,k).catch(function(e){return {ok:false,err:String(e&&e.message||e)};});
   return Promise.all([a,b]).then(function(r){var t=r[0],h=r[1];if(!t||!t.ok)return t;var v=t.v;if(h&&h.ok){v.hh=h.v.hh;v.txv=h.v.txv;v.build=h.v.build;}else v.hhErr=h&&h.err||'?';return {ok:true,v:v};});};
-(function(){try{var L=localStorage,u=L.getItem('hh_u'),k=L.getItem('hh_k'),tu=L.getItem('td_u'),tk=L.getItem('td_k');if(u&&k&&tu&&tk)TDA.boot=TDA.boot2(u,k,tu,tk);else if(u&&k&&tu===null)TDA.boot=TDA.post('todoBoot',[],u,k);if(TDA.boot)TDA.boot.catch(function(){});}catch(e){}})();
+(function(){try{var L=localStorage,u=L.getItem('hh_u'),k=L.getItem('hh_k'),tu=L.getItem('td_u'),tk=L.getItem('td_k');if(u&&k&&tu&&tk)TDA.boot=TDA.boot2(u,k,tu,tk);if(TDA.boot)TDA.boot.catch(function(){});}catch(e){}})();
 </script>
 <style>
 :root{--lkc:#1a6fd0;--errt:#b42318;--pr:#f2685a;--prl:#f7b3a8;--fe:#a3d9dc;--ov:#1fb0b6;--prs:#fde7e3;--s:#fff;--bg:#f4f5f7;--t1:#191919;--t2:#666;--t3:#999;--grid:#ececec;--c1:#257de0;--neg:#ec4647;--muted:#c9d6e6;--st:#16a34a;--dd:#e5484d;--me:#8b5cf6;--ok:#1a7f5a;--sel:#eef4fd;--chi:#e7eefb;--chit:#3d6db3;--errb:#fdecec;--mk:#e8731f;--tx:#a16207}
@@ -151,7 +151,7 @@ details.fold summary{list-style:none;font-size:12px;color:var(--t2);padding:8px 
 // 할 일·디데이 페이지 (seilsci.github.io/todo/, 옮기기 전엔 /stock-score/todo/). 원본: household-ledger 저장소 tools/pages/todo.html
 // → python3 tools/pages/build.py --todo 로 사이트 저장소 todo/index.html에 복사(build.py 머리 참고).
 // 자료 = '할 일' 시트의 할일·디데이·생리·사랑일·일기·메모 탭(할 일 웹 앱 tdBoot 등, 주소·키 td_u·td_k) + 가계부 자료(통장 만기·고정·예정 줄·대출·카드값, 가계부 웹 앱 todoHh 등,
-// 가계부 화면과 같은 hh_u·hh_k). 2026-12-18 시트 나누기, td_u가 없으면 예전처럼 가계부 웹 앱 하나. 이 파일에는 개인 자료(디데이·금액)를 넣지 않음.
+// 가계부 화면과 같은 hh_u·hh_k). 2026-12-18 시트 나누기. 이 파일에는 개인 자료(디데이·금액)를 넣지 않음.
 var STK='https://script.google.com/macros/s/AKfycbwneUZ409vUCsLONb7sBwv7zeVeo0CGtxXfMsou-bAm6OOW4q4l1RGzQ89ZKVHQ2jyS/exec';   // stock-score 웹 앱(공개, index.html과 같은 주소): 이번 달 구매 후보 수
 var LS=window.localStorage,U=LS.getItem('hh_u'),K=LS.getItem('hh_k'),TU=LS.getItem('td_u'),TK=LS.getItem('td_k'),app=document.getElementById('app');
 function $(id){return document.getElementById(id);}
@@ -614,10 +614,10 @@ var BFX=0;function bizFixRun(){var L=HH.bizfix;if(!Array.isArray(L)||BFX||SV)ret
   L.forEach(function(r){var x=parseD(r[1]);if(x==null)return;var y=payDay(r[3],x,r[2]);if(y!==x)ch.push([r[0],r[1],r[3],r[4],ymd(y)]);});
   call('bizFixApply',[ch]).then(function(v){if(v&&v.n)toast('가계부 지난 고정 거래 '+v.n+'건을 영업일로 옮겼어요');HH.bizfix=null;BFX=0;if(v&&v.n)reload();}).catch(function(){BFX=0;});}
 function saveCache(){try{LS.setItem('td_boot',JSON.stringify(B));}catch(e){}}
-var RD={todoBoot:1,tdBoot:1,todoHh:1,txChunks:1,txSearch:1};   // 읽기만 하는 함수(2026-12-14): 연결이 끊기면 다시 받아도 안전. 나머지(쓰기)는 한 번만
+var RD={tdBoot:1,todoHh:1,txChunks:1,txSearch:1};   // 읽기만 하는 함수(2026-12-14): 연결이 끊기면 다시 받아도 안전. 나머지(쓰기)는 한 번만
 function unwrap(j){if(!j||!j.ok)throw new Error(j&&j.err||'?');return j.v;}
 function call(fn,args){var t=TU&&TDA.TS[fn];return TDA.post(fn,args,t?TU:U,t?TK:K,!RD[fn]).then(unwrap);}
-function bootCall(){return TU?TDA.boot2(U,K,TU,TK).then(unwrap):call('todoBoot',[]);}
+function bootCall(){return TDA.boot2(U,K,TU,TK).then(unwrap);}
 function errText(e){var m=String(e&&e.message||e),t=/\((\d)번 시도\)/.exec(m);return m==='badkey'?'키가 맞지 않아요':/Failed to fetch|NetworkError|Load failed/i.test(m)?'연결하지 못했어요'+(t?' ('+t[1]+'번 시도)':''):m;}
 var TT=null;function toast(s){var t=$('toast');t.textContent=s;t.classList.add('on');clearTimeout(TT);TT=setTimeout(function(){t.classList.remove('on');},2600);}
 
@@ -1163,7 +1163,7 @@ function loadStock(){fetch(STK+'?lite=1').then(function(r){return r.json();}).th
   if(!U||!K){U=(prompt('가계부 웹 앱 주소(…/exec) — 가계부 화면과 같은 주소')||'').trim();K=U?(prompt('키')||'').trim():'';
     if(!U||!K||!/^https:\/\/script\.google\.com\/.+\/exec$/.test(U)){U=K='';app.innerHTML='<div class="card">가계부 웹 앱 주소(https://script.google.com/…/exec)와 키가 필요해요. 새로 고침하면 다시 물어봐요.</div>';return;}   // 주소 꼴이 아니면 저장·요청 안 함(잘못된 주소로 요청해 오류만 남, 2026-12-15 PageSpeed)
     LS.setItem('hh_u',U);LS.setItem('hh_k',K);}
-  if(TU===''||(TU&&!TK)){TU=(prompt('할 일 웹 앱 주소(…/exec) — 할 일 시트의 웹 앱')||'').trim();TK=TU?(prompt('할 일 키')||'').trim():'';
+  if(!TU||!TK){TU=(prompt('할 일 웹 앱 주소(…/exec) — 할 일 시트의 웹 앱')||'').trim();TK=TU?(prompt('할 일 키')||'').trim():'';
     if(!TU||!TK||!/^https:\/\/script\.google\.com\/.+\/exec$/.test(TU)){TU=TK='';app.innerHTML='<div class="card">할 일 웹 앱 주소(https://script.google.com/…/exec)와 키가 필요해요. 새로 고침하면 다시 물어봐요.</div>';return;}
     LS.setItem('td_u',TU);LS.setItem('td_k',TK);}
   try{var c=JSON.parse(LS.getItem('td_boot')||'null');if(c&&c.td&&c.hh)apply(c);}catch(e){B=null;}
