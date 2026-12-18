@@ -53,6 +53,19 @@ def count(r, fetch):   # 셀 수 없으면(fetch 실패·origin/main 없음) Non
         elif d < cx: days[d][3] += 1
     return dict(sorted(days.items()))
 
+def case_merge(rp, fresh):   # 대소문자만 다른 이름 = 한 저장소(2026-12-18 사용자 "galaxy25-update가 S25인데")
+    # Actions는 GitHub 이름(Galaxy25-update)으로, 훅은 세션 폴더 이름(galaxy25-update)으로 세어 두 칸이 됨 → 하나만 남김.
+    # 이름은 대문자가 있는 쪽(GitHub 이름), 값은 이번에 센 쪽(둘 다면 누적 큰 쪽). 더하면 두 번 셈.
+    g = defaultdict(list)
+    for k in rp: g[k.lower()].append(k)
+    for ks in g.values():
+        if len(ks) < 2: continue
+        keep = max(ks, key=lambda k: (k != k.lower(), k))
+        best = max([k for k in ks if k in fresh] or ks, key=lambda k: sum(v[0] for v in rp[k]['days'].values()))
+        v = rp[best]
+        for k in ks: del rp[k]
+        rp[keep] = v
+
 def main():
     fetch = '--no-fetch' not in sys.argv
     try: old = json.load(open(OUT))
@@ -67,6 +80,7 @@ def main():
         data['repos'][name] = {'days': days}
         t = [sum(v[i] for v in days.values()) for i in range(4)]
         print(f"{name:24} 누적 {t[0]:4}  오늘 {days.get(today, [0])[0]:3}  claude {t[1]:4}  자동 {t[2]:3}  codex {t[3]:3}")
+    case_merge(data['repos'], {n for n, d in zip(names, res) if d is not None})
     os.makedirs(os.path.dirname(OUT) or ".", exist_ok=True)
     s = json.dumps(data, ensure_ascii=False, separators=(',', ':'))
     with open(OUT, 'w') as f: f.write(s + '\n')
