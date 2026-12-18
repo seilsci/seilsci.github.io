@@ -4,7 +4,7 @@
 <link rel="preconnect" href="https://script.google.com"><link rel="preconnect" href="https://script.googleusercontent.com">
 <script>/* 처음 열기 자료(todoBoot)를 화면 코드(약 150KB)를 읽기 전에 먼저 요청(2026-12-14, 주식점수 LITE_P·순위컷 __GK와 같음).
    TDA.post = 서버 부르기: 연결 끊김·배포 중·HTTP 오류·못 읽는 응답이면 1.5초 뒤 두 번 더(once면 한 번만: 쓰기는 다시 보내면 두 번 적힐 수 있음). TDA.B = 판 번호(build.py가 넣음) */
-var TDA={B:'9ee3573f',boot:null,post:function(fn,args,u,k,once){var n=0;function one(){n++;
+var TDA={B:'772bb4c9',boot:null,post:function(fn,args,u,k,once){var n=0;function one(){n++;
   return fetch(u,{method:'POST',body:JSON.stringify({k:k,fn:fn,args:args||[]})}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.text();})
     .then(function(s){try{return JSON.parse(s);}catch(e){throw new Error('응답을 못 읽음: '+s.replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim().slice(0,60));}})
     .catch(function(e){if(!once&&n<3)return new Promise(function(z){setTimeout(z,1500);}).then(one);throw new Error(String(e&&e.message||e)+(n>1?' ('+n+'번 시도)':''));});}
@@ -459,7 +459,8 @@ function moBg(c){var h=hexHue(c);if(!isFinite(h))return '';return isDark()?'back
 // 언제 다시 만드나: 파일 고름·첨부 제목 고침·종류·마감·품절 바꿈 → 제목·본문 모두. 제목을 고치면 본문만, 본문을 손으로 고쳤으면(RP.ab와 다름) 그대로 둠.
 // 서버에 안 보내고 이 기기에만(td_rp). 칸을 칠 때는 다시 그리지 않음(커서 그대로).
 var RP={k:'견적서',pre:false,so:false,fn:'',ft:'',ti:'',bd:'',ab:'',tp:{}};try{var rp0=JSON.parse(LS.getItem('td_rp')||'null');if(rp0)for(var rk in RP)if(rp0[rk]!=null)RP[rk]=rp0[rk];
-  for(var tk in RP.tp)if(/\|마감전/.test(tk)){RP.tp[tk.replace('|마감전','|마감')]=RP.tp[tk];delete RP.tp[tk];}}catch(e){}   // '마감전' → '마감'(2026-12-19 사용자)로 저장한 틀도 옮김
+  for(var tk in RP.tp)if(/\|마감전/.test(tk)){RP.tp[tk.replace('|마감전','|마감')]=RP.tp[tk];delete RP.tp[tk];}
+  if(RP.pre&&RP.so)RP.so=false;}catch(e){}   // '마감전' → '마감'(2026-12-19 사용자)로 저장한 틀도 옮김
 var RPDEF={ti:'{건}에 대한 {종류}',
   bd:{'견적서':'{받는분},\n\n견적 문의해주셔서 감사드립니다.\n문의하신 {건}에 대한 견적서를 첨부와 같이 보내드립니다.\n\n구매가 성사되길 빕니다. 그때 연락 주시면 감사하겠습니다.\n감사합니다.',
       '거래명세서':'{받는분},\n\n주문해 주셔서 감사드립니다.\n주문하신 {건}에 대한 거래명세서를 첨부와 같이 보내드립니다.\n\n감사합니다.'}};
@@ -498,7 +499,7 @@ function rpAct(v){var p=v.split(':');
 app.addEventListener('click',function(e){var b=e.target.closest('[data-rp]');if(b)rpAct(b.dataset.rp);});
 app.addEventListener('input',function(e){var id=e.target.id,m={rp_ft:'ft',rp_ti:'ti',rp_bd:'bd'}[id];if(m){RP[m]=e.target.value;rpSave();}});
 app.addEventListener('change',function(e){var id=e.target.id;   // 칸을 떠날 때 다시 만듦
-  if(id==='rp_pre'||id==='rp_so'){RP[id==='rp_pre'?'pre':'so']=e.target.checked;rpGen(true);rpSave();render();}
+  if(id==='rp_pre'||id==='rp_so'){var on=e.target.checked;if(id==='rp_pre'){RP.pre=on;if(on)RP.so=false;}else{RP.so=on;if(on)RP.pre=false;}rpGen(true);rpSave();render();}   // 마감·품절은 둘 중 하나만(둘 다 끄기는 됨, 2026-12-19 사용자)
   else if(id==='rp_ft'){rpGen(true);rpSave();render();}
   else if(id==='rp_ti'){var b0=RP.bd;rpGen(false);rpSave();if(RP.bd!==b0)render();}
   else if(id==='rp_file'){var f=e.target.files&&e.target.files[0];if(!f)return;RP.fn=f.name;RP.ft=f.name.replace(/\.[^.]+$/,'');RP.bd='';rpGen(true);rpSave();render();}});
