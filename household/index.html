@@ -125,7 +125,7 @@ details.grp .tx{font-size:12.5px}
 <div class="modal" id="modal"><div class="sheet"><div class="sh-h"><button class="x" id="mx">✕</button><b id="mt"></b><div class="sh-sum" id="ms"></div><div class="chips" id="mc"></div></div><div class="sh-b" id="mb"></div></div></div>
 <script>
 (function(){
-  var ls=window.localStorage,U=ls.getItem('hh_u'),K=ls.getItem('hh_k'),HB='d12b27d9';
+  var ls=window.localStorage,U=ls.getItem('hh_u'),K=ls.getItem('hh_k'),HB='d4d19312';
   // 알림 글 + 단추: btn 1 = '주소·키 다시 입력'(키가 틀림), 2 = 앞에 '다시 불러오기'도(연결 실패는 대개 잠깐이라 주소·키는 그대로 두고 다시, 2026-12-14)
   function msg(t,btn){var bs='font-size:15px;padding:8px 14px;margin:0 8px 8px 0';
     document.body.insertAdjacentHTML('afterbegin','<div style="font:14px sans-serif;padding:16px;max-width:520px;margin:0 auto">'+t+(btn?'<p>'+(btn>1?'<button id="hhRl" style="'+bs+'">다시 불러오기</button>':'')+'<button id="hhRe" style="'+bs+'">주소·키 다시 입력</button></p>':'')+'</div>');
@@ -300,7 +300,7 @@ function hPick(){var el=document.getElementById('hpk'),m=view==='m',ym=m?mOpts[m
   if(m)h=ymPick(ym);else h='<div class="ympk"><div class="yy">'+yOpts.map(function(y){return '<button type="button" data-y="'+y+'"'+(y===ym?' class="on"':'')+'>'+y+'</button>';}).join('')+'</div></div>';
   el.innerHTML=h;
   el.querySelectorAll('.mm button').forEach(function(b){b.onclick=function(){var i=mOpts.indexOf(b.dataset.ym);if(i>=0){mIdx=i;drawMonth();}};});
-  el.querySelectorAll('.yy button').forEach(function(b){b.onclick=function(){var y=b.dataset.y;
+  el.querySelectorAll('.yy button').forEach(function(b){b.onclick=function(){var y=b.dataset.y;exSet(y);
     if(!m){yIdx=yOpts.indexOf(y);drawMonth();return;}
     var cur=mOpts[mIdx],mm=cur.slice(5),i=mOpts.indexOf(y+'-'+mm);
     if(i<0){var c=mOpts.filter(function(x){return x.slice(0,4)===y;});if(!c.length)return;i=mOpts.indexOf(mm<'07'?c[0]:c[c.length-1]);}mIdx=i;drawMonth();};});
@@ -318,8 +318,10 @@ document.querySelectorAll('#view button').forEach(function(b){b.onclick=function
   document.querySelectorAll('#fix .row.tap').forEach(function(el){el.onclick=function(){popFixed(el.dataset.k);};});})();
 
 // ----- 수입·지출 막대(월별 최근 12개월 / 연도별) -----
-var exView='m',exSel=null;   // exSel = 그래프에서 누른 달(연도) — 위쪽 기간 선택은 안 바뀜
+var exView='m',exSel=null,exYear=null;   // exSel = 그래프에서 누른 달(연도) — 위쪽 기간 선택은 안 바뀜
+// exYear = 위쪽 연도 줄에서 누른 해 → 월별 막대가 그해 1~12월(처음·'월별' 다시 누르면 최근 12개월, 2026-12-18 사용자)
 function exData(){
+  if(exView==='m'&&exYear)return M.filter(function(m){return m.ym<D.now&&m.ym.slice(0,4)===exYear;}).map(function(m){return {k:m.ym,ym:m.ym,lb:Number(m.ym.slice(5))+'월',inc:m.inc,exp:m.exp};});
   if(exView==='m')return M.filter(function(m){return m.ym<D.now;}).slice(-12).map(function(m){return {k:m.ym,ym:m.ym,lb:Number(m.ym.slice(5))+'월',inc:m.inc,exp:m.exp};});
   return yOpts.map(function(y){var Y=yearOf(y),part=Y.n<12||Y.last===D.now;return {ym:y,k:y+'년'+(part?' ('+(Y.last===D.now?'진행 중':Y.n+'개월')+')':''),lb:"'"+y.slice(2)+(part?'*':''),inc:Y.m.inc,exp:Y.m.exp};});
 }
@@ -351,7 +353,9 @@ function drawEx(){
   var full=exView==='m'?data:data.filter(function(d){return d.lb.indexOf('*')<0;}),ai=0,ae=0;full.forEach(function(d){ai+=d.inc;ae+=d.exp;});
   document.getElementById('exnote').textContent=(full.length?('평균 수입 '+money(ai/full.length)+' · 지출 '+money(ae/full.length)+(exView==='y'?' (꽉 찬 해만)':'')):'')+' · 자산 이동·특별 수입 제외'+(exView==='y'?' · * = 일부 달만':'');
 }
-document.querySelectorAll('#exv button').forEach(function(b){b.onclick=function(){document.querySelectorAll('#exv button').forEach(function(z){z.classList.remove('on');});b.classList.add('on');exView=b.dataset.v;exSel=null;drawEx();};});
+document.querySelectorAll('#exv button').forEach(function(b){b.onclick=function(){if(b.dataset.v==='m')exYear=null;document.querySelectorAll('#exv button').forEach(function(z){z.classList.remove('on');});b.classList.add('on');exView=b.dataset.v;exSel=null;exLbl();drawEx();};});
+function exLbl(){document.querySelector('#exv button[data-v="m"]').textContent='월별 · '+(exYear?exYear+'년':'최근 12개월');}
+function exSet(y){exYear=y;exView='m';exSel=null;document.querySelectorAll('#exv button').forEach(function(z){z.classList.toggle('on',z.dataset.v==='m');});exLbl();drawEx();}
 
 // ----- 팝업: 거래 내역(날짜순) · 고정 항목 -----
 var TXC={},TXV=0,modal=document.getElementById('modal');
