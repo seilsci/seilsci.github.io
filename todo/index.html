@@ -2,9 +2,9 @@
 <html lang="ko"><head><meta charset="utf-8"><script>/* 화면 오류 상자: 화면 코드가 고장 났을 때만 맨 위에 원인을 보여 줌 */window.addEventListener("error",function(ev){var m=String(ev.message||"");if(!m||m==="Script error.")return;var t="화면 오류: "+m+(ev.lineno?" (줄 "+ev.lineno+")":"");function show(){if(document.getElementById("scrErr"))return;var d=document.createElement("div");d.id="scrErr";d.style.cssText="position:relative;z-index:99999;font:13px/1.5 sans-serif;padding:10px 14px;margin:8px;border-radius:10px;background:#fde8e8;color:#b42318;word-break:break-all";d.appendChild(document.createTextNode(t));d.appendChild(document.createElement("br"));d.appendChild(document.createTextNode("이 글을 캡처해서 보내 주세요."));document.body.insertBefore(d,document.body.firstChild);}if(document.body)show();else document.addEventListener("DOMContentLoaded",show);});</script><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow,noarchive"><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="icon" href="icon-192.png" sizes="192x192"><link rel="apple-touch-icon" href="apple-touch-icon.png"><title>할 일</title>
 <link rel="preconnect" href="https://script.google.com"><link rel="preconnect" href="https://script.googleusercontent.com">
-<script>/* 처음 열기 자료(todoBoot)를 화면 코드(약 150KB)를 읽기 전에 먼저 요청(2026-12-14, 항공권 FL.boot·주식점수 LITE_P·순위컷 __GK와 같음).
+<script>/* 처음 열기 자료(todoBoot)를 화면 코드(약 150KB)를 읽기 전에 먼저 요청(2026-12-14, 주식점수 LITE_P·순위컷 __GK와 같음).
    TDA.post = 서버 부르기: 연결 끊김·배포 중·HTTP 오류·못 읽는 응답이면 1.5초 뒤 두 번 더(once면 한 번만: 쓰기는 다시 보내면 두 번 적힐 수 있음). TDA.B = 판 번호(build.py가 넣음) */
-var TDA={B:'8271919e',boot:null,post:function(fn,args,u,k,once){var n=0;function one(){n++;
+var TDA={B:'84c18742',boot:null,post:function(fn,args,u,k,once){var n=0;function one(){n++;
   return fetch(u,{method:'POST',body:JSON.stringify({k:k,fn:fn,args:args||[]})}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.text();})
     .then(function(s){try{return JSON.parse(s);}catch(e){throw new Error('응답을 못 읽음: '+s.replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim().slice(0,60));}})
     .catch(function(e){if(!once&&n<3)return new Promise(function(z){setTimeout(z,1500);}).then(one);throw new Error(String(e&&e.message||e)+(n>1?' ('+n+'번 시도)':''));});}
@@ -1161,7 +1161,7 @@ $('md').addEventListener('focusout',function(e){if(!F||!DPEND||e.target.id!==DPE
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&F){if(F.mode==='imp')clearHash();closeForm();}});
 document.addEventListener('visibilitychange',function(){if(document.visibilityState!=='visible')return;verCheck();if(!B)return;var t=kstToday();if(t!==TODAY){TODAY=t;render();}if(Date.now()-LAST>10e3&&!F)reload(false);});   // 다시 볼 때마다 최신으로(10초 안 반복은 건너뜀)
 window.addEventListener('pageshow',function(e){if(!e.persisted)return;VCK=0;verCheck();if(B&&!F&&Date.now()-LAST>10e3)reload(false);});
-// 새 판 확인(2026-12-14, 항공권 ⑫와 같음): 옆의 version.txt가 이 파일의 판(TDA.B)과 다르면 옛 파일(폰이 복원한 탭·브라우저 캐시)이므로 파일을 새로 받아 새로고침.
+// 새 판 확인(2026-12-14): 옆의 version.txt가 이 파일의 판(TDA.B)과 다르면 옛 파일(폰이 복원한 탭·브라우저 캐시)이므로 파일을 새로 받아 새로고침.
 // 입력 창·가져오기·저장 중이면 이번엔 건너뜀(다음에 다시 볼 때 확인). 같은 판으로는 한 번만(무한 새로고침 없음), 30초 안 반복 확인은 건너뜀. 보던 탭은 그대로(td_tab)
 var VCK=0;
 function verCheck(){if(location.protocol==='file:'||!/^[0-9a-f]{8}$/.test(TDA.B)||Date.now()-VCK<30000)return;VCK=Date.now();
