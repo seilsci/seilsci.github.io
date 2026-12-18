@@ -1,6 +1,6 @@
 # seilsci.github.io (화면 저장소)
 주식이 아닌 페이지의 주소: https://seilsci.github.io/{household,todo,flight}/, 첫 화면 https://seilsci.github.io/ = 커밋 기록(2026-12-18 사용자 "여기에는 커밋 기록을 보여주고 … 다른 링크는 지워", 옛 /commits/는 지움) (main push → GitHub Pages 1~2분).
-2026-12-18까지는 stock-score/ 밑에 있었음(옛 주소는 stock-score에 넘기는 페이지만 남음).
+2026-12-18까지는 stock-score/ 밑에 있었음(옛 주소·넘기는 페이지는 2026-12-19 지움).
 
 ## 여기서 직접 고치지 않는 파일
 - household/·todo/·flight/ = household-ledger 저장소 `tools/pages/build.py` 결과(원본·시험·올리기는 그쪽 CLAUDE.md, `tools/pages/ship.sh`).
