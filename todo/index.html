@@ -4,7 +4,7 @@
 <link rel="preconnect" href="https://script.google.com"><link rel="preconnect" href="https://script.googleusercontent.com">
 <script>/* 처음 열기 자료(todoBoot)를 화면 코드(약 150KB)를 읽기 전에 먼저 요청(2026-12-14, 주식점수 LITE_P·순위컷 __GK와 같음).
    TDA.post = 서버 부르기: 연결 끊김·배포 중·HTTP 오류·못 읽는 응답이면 1.5초 뒤 두 번 더(once면 한 번만: 쓰기는 다시 보내면 두 번 적힐 수 있음). TDA.B = 판 번호(build.py가 넣음) */
-var TDA={B:'6d933c15',boot:null,post:function(fn,args,u,k,once){var n=0;function one(){n++;
+var TDA={B:'9bb0f08e',boot:null,post:function(fn,args,u,k,once){var n=0;function one(){n++;
   return fetch(u,{method:'POST',body:JSON.stringify({k:k,fn:fn,args:args||[]})}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.text();})
     .then(function(s){try{return JSON.parse(s);}catch(e){throw new Error('응답을 못 읽음: '+s.replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim().slice(0,60));}})
     .catch(function(e){if(!once&&n<3)return new Promise(function(z){setTimeout(z,1500);}).then(one);throw new Error(String(e&&e.message||e)+(n>1?' ('+n+'번 시도)':''));});}
@@ -461,13 +461,16 @@ function moBg(c){var h=hexHue(c);if(!isFinite(h))return '';return isDark()?'back
 var RP={k:'견적서',pre:false,so:false,fn:'',ft:'',ti:'',bd:'',ab:'',tp:{}};try{var rp0=JSON.parse(LS.getItem('td_rp')||'null');if(rp0)for(var rk in RP)if(rp0[rk]!=null)RP[rk]=rp0[rk];
   for(var tk in RP.tp)if(/\|마감전/.test(tk)){RP.tp[tk.replace('|마감전','|마감')]=RP.tp[tk];delete RP.tp[tk];}
   if(RP.pre&&RP.so)RP.so=false;}catch(e){}   // '마감전' → '마감'(2026-12-19 사용자)로 저장한 틀도 옮김
-var RPDEF={ti:{'':'{건}에 대한 {종류}','품절':'{품목} 재고 소진에 대한 양해 말씀'},   // 사용자 메일 그대로(2026-12-19): 일반 견적서·일반 거래명세서·거래명세서 마감·SI-0256 품절
+var RPDEF={ti:{'':'{건}에 대한 {종류}','거래명세서|품절':'{품목} 재고 소진에 대한 양해 말씀'},   // 사용자 메일 그대로(2026-12-19): 일반 견적서·일반 거래명세서·거래명세서 마감·SI-0256 견적 품절·SI-0256 주문 품절
   bd:{'견적서':'{받는분},\n\n견적 문의해주셔서 감사드립니다.\n문의하신 {건}에 대한 견적서를 첨부와 같이 보내드립니다.\n구매가 성사되길 빕니다. 그때 연락 주시면 감사하겠습니다.\n감사합니다.',
       '거래명세서':'{받는분},\n\n주문해주셔서 감사드립니다.\n주문하신 {건}에 대한 거래명세서를 첨부와 같이 보내드립니다.\n송금해주시면, 로젠택배(택배비 선불)로 발송해드리겠습니다.\n* 오늘 출고를 원하시면, 오후 2시 30분 까지 송금을 부탁드립니다.\n감사합니다.',
       '거래명세서|마감':'{받는분},\n\n주문해주셔서 감사드립니다.\n주문하신 {건}에 대한 거래명세서를 첨부와 같이 보내드립니다.\n송금해주시면, 로젠택배(택배비 선불)로 발송해드리겠습니다.\n* 오늘 출고를 원하시면, 지금 바로 송금을 부탁드립니다. 택배 마감 시간입니다.\n감사합니다.',
-      '품절':'{받는분},\n\n주문해주셔서 감사드립니다.\n죄송하지만, 갑작스런 년말 수요 폭증으로 재고가 모두 소진되었습니다.\n내년도 ({내년}년) 1월 중순 통관 예정입니다.\n통관되면, 바로 거래명세서를 보내드리겠습니다.\n이점, 양지해주시길 부탁드립니다.\n감사합니다.'}};
-var RPNAME=[[/SI-?0256|G-?560E/i,'Vortex Genie 2']];   // 품절 제목의 {품목}: 모델 번호 → 제품 이름(없으면 파일의 품목 그대로)
-function rpDef(f){var d=RPDEF[f];if(f==='ti')return RP.so?d['품절']:d[''];return RP.so?d['품절']:RP.pre&&d[RP.k+'|마감']||d[RP.k];}   // 저장한 틀이 없을 때: 품절 > 종류+마감 > 종류
+      '견적서|품절':'{받는분},\n\n견적 문의해주셔서 감사드립니다.\n문의하신 {건}에 대한 견적서를 첨부와 같이 보내드립니다.\n* {내년}년 1월 중순 통관 예정입니다. 택배비는 세일과학에서 부담해드립니다.\n구매가 성사되길 빕니다. 그때 연락 주시면 감사하겠습니다.\n감사합니다.\n\n{추가}',
+      '거래명세서|품절':'{받는분},\n\n주문해주셔서 감사드립니다.\n죄송하지만, 갑작스런 년말 수요 폭증으로 재고가 모두 소진되었습니다.\n내년도 ({내년}년) 1월 중순 통관 예정입니다.\n통관되면, 바로 거래명세서를 보내드리겠습니다.\n이점, 양지해주시길 부탁드립니다.\n감사합니다.'}};
+var RPNAME=[[/SI-?0256|G-?560E/i,'Vortex Genie 2','* 시중에 SI-0246A (혹은 SI-0246)는 우회하여 병행 수입된 제품입니다. 한국의 전기 상황에 맞지 않습니다.\n물론, 작동은 되는데, 계속 사용하다 보면, 열이 많이 나는 관계로 수명이 짧아질 수 있습니다.\n또한, 220V 용 돼지코 플러그를 별도 구입하여 연결해야만 사용할 수 있습니다.\n한국의 전기 상황, 220V/60Hz에 맞는 모터가 장착되어 있는 제품은 Scientific Industries, Inc.의 한국 독점 대리점인 저희 세일과학에서 수입하는 제품 밖에 없습니다. 저희 세일과학은 저희가 수입하는 기기 만을 A/S, 기술 서비스를 해드립니다.\n병행수입된 제품은 A/S를 해드리지 않습니다. 이점 참고하시기 바랍니다.\n\n* 추가 설명:  본 Vortex Genie Mixer는 Scientific Industries, Inc.에서 세계 최초로 창안하여 전 세계 실험실에 없어서는 안될 기기로 자리 매김하였습니다.  그 제품을 저희 세일과학이 약 40여간 시장 개척을 하여, 국내에서도 마켓쉐어가 50%를 상회는 입장에 있는데, 그 점을 이용하여, 병행 수입하여 저희 세일과학 보다 약간 싸게 공급하는 상황이 벌어지고 있습니다.\nAccessories 공급이나 A/S는 뒷전이고 오로지 기기만 공급하고 빠지는 현황입니다.\n\n저희 세일과학이 년 1,800여대 이상 꾸준히 공급해오고 있습니다만, 그 친구들 (병행 수입자)이 얼마나 수입하는지는 알 수 없습니다. 이점 유의하시기 바랍니다.']];   // [모델 번호, 품절 제목의 {품목}, 견적 품절 본문의 {추가}(병행수입 안내)]
+function rpX(gun){var it=String(gun).replace(/\s*\(\d+\s*\S+\)\s*$/,'').trim();for(var i=0;i<RPNAME.length;i++)if(RPNAME[i][0].test(it))return {it:RPNAME[i][1],add:RPNAME[i][2]};return {it:it,add:''};}
+function rpSo(gun){return RP.so&&!!rpX(gun).add;}   // 품절 문구는 RPNAME 제품(SI-0256)만, 나머지는 품절을 체크해도 일반 문구(2026-12-19 사용자)
+function rpDef(f,gun){var d=RPDEF[f],k=RP.k,so=rpSo(gun);if(f==='ti')return so&&d[k+'|품절']||d[''];return so&&d[k+'|품절']||RP.pre&&d[k+'|마감']||d[k];}   // 저장한 틀이 없을 때: 종류+품절 > 종류+마감 > 종류
 function rpKey(){return RP.k+(RP.pre?'|마감':'')+(RP.so?'|품절':'');}
 function rpSave(){try{LS.setItem('td_rp',JSON.stringify(RP));}catch(e){}}
 function rpParse(ft){var s=String(ft||'').replace(/_/g,' ').replace(/\s+/g,' ').trim().replace(/^\d{6,8}\s*-\s*/,''),to='',it=s,m=s.match(/^(.*?)\s+-\s+(.*)$/);
@@ -478,15 +481,14 @@ function rpParse(ft){var s=String(ft||'').replace(/_/g,' ').replace(/\s+/g,' ').
   if(q&&bal(q[1]))gun=bal(q[1])+' ('+q[2]+' '+(/^ea$/i.test(q[3])?'Ea':q[3])+')';
   return {to:to,gun:gun};}
 function rpGun(){var m=RP.ti.match(/^(.*?)\s*에 대한\s*\S+$/);return (m?m[1]:RP.ti).trim();}   // 본문은 제목을 보고 만듦
-function rpItem(gun){var it=String(gun).replace(/\s*\(\d+\s*\S+\)\s*$/,'').trim();for(var i=0;i<RPNAME.length;i++)if(RPNAME[i][0].test(it))return RPNAME[i][1];return it;}   // 건에서 수량을 뺀 품목
-function rpFill(t,to,gun){t=t.split('{건}').join(gun).split('{품목}').join(rpItem(gun)).split('{종류}').join(RP.k).split('{내년}').join(String(ymdP(TODAY)[0]+1));
+function rpFill(t,to,gun){var x=rpX(gun);t=(x.add?t.split('{추가}').join(x.add):t.replace(/\s*\{추가\}\s*/g,'')).split('{건}').join(gun).split('{품목}').join(x.it).split('{종류}').join(RP.k).split('{내년}').join(String(ymdP(TODAY)[0]+1));
   return to?t.split('{받는분}').join(to):t.replace(/^\{받는분\},?\s*\n+/,'').split('{받는분}').join('');}
 function rpGen(all){var tp=RP.tp[rpKey()]||{},p=rpParse(RP.ft);
-  if(all){if(!p.gun)return;RP.ti=rpFill(tp.ti||rpDef('ti'),p.to,p.gun);}
+  if(all){if(!p.gun)return;RP.ti=rpFill(tp.ti||rpDef('ti',p.gun),p.to,p.gun);}
   if(!all&&RP.bd&&RP.bd!==RP.ab)return;   // 손으로 고친 본문은 그대로
-  var g=rpGun();if(!g)return;RP.bd=RP.ab=rpFill(tp.bd||rpDef('bd'),p.to,RP.so?p.gun:g);}
+  var g=rpGun();if(!g)return;var so=rpSo(p.gun);RP.bd=RP.ab=rpFill(tp.bd||rpDef('bd',p.gun),p.to,so&&RP.k==='거래명세서'?p.gun:g);}
 function rpTpl(t,isTi){var p=rpParse(RP.ft),g=isTi?p.gun:rpGun(),r=function(a,b){return a?t.split(a).join(b):t;};   // 저장: 지금 값 → {자리}
-  t=r(g,'{건}');if(g)t=r(rpItem(g),'{품목}');t=r(p.to,'{받는분}');if(isTi)t=r(RP.k,'{종류}');return t;}
+  t=r(g,'{건}');if(g){var x=rpX(g);if(x.add)t=r(x.add,'{추가}');t=r(x.it,'{품목}');}t=r(p.to,'{받는분}');if(isTi)t=r(RP.k,'{종류}');return t;}
 function drawRp(){var kb=function(k){return '<button data-rp="k:'+k+'"'+(RP.k===k?' class="on"':'')+'>'+k+'</button>';};
   return '<div class="card"><div class="hd"><b>답장</b><span>이 기기에만 저장</span></div>'+
     '<div class="rpk">'+kb('견적서')+kb('거래명세서')+'<label><input type="checkbox" id="rp_pre"'+(RP.pre?' checked':'')+'>마감</label><label><input type="checkbox" id="rp_so"'+(RP.so?' checked':'')+'>품절</label></div>'+
