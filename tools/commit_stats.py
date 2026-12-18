@@ -16,6 +16,8 @@
        (CODEX 저장소의 그 날짜 전이면 codex 칸, 사용자 "5월은 chatgpt codex")
     5. 그 밖 = CLAUDE_FROM부터 사용자 이름으로 PC·API에서 올라온 Claude 아닌 커밋 → 자동(PC 시험·학습 결과, master.sh, 화면 저장 ghSave …).
        이날부터 시키는 일은 모두 Claude로 하므로 제목이 무엇이든 프로그램이 올린 것 → 새 자동 프로그램이 생겨도 저절로 빠짐.
+  SPLIT: 다른 저장소로 옮겨 간 일의 옛 커밋을 그 칸으로 — 지금 옛 항공권(가계 원본·이 저장소 flight/ → 'household-ledger/flight-tracker'·
+    'seilsci.github.io/flight-tracker', 화면이 항공 칸에 더함). 원래 저장소 칸에선 빠짐(합은 그대로).
   화면은 전체 − 자동만 씀(Claude 비율 카드는 12-18 뺌, 다시 쓰면 claude / (전체 − 자동 − codex)).
 통과 기준: data.json이 만들어지고 days 합 = 저장소별 total, 출력 줄의 '오늘' 수가 git log로 센 것과 같음,
   Claude 커밋이 없는 날의 화면 수는 웹에서 손으로 한 커밋·CLAUDE_FROM 전 커밋뿐.
@@ -31,6 +33,10 @@ OUT = sys.argv[sys.argv.index('--out') + 1] if '--out' in sys.argv else os.path.
 CLAUDE_FROM = '2026-11-18'   # 첫 Claude 커밋(디코더·VBA). 이날부터 사용자 이름으로 PC·API에서 올라온 Claude 아닌 커밋 = 프로그램(자동)
 AUTO_MARK = re.compile(r'\(자동(, [^)]*)?\)\s*$')   # 제목 끝 자동 표식: '…(자동)', '…(자동, Actions)'
 CODEX = {'seilsci-homepage': '2026-06-01'}   # 이 날짜 전 Claude 아닌 커밋은 ChatGPT Codex
+# 다른 저장소로 옮겨 간 일을 옛 커밋까지 그 칸으로(2026-12-19 사용자 "옛 항공권 커밋도 '항공' 칸으로"): 바꾼 코드 파일(notes/·.md 빼고) 중
+# 절반 이상이 이 이름이면 '저장소/옮겨 간 저장소' 칸으로 셈 → 화면 index.html subMerge가 옮겨 간 저장소 칸(항공 = flight-tracker)에 더함. 원래 칸에선 빠짐.
+# 항공권은 원래 가계 저장소(apps-flight/·Flight.gs·flight.html·flight 시험)와 이 저장소 flight/(사이트 화면)에 있었음.
+SPLIT = {'household-ledger': {'flight-tracker': re.compile(r'flight', re.I)}, 'seilsci.github.io': {'flight-tracker': re.compile(r'^flight/')}}
 KST = dt.timezone(dt.timedelta(hours=9))
 
 def git(r, *a):
@@ -58,20 +64,30 @@ def count(r, fetch):   # 셀 수 없으면(fetch 실패·origin/main 없음) Non
         except subprocess.TimeoutExpired: return None
     if not git(r, 'rev-parse', '-q', '--verify', 'origin/main').strip(): return None
     ref = 'origin/main'
-    out = git(r, 'log', ref, '--no-merges', '--format=%at\x1f%an %ae\x1f%(trailers:key=Co-Authored-By,valueonly,separator=;)\x1f%cn\x1f%s\x1e')
-    days = defaultdict(lambda: [0, 0, 0, 0])
-    cx = CODEX.get(os.path.basename(r), '')
+    name = os.path.basename(r)
+    sp = next((v for k, v in SPLIT.items() if k.lower() == name.lower()), {})
+    fmt = '--format=\x1e%at\x1f%an %ae\x1f%(trailers:key=Co-Authored-By,valueonly,separator=;)\x1f%cn\x1f%s\x1d'
+    out = git(r, '-c', 'core.quotepath=off', 'log', ref, '--no-merges', fmt, *(['--name-only'] if sp else []))
+    new = lambda: defaultdict(lambda: [0, 0, 0, 0])
+    days, sub = new(), {k: new() for k in sp}
+    cx = CODEX.get(name, '')
     for rec in out.split('\x1e'):
-        p = rec.strip('\n').split('\x1f')
+        head, _, fl = rec.partition('\x1d')
+        p = head.strip('\n').split('\x1f')
         if len(p) < 5 or not p[0].strip() or p[4].startswith('commit-stats:'): continue
         d = dt.datetime.fromtimestamp(int(p[0]), KST).strftime('%Y-%m-%d')
         k = kind(p[1], p[2], p[3], p[4], d)
-        days[d][0] += 1
-        if k == 'claude': days[d][1] += 1
-        elif k == 'auto': days[d][2] += 1
-        elif d < cx: days[d][3] += 1
+        files = [f for f in fl.split('\n') if f.strip()]
+        code = [f for f in files if not (f.startswith('notes/') or f.endswith('.md'))] or files
+        tgt = next((sub[n] for n, rx in sp.items() if code and 2 * sum(bool(rx.search(f)) for f in code) >= len(code)), days)
+        tgt[d][0] += 1
+        if k == 'claude': tgt[d][1] += 1
+        elif k == 'auto': tgt[d][2] += 1
+        elif d < cx: tgt[d][3] += 1
     days = dict(sorted(days.items()))
-    if git(r, 'rev-parse', '--is-shallow-repository').strip() == 'true' and days: days['_cut'] = next(iter(days))   # 얕은 받기: 이 날짜부터만 봄
+    if sub: days['_sub'] = {n: dict(sorted(v.items())) for n, v in sub.items()}
+    seen = [d for v in [days] + list(days.get('_sub', {}).values()) for d in v if not d.startswith('_')]
+    if git(r, 'rev-parse', '--is-shallow-repository').strip() == 'true' and seen: days['_cut'] = min(seen)   # 얕은 받기: 이 날짜부터만 봄
     return days
 
 def shallow_merge(rp, name, days, cut):   # 얕게 받은 저장소(세션은 최근 50개만 받음)는 본 날짜만 바꿈
@@ -79,7 +95,7 @@ def shallow_merge(rp, name, days, cut):   # 얕게 받은 저장소(세션은 �
     # cut(받은 기록의 첫 날)보다 앞은 옛 값 그대로, cut 날은 큰 쪽(잘렸을 수 있음), 뒤는 새로 센 값.
     o = next((v['days'] for k, v in rp.items() if k.lower() == name.lower()), {})
     m = {d: v for d, v in o.items() if d < cut}
-    m[cut] = max(o.get(cut, [0, 0, 0, 0]), days[cut], key=lambda v: v[0])
+    m[cut] = max(o.get(cut, [0, 0, 0, 0]), days.get(cut, [0, 0, 0, 0]), key=lambda v: v[0])
     m.update({d: v for d, v in days.items() if d > cut})
     return dict(sorted(m.items()))
 
@@ -108,12 +124,16 @@ def main():
     for name, days in zip(names, res):
         if days is None: print(f"{name:24} 건너뜀(GitHub에서 못 받음)"); continue
         cut = days.pop('_cut', '')
+        for n, sd in days.pop('_sub', {}).items():   # SPLIT 칸('저장소/옮겨 간 저장소')
+            key = name + '/' + n
+            data['repos'][key] = {'days': shallow_merge(data['repos'], key, sd, cut) if cut else sd}
         if cut: days = shallow_merge(data['repos'], name, days, cut)
         data['repos'][name] = {'days': days}
         t = [sum(v[i] for v in days.values()) for i in range(4)]
         print(f"{name:24} 누적 {t[0]:4}  오늘 {days.get(today, [0])[0]:3}  claude {t[1]:4}  자동 {t[2]:3}  codex {t[3]:3}"
               f"  사람 {t[0] - t[1] - t[2] - t[3]:3}  → 화면 {t[0] - t[2]:4}")
-    case_merge(data['repos'], {n for n, d in zip(names, res) if d is not None})
+    fresh = {n for n, d in zip(names, res) if d is not None}
+    case_merge(data['repos'], fresh | {k for k in data['repos'] if k.split('/')[0] in fresh})
     os.makedirs(os.path.dirname(OUT) or ".", exist_ok=True)
     s = json.dumps(data, ensure_ascii=False, separators=(',', ':'))
     with open(OUT, 'w') as f: f.write(s + '\n')

@@ -48,8 +48,11 @@ function fitTbl(){ var w=document.querySelector('.tw'),t=document.getElementById
 var R=[['seilsci.github.io','커밋','#d4568a'],['household-ledger','가계','#2f6db5'],['stock-score','주식','#c0392b'],['decoder-helper','디코','#e08e0b'],['seilsci-homepage','세일','#2a9d8f'],['galaxy-ko','순위','#7b5ea7'],['seil-ledger-appscript','업무','#8c6d46'],['seil-bizautomation-vba','VBA','#6b7a8f'],['Galaxy25-update','S25','#3a9bd9'],['flight-tracker','항공','#7cb342']];
 // 이름·색을 정해 둔 저장소. data.json에 새 저장소가 생기면 저장소 이름 그대로 + 남은 색으로 자동으로 붙음(이름은 여기에 한 줄 넣으면 바뀜)
 var XC=['#d4568a','#3a9bd9','#9c8f2a','#5a5fcf','#c46a2b','#2e8b57','#a04fb0','#7f8c3a'];
-function addNew(){ var have={}; R.forEach(function(r){ have[r[0]]=1; }); var i=0; caseMerge();
+function addNew(){ var have={}; R.forEach(function(r){ have[r[0]]=1; }); var i=0; subMerge(); caseMerge();
   Object.keys(D.repos).sort().forEach(function(k){ if(!have[k]) R.push([k,k,XC[i++%XC.length]]); }); }
+// commit_stats.py SPLIT 칸('저장소/옮겨 간 저장소')을 옮겨 간 저장소 칸에 더함 — 옛 항공권 커밋(가계 원본·사이트 flight/) → 항공(2026-12-19 사용자 "옛 항공권 커밋도 '항공' 칸으로")
+function subMerge(){ Object.keys(D.repos).forEach(function(k){ var i=k.indexOf('/'); if(i<0) return; var n=k.slice(i+1), t=(D.repos[n]=D.repos[n]||{days:{}}).days, s=D.repos[k].days;
+  for(var d in s){ var a=t[d]||(t[d]=[0,0,0,0]); for(var j=0;j<4;j++) a[j]+=s[d][j]||0; } delete D.repos[k]; }); }
 // 대소문자만 다른 이름 = 한 저장소(2026-12-18 사용자 "galaxy25-update가 S25인데": Actions는 Galaxy25-update, 폴더는 galaxy25-update로 셈)
 // → R에 있는 이름으로 모으고 값은 누적이 큰 쪽(더 늦게 센 쪽). 더하면 두 번 셈이 됨.
 function caseMerge(){ var nm={}, g={}; R.forEach(function(r){ nm[r[0].toLowerCase()]=r[0]; });
@@ -128,7 +131,7 @@ function load(){ ckRun(); var old=null; try{ old=JSON.parse(localStorage.getItem
 load();
 // 새 판 확인(가계부 household/와 같은 방식): 옆의 version.txt가 이 파일의 판(PB, tools/dev/page_ver.py가 넣음)과 다르면 옛 파일(폰이 복원한 탭·브라우저 캐시)
 // → 파일을 새로 받아 새로고침(같은 판으로는 한 번만: 무한 새로고침 없음). 돌아왔을 때 5분 지났으면 자료(data.json)도 새로 받아 다시 그림.
-var PB='67ccab9a'; var VCK=0, LAST=Date.now();
+var PB='8ab96746'; var VCK=0, LAST=Date.now();
 function fresh(){ fetch(location.href,{cache:'reload'}).then(function(){ location.reload(); },function(){ location.reload(); }); }
 function verCheck(){ if(location.protocol==='file:'||Date.now()-VCK<30000) return; VCK=Date.now();
   fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){ return r.ok?r.text():''; }).then(function(t){ t=String(t||'').trim();

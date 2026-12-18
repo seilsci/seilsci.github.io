@@ -10,7 +10,7 @@
 #   (환경은 첫 실행 때 저절로 생김. 대기는 공개 저장소에서만 무료로 됨 — 비공개 저장소엔 이 방법을 못 씀)
 # STATS_TOKEN(선택, 읽기 전용 fine-grained 토큰, Contents: Read): 있으면 그걸로 저장소 목록·받기. 12/18 실행은 없이도 비공개(household-ledger 등)까지
 #   받아짐(까닭 미확인). 못 받은 저장소는 지난 값 그대로.
-# 세는 법은 tools/commit_stats.py(옆 폴더의 저장소를 셈) — 여기선 저장소를 기록만(파일 없이, --filter=tree:0) 받아 옆에 둠.
+# 세는 법은 tools/commit_stats.py(옆 폴더의 저장소를 셈) — 여기선 저장소를 기록만(파일 내용 없이, --filter=blob:none — 옛 항공권 커밋을 바꾼 파일 이름으로 가름) 받아 옆에 둠.
 # 수가 그대로면 안 올림(페이지는 '갱신'에 이 실행의 마지막 성공 시각을 씀). 올리는 커밋 제목 'commit-stats:'은 세지 않음.
 name: commit-stats
 run-name: ${{ inputs.chain == '1' && 'commit-stats (30분 사슬)' || 'commit-stats' }}
@@ -50,7 +50,7 @@ jobs:
           fi
           for n in $L; do
             [ "$n" = "$SELF" ] && continue
-            git -c http.extraheader="$H" clone -q --no-checkout --filter=tree:0 --single-branch -b main "https://github.com/seilsci/$n" "$n" 2>/dev/null && echo "받음 $n" || echo "건너뜀 $n(main 없음·권한 없음)"
+            git -c http.extraheader="$H" clone -q --no-checkout --filter=blob:none --single-branch -b main "https://github.com/seilsci/$n" "$n" 2>/dev/null && echo "받음 $n" || echo "건너뜀 $n(main 없음·권한 없음)"
           done
       - name: 세기·올리기
         working-directory: ${{ github.event.repository.name }}
