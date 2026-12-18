@@ -9,3 +9,4 @@
 ## 여기서 고치는 파일
 - index.html(첫 화면 = 커밋 기록): 고친 뒤 `python3 tools/page_ver.py index.html`(판 번호 → 열린 화면이 새 판으로) → 화면 오류 0 확인 → main.
 - 방식·기록 규칙은 household-ledger CLAUDE.md와 같음(한국어로 짧게, 시각 KST, 개인정보·키·금액 넣지 않음, 새 페이지엔 화면 오류 상자). 기록은 household-ledger notes/13.
+- 커밋마다 한 일을 notes/작업기록.md 맨 아래에 `- YYYY-MM-DD HH:MM(KST): 요약(사용자 "말")` 한 줄로 같은 커밋에(자동 commit-stats 커밋은 빼고). 2026-12-18 사용자 "무언가 커밋을 하면 그때 한일을 요약해서 별도 파일에 기록을 날짜와 함께 남겨줘".
