@@ -9,7 +9,7 @@
 // ka = 쓰기(지금 찍기·산 값): 첫 시도만 keepalive(누르고 바로 화면을 닫아도 요청은 서버에 감, decoder-helper 기록 보내기와 같음).
 //      다시 시도할 땐 끔(keepalive로 Apps Script의 주소 넘김을 못 따라가는 브라우저가 있어도 두 번째에 받게. 서버 쪽 쓰기는 두 번 와도 같은 결과)
 // B = 판 번호(build.py --flight가 파일 내용으로 채움, version.txt와 비교해 새 판이면 새로 받음)
-var FL={T0:0,boot:null,B:'85ccbc34',post:function(fn,args,u,k,ka){var n=0;function one(){n++;var t=performance.now();
+var FL={T0:0,boot:null,B:'9238937c',post:function(fn,args,u,k,ka){var n=0;function one(){n++;var t=performance.now();
   return fetch(u,{method:'POST',body:JSON.stringify({k:k,fn:fn,args:args||[]}),keepalive:!!ka&&n===1}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.text();})
     .then(function(s){var j;try{j=JSON.parse(s);}catch(e){throw new Error('응답을 못 읽음: '+s.replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim().slice(0,60));}if(j&&typeof j==='object'){j.sz=s.length;j.rt=performance.now()-t;j.n=n;}return j;})
     .catch(function(e){if(n<3)return new Promise(function(z){setTimeout(z,1500);}).then(one);throw new Error(String(e&&e.message||e)+(n>1?' ('+n+'번 시도)':''));});}
@@ -52,6 +52,7 @@ a{color:var(--c1)}
 .rs{position:relative;height:30px;touch-action:none;cursor:pointer}.rs:before{content:'';position:absolute;left:8px;right:8px;top:13px;height:4px;border-radius:2px;background:var(--grid)}.rs .fi{position:absolute;top:13px;height:4px;background:var(--c1);border-radius:2px}
 .rs input{position:absolute;left:0;top:0;width:100%;height:30px;margin:0;background:none;pointer-events:none;-webkit-appearance:none;appearance:none}.rs input::-webkit-slider-thumb{pointer-events:auto;-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:#fff;border:2px solid var(--c1);cursor:pointer}.rs input::-moz-range-thumb{pointer-events:auto;width:18px;height:18px;border-radius:50%;background:#fff;border:2px solid var(--c1);cursor:pointer}
 .rv{display:flex;justify-content:space-between;font-size:12.5px;color:var(--t2)}.fa{display:flex;justify-content:space-between;align-items:center;padding:6px 0;font-size:14px;cursor:pointer}.fa i{font-style:normal;color:var(--t2);font-size:12.5px}.fa .sq{display:inline-block;width:16px;height:16px;border:1.5px solid var(--t3);border-radius:4px;vertical-align:-3px;margin-right:8px}.fa .sq{position:relative}.fa.on .sq{background:var(--c1);border-color:var(--c1)}.fa.on .sq:after{content:'';position:absolute;left:4.5px;top:1px;width:4px;height:8.5px;border:solid #fff;border-width:0 2.2px 2.2px 0;transform:rotate(45deg)}
+.fa .rd{display:inline-block;width:16px;height:16px;border:1.5px solid var(--t3);border-radius:50%;vertical-align:-3px;margin-right:8px;box-sizing:border-box}.fa.on .rd{border:5px solid var(--c1)}
 .fcnt{font-size:12.5px;color:var(--t2);margin:8px 2px 0}
 .lbar{display:flex;gap:8px;align-items:center;margin:12px 0 2px}.lbar button{border:1px solid var(--grid);border-radius:9px;padding:8px 13px;font-size:14px;background:var(--s);color:var(--t1)}.lbar button.on{background:#1f2430;color:#fff;border-color:#1f2430}.lbar span{margin-left:auto;font-size:12px;color:var(--t2)}
 .add{border:2px dashed var(--grid);background:transparent;text-align:center;color:var(--t2);font-weight:700;font-size:15px;padding:15px;cursor:pointer}
@@ -252,6 +253,11 @@ function addForm(v){var f=AF||(AF=addDef(v)),inp=function(k,lb,ty,ph,cl){return 
 // 카드 필터(2026-12-18 사용자 "스카이스캐너처럼 출발시간 도착시간 필터 넣어서 … 항공사도 선택할수 있게", B안): 가는·오는 편 출발·도착 시각 막대 + 항공사 체크.
 // 지금 여정 카드는 늘 보임. 고른 값은 이 기기에 남김(fl_f). FX = 빠진 항공사(새 항공사는 기본으로 보이게)
 var FO=false,FLT=(function(){try{return JSON.parse(LS.getItem('fl_f'))||{};}catch(e){return {};}})(),FK=[['od','가는 편 출발'],['oa','가는 편 도착'],['bd','오는 편 출발'],['ba','오는 편 도착']];
+// 정렬(2026-12-18 사용자 "가격 낮은순 누르면 최신순 가격 높은순 이런거 나오게"): 지금 여정은 늘 맨 앞, 고른 정렬은 이 기기에 남김(fl_s)
+var SO=false,SRT=(function(){try{return LS.getItem('fl_s')||'lo';}catch(e){return 'lo';}})(),SRTS=[['lo','가격 낮은 순'],['hi','가격 높은 순'],['new','최신 가격 순'],['dep','가는 편 출발 빠른 순'],['ret','오는 편 출발 늦은 순']];
+function srtName(){for(var i=0;i<SRTS.length;i++)if(SRTS[i][0]===SRT)return SRTS[i][1];return SRTS[0][1];}
+function sortL(L){var f=function(t){return fInfo(t);},nz=function(v){return v===null||v===undefined?1e9:v;};
+  return L.slice().sort(function(a,b){return (b.main-a.main)||(SRT==='hi'?b.pr-a.pr:SRT==='new'?(b.pt||0)-(a.pt||0)||a.pr-b.pr:SRT==='dep'?nz(f(a).od)-nz(f(b).od)||a.pr-b.pr:SRT==='ret'?nz(f(a).bd===null?null:1440-f(a).bd)-nz(f(b).bd===null?null:1440-f(b).bd)||a.pr-b.pr:a.pr-b.pr);});}
 function fSave(){try{LS.setItem('fl_f',JSON.stringify(FLT));}catch(e){}}
 function hm(m){return ('0'+Math.floor(m/60)).slice(-2)+':'+('0'+m%60).slice(-2);}
 function legT(s){var m=String(s||'').match(/(\d{2}):(\d{2})~(\d{2}):(\d{2})/);if(!m)return null;var d=+m[1]*60+ +m[2],a=+m[3]*60+ +m[4];return [d,a];}
@@ -270,12 +276,13 @@ function fPanel(L){var A={},h='<div class="fp">';L.forEach(function(t){if(t.main
   ks.forEach(function(a){h+='<div class="fa'+(x.indexOf(a)<0?' on':'')+'" data-fa="'+esc(a)+'"><span><span class="sq"></span>'+esc(a)+'</span><i>'+(A[a]?won(A[a])+'원~':'')+'</i></div>';});
   return h+'<div class="fl"><span></span><a href="#" data-fx="reset">필터 초기화</a></div></div>';}
 function renderList(){
-  var v=D,G=rowsOf(v).filter(function(p){return p.yp&&p.amt>0;}),T=lineup(v,tripsOf(v),G),now=T.filter(function(t){var d=ddayOf(t);return d===null||d>=0;}),past=T.filter(function(t){var d=ddayOf(t);return d!==null&&d<0;}),L0=LT==='past'?past:now,L=L0.filter(fPass),nf=fOn();
+  var v=D,G=rowsOf(v).filter(function(p){return p.yp&&p.amt>0;}),T=lineup(v,tripsOf(v),G),now=T.filter(function(t){var d=ddayOf(t);return d===null||d>=0;}),past=T.filter(function(t){var d=ddayOf(t);return d!==null&&d<0;}),L0=LT==='past'?past:now,L=sortL(L0.filter(fPass)),nf=fOn();
   var h='<div class="hd"><h1>✈ 항공권 가격 추적</h1><div>여정별 지금 값 · Duet 직접 확인 + Google 항공편</div></div>';
   if(MSG)h+='<div class="err">'+esc(MSG)+(LERR?'<br><button class="btn" data-a="reload">다시 불러오기</button>':'')+'</div>';
   if(OKM)h+='<div class="okm">'+esc(OKM)+'</div>';
   h+='<div class="lbar"><button data-lt="now" class="'+(LT!=='past'?'on':'')+'">추적 중 <b>'+now.length+'</b></button><button data-lt="past" class="'+(LT==='past'?'on':'')+'">지난 여정 <b>'+past.length+'</b></button><span>'+esc(String(v.now||'').slice(5).replace('-','.'))+' KST 기준</span></div>'+
-    '<div class="fbar"><button data-fo="1" class="'+(FO||nf?'on':'')+'">필터 '+(FO?'▴':'▾')+' '+L.length+'장'+(nf?'/조건'+nf+'개':'')+'</button><button disabled>가격 낮은 순</button></div>'+(FO?fPanel(L0):'')+
+    '<div class="fbar"><button data-fo="1" class="'+(FO||nf?'on':'')+'">필터 '+(FO?'▴':'▾')+' '+L.length+'장'+(nf?'/조건'+nf+'개':'')+'</button><button data-so="1" class="'+(SO?'on':'')+'">'+srtName()+' '+(SO?'▴':'▾')+'</button></div>'+
+    (SO?'<div class="fp sl">'+SRTS.map(function(x){return '<div class="fa'+(x[0]===SRT?' on':'')+'" data-srt="'+x[0]+'"><span><span class="rd"></span>'+x[1]+'</span></div>';}).join('')+'</div>':'')+(FO?fPanel(L0):'')+
     (nf?'<div class="fcnt">조건에 맞는 카드 '+(L.filter(function(t){return !t.main;}).length)+'장 / '+L0.filter(function(t){return !t.main;}).length+'장</div>':'')+'<div class="tgrid">';
   if(!L.length)h+='<div class="card mu" style="font-size:13px">'+(LT==='past'?'지난 여정이 없어요.':'추적 중인 여정이 없어요.'+(EDIT?' 아래 \'+ 여정 추가\'로 날짜·편명을 넣으면 카드가 생겨요.':''))+'</div>';
   L.forEach(function(t){var DT=duetOf(v,t.key),dl=DT.length?DT[DT.length-1]:null,g=t.main?G:[],gl=g.length?g[g.length-1]:t.g?{amt:t.g,ts:t.gts,once:1}:null,paid=(t.main?v.paid:t.paid)||0,dd=ddayOf(t),ref=dl||gl,df=paid&&ref?ref.amt-paid:0;
@@ -327,7 +334,9 @@ app.addEventListener('click',function(e){
     call('flightTripDel',[[dk]],{ka:1}).then(function(){WR--;if(D){D.trips=(D.trips||[]).filter(function(x){return String(x[0])!==dk;});try{LS.setItem('fl_boot',JSON.stringify(D));}catch(e){}}OKM='여정을 지웠어요.';draw();})
       .catch(function(x){WR--;MSG='여정 지우기 실패: '+x.message;render();});return;}
   var tc=e.target.closest('[data-trip]');if(tc){e.preventDefault();go(tc.getAttribute('data-trip'));return;}
-  if(e.target.closest('[data-fo]')){FO=!FO;render();return;}
+  if(e.target.closest('[data-fo]')){FO=!FO;SO=false;render();return;}
+  if(e.target.closest('[data-so]')){SO=!SO;FO=false;render();return;}
+  var sr=e.target.closest('[data-srt]');if(sr){SRT=sr.getAttribute('data-srt');SO=false;try{LS.setItem('fl_s',SRT);}catch(x){}render();return;}
   var fa=e.target.closest('[data-fa]');if(fa){var an=fa.getAttribute('data-fa'),x=FLT.x||[],i=x.indexOf(an);if(i>=0)x.splice(i,1);else x.push(an);FLT.x=x;fSave();var y=window.scrollY;render();window.scrollTo(0,y);return;}
   var fx=e.target.closest('[data-fx]');if(fx){e.preventDefault();var w=fx.getAttribute('data-fx');
     if(w==='all')FLT.x=[];else if(w==='none')FLT.x=[].slice.call(app.querySelectorAll('[data-fa]')).map(function(n){return n.getAttribute('data-fa');});else FLT={};fSave();var y2=window.scrollY;render();window.scrollTo(0,y2);return;}
