@@ -51,7 +51,18 @@ def count(r, fetch):   # 셀 수 없으면(fetch 실패·origin/main 없음) Non
         if 'claude' in (p[1] + p[2]).lower(): days[d][1] += 1
         elif '[bot]' in p[1] or p[3].startswith(AUTO_SUBJ): days[d][2] += 1
         elif d < cx: days[d][3] += 1
-    return dict(sorted(days.items()))
+    days = dict(sorted(days.items()))
+    if git(r, 'rev-parse', '--is-shallow-repository').strip() == 'true' and days: days['_cut'] = next(iter(days))   # 얕은 받기: 이 날짜부터만 봄
+    return days
+
+def shallow_merge(rp, name, days, cut):   # 얕게 받은 저장소(세션은 최근 50개만 받음)는 본 날짜만 바꿈
+    # 2026-12-18: 세션 훅이 얕은 기록으로 세어 누적이 줄었다가(주식 1160→279) Actions(전체 받기)가 다시 늘리길 되풀이함.
+    # cut(받은 기록의 첫 날)보다 앞은 옛 값 그대로, cut 날은 큰 쪽(잘렸을 수 있음), 뒤는 새로 센 값.
+    o = next((v['days'] for k, v in rp.items() if k.lower() == name.lower()), {})
+    m = {d: v for d, v in o.items() if d < cut}
+    m[cut] = max(o.get(cut, [0, 0, 0, 0]), days[cut], key=lambda v: v[0])
+    m.update({d: v for d, v in days.items() if d > cut})
+    return dict(sorted(m.items()))
 
 def case_merge(rp, fresh):   # 대소문자만 다른 이름 = 한 저장소(2026-12-18 사용자 "galaxy25-update가 S25인데")
     # Actions는 GitHub 이름(Galaxy25-update)으로, 훅은 세션 폴더 이름(galaxy25-update)으로 세어 두 칸이 됨 → 하나만 남김.
@@ -77,6 +88,8 @@ def main():
         res = list(ex.map(lambda n: count(os.path.join(BASE, n), fetch), names))
     for name, days in zip(names, res):
         if days is None: print(f"{name:24} 건너뜀(GitHub에서 못 받음)"); continue
+        cut = days.pop('_cut', '')
+        if cut: days = shallow_merge(data['repos'], name, days, cut)
         data['repos'][name] = {'days': days}
         t = [sum(v[i] for v in days.values()) for i in range(4)]
         print(f"{name:24} 누적 {t[0]:4}  오늘 {days.get(today, [0])[0]:3}  claude {t[1]:4}  자동 {t[2]:3}  codex {t[3]:3}")
