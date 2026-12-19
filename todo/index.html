@@ -4,7 +4,7 @@
 // build.py가 두 페이지(apps-script/Index.html 가계부, tools/pages/todo.html 할 일)의 <head> 맨 앞에 <script>로 그대로 넣음 → 올린 페이지는 지금처럼 파일 하나.
 // Apps Script 옛 화면(Index.html)도 배포할 때 같은 방법으로 넣음(.github/workflows/deploy-apps-script.yml, build.py --gas). 끝 부분(▲▼ 단추)은 common-end.html.
 // 두 페이지가 같은 역할로 쓰는 코드는 여기에만 두고 페이지에 따로 베끼지 않음(2026-12-20 사용자 "2번으로 해줘", "공통으로 묶을수 있는게 상당수 있을것 같은데 가능한걸 묶어서 build.py에 올리는 작업을 해줘").
-// 페이지마다 다른 것(무엇이 '쓰는 중'인지, 창 닫기, 저장 줄)은 페이지가 넘겨줌: SAVE = {begin, close, queue}, pgVer({ver, key, busy, before})
+// 페이지마다 다른 것(무엇이 '쓰는 중'인지, 창 닫기, 저장 줄)은 페이지가 넘겨줌: window.SAVE = {begin, close, queue}(꼭 window.에 — 할 일 화면 코드는 함수 안이라 var면 여기서 안 보임), pgVer({ver, key, busy, before})
 
 // --- 화면 오류 상자: 화면 코드가 고장 났을 때만 맨 위에 원인을 보여 줌(새 페이지엔 꼭, CLAUDE.md) ---
 /* 화면 오류 상자: 화면 코드가 고장 났을 때만 맨 위에 원인을 보여 줌 */window.addEventListener("error",function(ev){var m=String(ev.message||"");if(!m||m==="Script error.")return;var t="화면 오류: "+m+(ev.lineno?" (줄 "+ev.lineno+")":"");function show(){if(document.getElementById("scrErr"))return;var d=document.createElement("div");d.id="scrErr";d.style.cssText="position:relative;z-index:99999;font:13px/1.5 sans-serif;padding:10px 14px;margin:8px;border-radius:10px;background:#fde8e8;color:#b42318;word-break:break-all";d.appendChild(document.createTextNode(t));d.appendChild(document.createElement("br"));d.appendChild(document.createTextNode("이 글을 캡처해서 보내 주세요."));document.body.insertBefore(d,document.body.firstChild);}if(document.body)show();else document.addEventListener("DOMContentLoaded",show);});
@@ -39,7 +39,7 @@ function saveNow(j){if(SAVE.begin)SAVE.begin();if(j.close!==false&&SAVE.close)SA
 <link rel="preconnect" href="https://script.google.com"><link rel="preconnect" href="https://script.googleusercontent.com">
 <script>/* 처음 열기 자료(todoBoot)를 화면 코드(약 150KB)를 읽기 전에 먼저 요청(2026-12-14, 주식점수 LITE_P·순위컷 __GK와 같음).
    TDA.post = 서버 부르기(공통 pgPost: 1.5초 뒤 두 번 더, once면 한 번만). TDA.B = 판 번호(build.py가 넣음) */
-var TDA={B:'265b3ec7',boot:null,post:function(fn,args,u,k,once){return pgPost(u,k,fn,args,once);}};   // 서버 부르기 = 공통 pgPost(tools/pages/common.js)
+var TDA={B:'05c2d766',boot:null,post:function(fn,args,u,k,once){return pgPost(u,k,fn,args,once);}};   // 서버 부르기 = 공통 pgPost(tools/pages/common.js)
 /* 2026-12-18 시트 나누기: 할 일 탭(TDA.TS 함수)은 '할 일' 웹 앱(td_u·td_k), 가계부 부분(todoHh·검색·예정 줄 확정 등)은 가계부 웹 앱(hh_u·hh_k)에 동시에 물음.
    할 일을 먼저 그리고 가계부 부분은 오는 대로 채움, 가계부 쪽이 실패해도 할 일은 열림. td_u가 없으면 열 때 할 일 주소·키를 물음. */
 TDA.TS={tdBoot:1,todoSave:1,todoDel:1,todoDone:1,todoImport:1,todoOps:1,ddSave:1,ddDel:1,ddImport:1,prSave:1,prDel:1,prImport:1,prPregSet:1,loveSet:1,dySave:1,dyDel:1,moSave:1,moDel:1,moOrder:1};
@@ -942,7 +942,7 @@ function pqCur(){var o={bills:HH.bills,plan:HH.plan,pdone:HH.pdone};PQK.forEach(
 function pqPush(job){PQ.push(job);PPOP=false;pqShow(pqCur());saveCache();render();pqRun();}   // 잘 된 저장은 알리지 않음(실패만 토스트)
 // 추가·저장은 공통 saveNow(tools/pages/common.js, build.py가 <head>에 넣음). 할 일: begin = SV에 지금 상태, close = 입력 창 닫기,
 // queue = pqPush(j.job)(다시 그리고 뒤에서 차례로 저장, 끝나면 서버가 돌려준 rows·fn만 반영, 실패하면 SV로 되돌리고 알림). 따로 띄운 창(예정 줄 등)은 close:false
-var SAVE={begin:svBegin,close:function(){closeForm();},queue:function(j){pqPush(j.job);}};
+window.SAVE={begin:svBegin,close:function(){closeForm();},queue:function(j){pqPush(j.job);}};   // 화면 코드가 (function(){…})() 안이라 var로는 공통 saveNow(head)가 못 봄 → 전역(window)에(2026-12-20 'SAVE is not defined' 고침)
 function pqRun(){if(PQrun||!PQ.length)return;PQrun=true;var job=PQ.shift();
   Promise.resolve().then(job).then(function(r){if(r){if(r.rows&&r.k)SV[r.k]=r.rows;else if(r.rows)SV.pr=r.rows;if(r.lv)SV.lv=r.lv;if(r.bills)SV.bills=r.bills;if(r.fn)r.fn(SV);}PQrun=false;
       if(!PQ.length){pqShow(SV);SV=null;saveCache();render();}else pqRun();})
