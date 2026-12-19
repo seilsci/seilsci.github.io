@@ -4,7 +4,7 @@
 // build.py가 두 페이지(apps-script/Index.html 가계부, tools/pages/todo.html 할 일)의 <head> 맨 앞에 <script>로 그대로 넣음 → 올린 페이지는 지금처럼 파일 하나.
 // Apps Script 옛 화면(Index.html)도 배포할 때 같은 방법으로 넣음(.github/workflows/deploy-apps-script.yml, build.py --gas). 끝 부분(▲▼ 단추)은 common-end.html.
 // 두 페이지가 같은 역할로 쓰는 코드는 여기에만 두고 페이지에 따로 베끼지 않음(2026-12-20 사용자 "2번으로 해줘", "공통으로 묶을수 있는게 상당수 있을것 같은데 가능한걸 묶어서 build.py에 올리는 작업을 해줘").
-// 페이지마다 다른 것(무엇이 '쓰는 중'인지, 창 닫기, 저장 줄)은 페이지가 넘겨줌: SAVE = {begin, close, queue}, pgVer({ver, key, busy, before})
+// 페이지마다 다른 것(무엇이 '쓰는 중'인지, 창 닫기, 저장 줄)은 페이지가 넘겨줌: window.SAVE = {begin, close, queue}(꼭 window.에 — 할 일 화면 코드는 함수 안이라 var면 여기서 안 보임), pgVer({ver, key, busy, before})
 
 // --- 화면 오류 상자: 화면 코드가 고장 났을 때만 맨 위에 원인을 보여 줌(새 페이지엔 꼭, CLAUDE.md) ---
 /* 화면 오류 상자: 화면 코드가 고장 났을 때만 맨 위에 원인을 보여 줌 */window.addEventListener("error",function(ev){var m=String(ev.message||"");if(!m||m==="Script error.")return;var t="화면 오류: "+m+(ev.lineno?" (줄 "+ev.lineno+")":"");function show(){if(document.getElementById("scrErr"))return;var d=document.createElement("div");d.id="scrErr";d.style.cssText="position:relative;z-index:99999;font:13px/1.5 sans-serif;padding:10px 14px;margin:8px;border-radius:10px;background:#fde8e8;color:#b42318;word-break:break-all";d.appendChild(document.createTextNode(t));d.appendChild(document.createElement("br"));d.appendChild(document.createTextNode("이 글을 캡처해서 보내 주세요."));document.body.insertBefore(d,document.body.firstChild);}if(document.body)show();else document.addEventListener("DOMContentLoaded",show);});
@@ -160,7 +160,7 @@ details.grp .tx{font-size:12.5px}
 <div class="modal" id="modal"><div class="sheet"><div class="sh-h"><button class="x" id="mx">✕</button><b id="mt"></b><div class="sh-sum" id="ms"></div><div class="chips" id="mc"></div></div><div class="sh-b" id="mb"></div></div></div>
 <script>
 (function(){
-  var ls=window.localStorage,U=ls.getItem('hh_u'),K=ls.getItem('hh_k'),HB='f8eafc14';
+  var ls=window.localStorage,U=ls.getItem('hh_u'),K=ls.getItem('hh_k'),HB='d82c5e7b';
   // 알림 글 + 단추: btn 1 = '주소·키 다시 입력'(키가 틀림), 2 = 앞에 '다시 불러오기'도(연결 실패는 대개 잠깐이라 주소·키는 그대로 두고 다시, 2026-12-14)
   function msg(t,btn){var bs='font-size:15px;padding:8px 14px;margin:0 8px 8px 0';
     document.body.insertAdjacentHTML('afterbegin','<div style="font:14px sans-serif;padding:16px;max-width:520px;margin:0 auto">'+t+(btn?'<p>'+(btn>1?'<button id="hhRl" style="'+bs+'">다시 불러오기</button>':'')+'<button id="hhRe" style="'+bs+'">주소·키 다시 입력</button></p>':'')+'</div>');
@@ -734,7 +734,7 @@ var BQ=[],BQrun=false;
 function bqAdd(job){BQ.push(job);bqBadge();bqGo();}
 // 추가·저장은 공통 saveNow(tools/pages/common.js, build.py가 <head>에 넣음). 가계부 저장 줄 = bqAdd('☁ 시트에 저장 중'):
 // j의 key·fn·args, ok = 서버가 돌려준 값·줄만 반영(patchTx·patchTxs·setMa, refresh() 금지), undo = 실패 때 되돌리고 다시 그리기, add:1 새 거래는 fail로 그 줄만 '저장 못 함'
-var SAVE={close:function(){closePop();},queue:bqAdd};
+window.SAVE={close:function(){closePop();},queue:bqAdd};   // 공통 saveNow가 읽으므로 전역(window)에
 function redraw(){if(DRAW[PAGE])DRAW[PAGE]();}
 function bqBadge(){var b=document.getElementById('bqb'),n=BQ.length+(BQrun?1:0);if(!b){b=document.createElement('div');b.id='bqb';b.style.cssText='position:fixed;right:12px;bottom:12px;z-index:60;background:var(--s,#fff);color:var(--t2,#555);border:1px solid var(--grid,#ddd);border-radius:999px;padding:5px 11px;font-size:12px;box-shadow:0 2px 8px rgba(0,0,0,.12);display:none';document.body.appendChild(b);}
   b.textContent='☁ 시트에 저장 중 '+n;b.style.display=n?'block':'none';}
