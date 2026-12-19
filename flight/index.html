@@ -9,7 +9,7 @@
 // ka = 쓰기(지금 찍기·산 값): 첫 시도만 keepalive(누르고 바로 화면을 닫아도 요청은 서버에 감, decoder-helper 기록 보내기와 같음).
 //      다시 시도할 땐 끔(keepalive로 Apps Script의 주소 넘김을 못 따라가는 브라우저가 있어도 두 번째에 받게. 서버 쪽 쓰기는 두 번 와도 같은 결과)
 // B = 판 번호(build.py --flight가 파일 내용으로 채움, version.txt와 비교해 새 판이면 새로 받음)
-var FL={T0:0,boot:null,B:'ed295e1c',post:function(fn,args,u,k,ka){var n=0;function one(){n++;var t=performance.now();
+var FL={T0:0,boot:null,B:'4557d4cc',post:function(fn,args,u,k,ka){var n=0;function one(){n++;var t=performance.now();
   return fetch(u,{method:'POST',body:JSON.stringify({k:k,fn:fn,args:args||[]}),keepalive:!!ka&&n===1}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.text();})
     .then(function(s){var j;try{j=JSON.parse(s);}catch(e){throw new Error('응답을 못 읽음: '+s.replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim().slice(0,60));}if(j&&typeof j==='object'){j.sz=s.length;j.rt=performance.now()-t;j.n=n;}return j;})
     .catch(function(e){if(n<3)return new Promise(function(z){setTimeout(z,1500);}).then(one);throw new Error(String(e&&e.message||e)+(n>1?' ('+n+'번 시도)':''));});}
@@ -390,17 +390,21 @@ function pill(t,click){var e=document.getElementById('flPill');if(!t){if(e)e.rem
   e.textContent=t;e.style.cursor=click?'pointer':'';e.onclick=click||null;}
 function poll(ms){clearTimeout(PT);PT=setTimeout(function(){load(false);},ms);}
 // 돌아오면 새로(2026-12-14 ⑧, 은하수 refreshIfStale와 같음): 화면을 다시 보거나(탭·앱 전환) 창을 누를 때 마지막으로 받은 지 5분이 지났거나 받기가 실패해 있으면 다시 받음.
-// 찍기를 기다리는 중(BUSY, 이미 20초마다 봄)·받는 중·저장 중이면 안 함. 뒤로 가기로 돌아온 화면(예전 그대로 되살아남)은 바로 새로
+// 찍기를 기다리는 중(BUSY, 이미 20초마다 봄)·받는 중이면 안 함. 저장 중·여정 추가 칸이 열림이면 끝나자마자(2026-12-19 사용자 "가계부에 했던거",
+// 예전엔 다음에 다시 볼 때까지 건너뜀). 뒤로 가기로 돌아온 화면(예전 그대로 되살아남)은 바로 새로
 function refreshIfStale(){if(document.visibilityState==='hidden'||!U||!K)return;verCheck();
-  if(BUSY||INFL||WR||ADD)return;if(LERR||LOADED&&Date.now()-LOADED>=5*60e3){if(D)pill('↻ 최신 확인 중');load(false);}}
+  if(BUSY||INFL)return;if(WR||ADD){whenFree('st',refreshIfStale);return;}if(LERR||LOADED&&Date.now()-LOADED>=5*60e3){if(D)pill('↻ 최신 확인 중');load(false);}}
 document.addEventListener('visibilitychange',refreshIfStale);window.addEventListener('focus',refreshIfStale);
 window.addEventListener('pageshow',function(e){if(e.persisted){LOADED=1;refreshIfStale();}});
 // 새 판 확인(2026-12-14 ⑫, 세일과학 홈페이지 version.txt와 같음): 이 파일의 판 번호(FL.B)와 서버의 version.txt가 다르면 한 번만 새로 받음.
-// 열 때·다시 볼 때, 30초에 한 번까지. 같은 판으로 두 번 새로 고치지 않음(sessionStorage flBuild, 서버 쪽 캐시가 늦어도 계속 새로 고치지 않게). 저장 중이면 다음 기회에
+// 열 때·다시 볼 때, 30초에 한 번까지. 같은 판으로 두 번 새로 고치지 않음(sessionStorage flBuild, 서버 쪽 캐시가 늦어도 계속 새로 고치지 않게).
+// 쓰는 중(저장 중·여정 추가 칸·입력 칸에 치는 중)이 아니면 바로, 쓰는 중이면 끝나자마자(가계부 reloadSoon과 같음, 2026-12-19 — 예전엔 다음 기회에)
+function flInUse(){var a=document.activeElement;return !!(WR||ADD||a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName));}
+var FW={};function whenFree(k,go){if(FW[k])return;var t=function(){if(flInUse())return;clearInterval(FW[k]);FW[k]=0;go();};FW[k]=setInterval(t,1500);t();}   // k마다 기다림 하나
 function verCheck(){if(location.protocol==='file:'||!/^[0-9a-f]{8}$/.test(FL.B)||Date.now()-VCK<30000)return;VCK=Date.now();
   fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():'';}).then(function(t){t=String(t||'').trim();
-    if(!/^[0-9a-f]{8}$/.test(t)||t===FL.B||WR)return;try{if(sessionStorage.getItem('flBuild')===t)return;sessionStorage.setItem('flBuild',t);}catch(e){return;}
-    fetch(location.href,{cache:'reload'}).then(function(){location.reload();},function(){location.reload();});}).catch(function(){});}
+    if(!/^[0-9a-f]{8}$/.test(t)||t===FL.B)return;try{if(sessionStorage.getItem('flBuild')===t)return;sessionStorage.setItem('flBuild',t);}catch(e){return;}
+    whenFree('v',function(){fetch(location.href,{cache:'reload'}).then(function(){location.reload();},function(){location.reload();});});}).catch(function(){});}
 // 자료 받기. first = 페이지를 열 때(<head>에서 시작한 요청을 씀). 받으면 열기 시간 내역을 화면 맨 아래에(가계부와 같은 방식).
 // 그린 자료와 같고 화면 상태도 그대로면 다시 그리지 않고 기준 시각·시간 표시만 바꿈(⑨). 겹친 받기는 마지막 것만 씀
 function load(first){
