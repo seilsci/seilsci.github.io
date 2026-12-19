@@ -4,7 +4,7 @@
 <link rel="preconnect" href="https://script.google.com"><link rel="preconnect" href="https://script.googleusercontent.com">
 <script>/* 처음 열기 자료(todoBoot)를 화면 코드(약 150KB)를 읽기 전에 먼저 요청(2026-12-14, 주식점수 LITE_P·순위컷 __GK와 같음).
    TDA.post = 서버 부르기: 연결 끊김·배포 중·HTTP 오류·못 읽는 응답이면 1.5초 뒤 두 번 더(once면 한 번만: 쓰기는 다시 보내면 두 번 적힐 수 있음). TDA.B = 판 번호(build.py가 넣음) */
-var TDA={B:'ead381bf',boot:null,post:function(fn,args,u,k,once){var n=0;function one(){n++;
+var TDA={B:'217c9588',boot:null,post:function(fn,args,u,k,once){var n=0;function one(){n++;
   return fetch(u,{method:'POST',body:JSON.stringify({k:k,fn:fn,args:args||[]})}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.text();})
     .then(function(s){try{return JSON.parse(s);}catch(e){throw new Error('응답을 못 읽음: '+s.replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim().slice(0,60));}})
     .catch(function(e){if(!once&&n<3)return new Promise(function(z){setTimeout(z,1500);}).then(one);throw new Error(String(e&&e.message||e)+(n>1?' ('+n+'번 시도)':''));});}
@@ -791,7 +791,7 @@ function drawToday(){var T=TODAY,P=ymdP(T),y=P[0],m=P[1],M0=dayOf(y,m,1),M1=dayO
   var st=nextStock(),mat=null,up=ddUp();HH.mats.forEach(function(r){var x=matDay(r);if(x!=null&&x>=T&&(!mat||x<mat.x))mat={x:x,r:r};});
   h+='<div class="tiles">'+tile('st','다음 주식 매매',dl(st.x),md(st.x)+(st.time?' '+st.time:''),'data-go="'+st.x+'"')+
     tile('hh','가까운 만기',mat?dl(mat.x):'—',mat?mat.r[0]:'만기 있는 통장 없음','data-tab="dd"')+
-    tile('dd','가까운 디데이',up[0]?dl(up[0].x):'—',up[0]?up[0].d.title:'디데이 없음','data-tab="dd"')+'</div>';
+    tile('dd','가까운 디데이',up[0]?dl(up[0].x):'—',up[0]?up[0].d.title+(up[0].d.yr&&up[0].n?' · '+up[0].n+'번째':''):'디데이 없음','data-tab="dd"')+'</div>';
   h+='<div class="addb"><button data-act="addtd">＋ 할 일 추가</button><button data-act="adddd">＋ 디데이 추가</button></div>';
   // 놓친 일·오늘 할 일은 따로 두지 않고 이번 달 카드에 모두(2026-12-13 사용자)
   var dc='<div class="card"><div class="hd"><b>가까운 디데이</b><span>디데이 '+DD.filter(function(d){return !d.bad;}).length+'개</span></div>'+
