@@ -11,6 +11,3 @@
 - index.html(첫 화면 = 커밋 기록): 고친 뒤 `python3 tools/page_ver.py index.html`(판 번호 → 열린 화면이 새 판으로) → `node tools/screen_check.js`(화면 오류 0, push 때 precheck 훅이 저절로 돌림) → main.
 - 새 저장소는 화면에 이름 그대로 붙어 범례가 넘침 → index.html `R`에 두 글자 이름·색을 넣음(예: flight-tracker = 항공). 범례·표는 fitLeg·fitTbl이 폭에 맞춰 글자를 줄여 한 줄로(2026-12-19).
 - 방식·기록 규칙은 household-ledger CLAUDE.md와 같음(한국어로 짧게, 시각 KST, 개인정보·키·금액 넣지 않음, 새 페이지엔 화면 오류 상자). 주제 기록은 household-ledger notes/13, 커밋마다 한 일은 여기 notes/작업기록.md 맨 아래 한 줄(자동 commit-stats 커밋은 빼고).
-
-## Duet(Claude Duet)이 한 일
-- 12/19~20 household·todo·flight 화면을 다시 만들어 올림(PR #1~#5, 원본은 household-ledger·flight-tracker). 첫 화면(커밋 기록)은 이미 바로 새로고침이라 안 고침.
