@@ -125,7 +125,7 @@ details.grp .tx{font-size:12.5px}
 <div class="modal" id="modal"><div class="sheet"><div class="sh-h"><button class="x" id="mx">✕</button><b id="mt"></b><div class="sh-sum" id="ms"></div><div class="chips" id="mc"></div></div><div class="sh-b" id="mb"></div></div></div>
 <script>
 (function(){
-  var ls=window.localStorage,U=ls.getItem('hh_u'),K=ls.getItem('hh_k'),HB='380d34fe';
+  var ls=window.localStorage,U=ls.getItem('hh_u'),K=ls.getItem('hh_k'),HB='1b5808d4';
   // 알림 글 + 단추: btn 1 = '주소·키 다시 입력'(키가 틀림), 2 = 앞에 '다시 불러오기'도(연결 실패는 대개 잠깐이라 주소·키는 그대로 두고 다시, 2026-12-14)
   function msg(t,btn){var bs='font-size:15px;padding:8px 14px;margin:0 8px 8px 0';
     document.body.insertAdjacentHTML('afterbegin','<div style="font:14px sans-serif;padding:16px;max-width:520px;margin:0 auto">'+t+(btn?'<p>'+(btn>1?'<button id="hhRl" style="'+bs+'">다시 불러오기</button>':'')+'<button id="hhRe" style="'+bs+'">주소·키 다시 입력</button></p>':'')+'</div>');
@@ -172,12 +172,12 @@ details.grp .tx{font-size:12.5px}
     if(!old){BASE=s;HW0=window.HHW||0;var T2=performance.now();run(j.v);stamp('열기 '+f(performance.now())+' = 페이지 '+f(T0)+why+' · 그리기 '+f(performance.now()-T2));return;}
     var ss=sessionStorage;
     if(same){pill('');try{ss.removeItem('hh_rn');}catch(e){}stamp('지난 자료로 '+f(Tr)+'에 띄움 · 최신과 같음(확인 '+f(T1)+')'+why);return;}
-    // 다르면 띠 없이 새로고침(2026-12-19 사용자 "새 자료가 있어요 눌러서 새로고침 안나오게"). 새로고침 뒤 1분 안에 또 다르면(첫 화면이 뒤에서 주식 값을 받아 서버 자료가 한 번 더 바뀐 때 등)
-    // 예전엔 띠를 띄웠음 → 1분이 찰 때까지 기다렸다 새로고침. 되풀이 막기: 연달아 3번 다르면 그만두고 조용히(받은 최신 자료는 hh_boot에 있어 다음에 열 때 씀)
-    var last=+(ss.getItem('hh_rl')||0),rn=+(ss.getItem('hh_rn')||0),wait=Math.max(0,60000-(Date.now()-last));NEWP=true;pill('');
+    // 다르면 띠·기다림 없이 바로 새로고침(쓰는 중이면 끝난 뒤)(2026-12-19 사용자 "새 자료가 있어요 눌러서 새로고침 안나오게", "1분이면 의미없어요 바로 해줘요").
+    // 되풀이 막기: 연달아 3번 다르면 그만두고 조용히(받은 최신 자료는 hh_boot에 있어 다음에 열 때 씀). 같으면 횟수 0으로
+    var rn=+(ss.getItem('hh_rn')||0);NEWP=true;pill('');
     if(rn>=3){stamp('지난 자료로 띄움 · 최신 자료가 계속 달라 새로고침을 멈춤(확인 '+f(T1)+')'+why);return;}
     stamp('지난 자료로 띄움 · 최신 자료가 달라 새로고침해요');
-    setTimeout(function(){reloadSoon(function(){ss.setItem('hh_rl',String(Date.now()));ss.setItem('hh_rn',String(rn+1));location.reload();});},wait);
+    reloadSoon(function(){ss.setItem('hh_rn',String(rn+1));location.reload();});
   }).catch(function(e){INFL=0;var l=document.getElementById('hhLoad');if(l)l.remove();var m=String(e&&e.message||e);
     if(old){pill('↻ 최신 자료를 못 받음 · 눌러서 다시',true);stamp('지난 자료 · 연결하지 못했어요: '+m);return;}msg('연결하지 못했어요: '+m.replace(/</g,'&lt;'),2);});
   // 돌아오면 새로(2026-12-14, 순위컷과 같음): 탭으로 돌아오거나 창을 다시 볼 때 마지막 받기가 5분 넘었으면 뒤에서 다시 받아 기기 저장본을 바꿈.
