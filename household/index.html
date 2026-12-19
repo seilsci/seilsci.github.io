@@ -125,7 +125,7 @@ details.grp .tx{font-size:12.5px}
 <div class="modal" id="modal"><div class="sheet"><div class="sh-h"><button class="x" id="mx">✕</button><b id="mt"></b><div class="sh-sum" id="ms"></div><div class="chips" id="mc"></div></div><div class="sh-b" id="mb"></div></div></div>
 <script>
 (function(){
-  var ls=window.localStorage,U=ls.getItem('hh_u'),K=ls.getItem('hh_k'),HB='1b5808d4';
+  var ls=window.localStorage,U=ls.getItem('hh_u'),K=ls.getItem('hh_k'),HB='cbbb87c7';
   // 알림 글 + 단추: btn 1 = '주소·키 다시 입력'(키가 틀림), 2 = 앞에 '다시 불러오기'도(연결 실패는 대개 잠깐이라 주소·키는 그대로 두고 다시, 2026-12-14)
   function msg(t,btn){var bs='font-size:15px;padding:8px 14px;margin:0 8px 8px 0';
     document.body.insertAdjacentHTML('afterbegin','<div style="font:14px sans-serif;padding:16px;max-width:520px;margin:0 auto">'+t+(btn?'<p>'+(btn>1?'<button id="hhRl" style="'+bs+'">다시 불러오기</button>':'')+'<button id="hhRe" style="'+bs+'">주소·키 다시 입력</button></p>':'')+'</div>');
@@ -1198,9 +1198,14 @@ function openGuri(){var a=maOf(D.now),s=a['구리수철']||0,h=a['구리이화']
     document.querySelectorAll('.gm').forEach(function(x){var on=x===b;x.style.background=on?'#1a7f5a':'none';x.style.color=on?'#fff':'var(--t1)';x.style.borderColor=on?'#1a7f5a':'var(--t2)';});
     var m=M[mode];document.getElementById('gS').textContent='→ '+f(m[2]);document.getElementById('gH').textContent='→ '+f(m[3]);
     var z=mode==='give'?s<=0:mode==='take'?h<=0:s===h,sv=document.getElementById('bSave');sv.disabled=z;sv.style.opacity=z?.5:1;msg(z?'옮길 돈이 없어요.':'');};});
-  document.getElementById('bSave').onclick=function(){if(!mode)return;var sv=document.getElementById('bSave');sv.disabled=true;msg('옮기는 중…',true);
-    run('homeGuriMove',[mode,today()],function(r){if(r&&r.ma)for(var my in r.ma)setMa(my,r.ma[my]);closePop();refresh();toast('구리 '+M[mode][1]+' 저장했어요');},
-      function(e){sv.disabled=false;msg('저장 못 했어요: '+(e&&e.message||e));});};
+  // 거래 추가처럼(2026-12-19 사용자 "옮기기 누른다음 버튼이 바로사라지지 않음 … 전체화면 다시그림"): 누르면 창을 바로 닫고 두 지갑 값을 먼저 바꿔 보이고,
+  // 시트 저장은 뒤에서(bqAdd, '☁ 시트에 저장 중'). 끝나면 받은 조정 두 줄만 목록에 끼움(patchTx, 거래 목록을 다시 받지 않음). 실패하면 지갑 값을 되돌리고 알림
+  document.getElementById('bSave').onclick=function(){if(!mode)return;var md=mode,m=M[md],ym=D.now,
+      orig=D.ma.filter(function(r){return r[0]===ym;}),nv={'구리수철':m[2],'구리이화':m[3]};
+    closePop();setMa(ym,orig.map(function(r){r=r.slice();if(nv[r[1]]!==undefined)r[2]=nv[r[1]];return r;}));if(DRAW[PAGE])DRAW[PAGE]();
+    bqAdd({key:'guri',fn:'homeGuriMove',args:[md,today()],undo:function(){setMa(ym,orig);if(DRAW[PAGE])DRAW[PAGE]();},
+      ok:function(r){if(r&&r.ma)for(var my in r.ma)setMa(my,r.ma[my]);var ts=(r&&r.tuples)||[];
+        if(ts.length)ts.forEach(function(t){patchTx(adjT(t));});else if(DRAW[PAGE])DRAW[PAGE]();toast('구리 '+m[1]+' 저장했어요');}});};
 }
 function openAsset(ym,item){if(item==='구리수철'||item==='구리이화'){openGuri();return;}var a=maOf(ym),v=item?a[item]:'';
   openPop(Number(ym.slice(5))+'월 '+(item?'자산 고치기':'자산 항목 추가'));document.getElementById('ms').textContent='월말 자산 탭 · '+ym+' · 부채(대출)는 − 금액';
