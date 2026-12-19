@@ -125,7 +125,7 @@ details.grp .tx{font-size:12.5px}
 <div class="modal" id="modal"><div class="sheet"><div class="sh-h"><button class="x" id="mx">✕</button><b id="mt"></b><div class="sh-sum" id="ms"></div><div class="chips" id="mc"></div></div><div class="sh-b" id="mb"></div></div></div>
 <script>
 (function(){
-  var ls=window.localStorage,U=ls.getItem('hh_u'),K=ls.getItem('hh_k'),HB='cbbb87c7';
+  var ls=window.localStorage,U=ls.getItem('hh_u'),K=ls.getItem('hh_k'),HB='8321a54f';
   // 알림 글 + 단추: btn 1 = '주소·키 다시 입력'(키가 틀림), 2 = 앞에 '다시 불러오기'도(연결 실패는 대개 잠깐이라 주소·키는 그대로 두고 다시, 2026-12-14)
   function msg(t,btn){var bs='font-size:15px;padding:8px 14px;margin:0 8px 8px 0';
     document.body.insertAdjacentHTML('afterbegin','<div style="font:14px sans-serif;padding:16px;max-width:520px;margin:0 auto">'+t+(btn?'<p>'+(btn>1?'<button id="hhRl" style="'+bs+'">다시 불러오기</button>':'')+'<button id="hhRe" style="'+bs+'">주소·키 다시 입력</button></p>':'')+'</div>');
@@ -741,11 +741,12 @@ function focusNow(){if(!FOCUS||Date.now()>FOCUS.until){FOCUS=null;return false;}
   var c=[].filter.call(document.querySelectorAll('#p'+PAGE+' .tx[data-r="'+FOCUS.row+'"]'),function(x){return !x.closest('[hidden]');});
   var e=c.filter(function(x){return x.closest('details.grp');})[0]||c.filter(function(x){return x.getClientRects().length;})[0];if(!e)return false;
   var d=e.closest('details.grp');if(d){d.open=true;if(d.dataset.g)GOPEN[d.dataset.g]=true;}var r=e.getBoundingClientRect();window.scrollTo(0,Math.max(0,scrollY+r.top-innerHeight/2+r.height/2));FOCUS=null;return true;}
-function patchTx(t){var yk=t[0].slice(0,7);for(var om in OLD)if(om===yk||OLD[om].some(function(x){return x[10]===t[10];}))oldDrop(om);
+function patchTx(t){patchTxs([t]);}
+function patchTxs(ts){ts.forEach(function(t){var yk=t[0].slice(0,7);for(var om in OLD)if(om===yk||OLD[om].some(function(x){return x[10]===t[10];}))oldDrop(om);
   for(var k in TXC){var arr=TXC[k].filter(function(x){return x[10]!==t[10];});
     if(yk>=k.slice(0,7)&&yk<=k.slice(7))arr.push(t);
-    orderTx(arr);TXC[k]=arr;}
-  TXV++;if(DRAW[PAGE])DRAW[PAGE]();}
+    orderTx(arr);TXC[k]=arr;}});
+  TXV++;if(DRAW[PAGE])DRAW[PAGE]();}   // 여러 줄은 한 번에 끼우고 한 번만 다시 그림(붙여넣기·구리 옮기기)
 // 지운 직후: 목록을 다시 받지 않고 그 줄만 빼고, 아래 줄 번호를 하나씩 당김(시트에서 줄을 지우면 아래 줄이 한 칸씩 올라감)
 function dropTx(row){row=Number(row);for(var om in OLD)if(OLD[om].some(function(x){return x[10]>=row;}))oldDrop(om);
   for(var k in TXC)TXC[k]=TXC[k].filter(function(x){return x[10]!==row;}).map(function(x){if(x[10]>row){x=x.slice();x[10]--;}return x;});
@@ -1005,13 +1006,12 @@ function openPaste(ym){openPop('엑셀에서 붙여넣기');document.getElementB
   var g=document.getElementById('pSrc');g.querySelectorAll('button').forEach(function(b){b.onclick=function(){g.querySelectorAll('button').forEach(function(z){z.classList.remove('on');});b.classList.add('on');PST.pay=b.dataset.v;document.getElementById('pOut').innerHTML='';};});
   document.getElementById('bCancel').onclick=closePop;
   document.getElementById('pText').oninput=function(){document.getElementById('pOut').innerHTML='';};
-  document.getElementById('bPrev').onclick=function(){pasteGo(ym,false);};
+  document.getElementById('bPrev').onclick=function(){pasteGo(ym);};
 }
-function pasteGo(ym,save){PST.text=document.getElementById('pText').value;if(!PST.text.trim()){msg('붙여넣을 줄이 없어요.');return;}
-  busy(save?'bPSave':'bPrev',save?'넣는 중…':'확인 중…');
-  run('homeImport',[{text:PST.text,pay:PST.pay,ym:ym,save:save}],function(r){
-    if(save){PST.text='';closePop();if(r.ma)for(var my in r.ma)setMa(my,r.ma[my]);refresh();toast(r.added+'건 넣었어요');return;}
-    busy('bPrev');var L={new:'새로',same:'이미 있음',similar:'비슷한 줄 있음',skip:'빼요',bad:'날짜 오류'},c={};
+function pasteGo(ym){PST.text=document.getElementById('pText').value;if(!PST.text.trim()){msg('붙여넣을 줄이 없어요.');return;}
+  busy('bPrev','확인 중…');
+  run('homeImport',[{text:PST.text,pay:PST.pay,ym:ym,save:false}],function(r){
+    busy('bPrev');PST.prev=r.rows;var L={new:'새로',same:'이미 있음',similar:'비슷한 줄 있음',skip:'빼요',bad:'날짜 오류'},c={};
     r.rows.forEach(function(x){c[x[7]]=(c[x[7]]||0)+1;});
     var h='<div class="note" style="margin:10px 0 6px"><b>새로 '+(c.new||0)+'건</b>'+['same','similar','skip','bad'].filter(function(k){return c[k];}).map(function(k){return ' · '+L[k]+' '+c[k];}).join('')+'</div>';
     var row=function(x){var nw=x[7]==='new';return '<div class="tx"'+(nw?'':' style="opacity:.45"')+'><span><span style="color:var(--t3)">'+esc(String(x[0]).slice(5).replace('-','/'))+'</span> '+esc(x[1])+'</span><span class="a">'+(x[2]!==''?won(x[2]):'')+'</span>'+
@@ -1019,8 +1019,19 @@ function pasteGo(ym,save){PST.text=document.getElementById('pText').value;if(!PS
     h+=r.rows.filter(function(x){return x[7]==='new';}).map(row).join('');
     var rest=r.rows.filter(function(x){return x[7]!=='new';});if(rest.length)h+='<details class="grp" style="border:0"><summary><span style="color:var(--t2);font-size:12px">건너뛰는 줄 '+rest.length+'건 보기</span><span class="a"></span></summary>'+rest.map(row).join('')+'</details>';
     if(c.new)h+='<div class="btns"><button class="b-save" id="bPSave">'+c.new+'건 넣기</button></div>';
-    document.getElementById('pOut').innerHTML=h;var sv=document.getElementById('bPSave');if(sv)sv.onclick=function(){pasteGo(ym,true);};
-  },function(e){busy(save?'bPSave':'bPrev');msg('못 했어요: '+(e.message||e));});}
+    document.getElementById('pOut').innerHTML=h;var sv=document.getElementById('bPSave');if(sv)sv.onclick=function(){pasteSave(ym);};
+  },function(e){busy('bPrev');msg('못 했어요: '+(e.message||e));});}
+// 'N건 넣기'도 거래 추가처럼(2026-12-20 사용자 "모든 추가버튼중 완료누를때부터 그 이후 로직이 가계부의 거래 추가 처럼"): 누르면 창을 바로 닫고 넣을 줄을 회색(저장 중)으로 제 자리에 보이고,
+// 시트 저장은 뒤에서(bqAdd). 끝나면 받은 줄만 목록에 끼움(patchTxs, 거래 목록을 다시 받지 않음). 실패하면 회색 줄을 빼고 붙여넣은 글은 창에 그대로 남겨 둠
+function pasteSave(ym){var nw=(PST.prev||[]).filter(function(x){return x[7]==='new';});if(!nw.length)return;var txt=PST.text;
+  var its=nw.map(function(x){var kd=x[8]||'지출',amt=Number(x[2])||0;
+    return {id:++PID,q:1,batch:1,state:'wait',o:{kind:kd,pay:x[3]||'',amt:amt,ok:true,acc:''},
+      tuple:[x[0],kd,kd==='조정'?'지역화폐 충전 보너스 ('+x[1]+')':x[1],amt,x[3]||'',x[9]||'',x[4]===''?'':String(x[4]),x[5]||'',x[6]?String(x[6]):0,0,-PID,1,'']};});
+  PST.text='';PST.prev=null;closePop();PEND=PEND.concat(its);pendDraw(1);
+  var drop=function(){PEND=PEND.filter(function(x){return its.indexOf(x)<0;});};
+  bqAdd({key:'paste',fn:'homeImport',args:[{text:txt,pay:PST.pay,ym:ym,save:true}],undo:function(){drop();PST.text=txt;pendDraw();},
+    ok:function(r){drop();if(r.ma)for(var my in r.ma)setMa(my,r.ma[my]);var ts=(r.tuples||[]).map(adjT);
+      if(ts.length)patchTxs(ts);else refresh();pendDraw();toast(r.added+'건 넣었어요');}});}
 
 // --- 엑셀 보정 파일 (2026-12-11): 옛 엑셀을 옮길 때 짐작한 결제·날짜·금액을 엑셀 가계부에 맞추는 파일(JSON)을 골라 미리보기 → 적용 (서버 homeFixApply) ---
 var FIXF=null;
@@ -1032,15 +1043,17 @@ function openFix(){FIXF=null;openPop('엑셀 보정 파일 적용');document.get
   document.getElementById('fxFile').onchange=function(e){var f=e.target.files&&e.target.files[0];document.getElementById('fxOut').innerHTML='';if(!f)return;var rd=new FileReader();
     rd.onload=function(){var j=null;try{j=JSON.parse(rd.result);}catch(x){}
       if(!j||j.kind!=='household-fix'||!Array.isArray(j.items)||!/^\d{4}-\d{2}$/.test(j.until||'')){FIXF=null;msg('보정 파일이 아니에요.');return;}
-      FIXF=j;fixGo(false);};
+      FIXF=j;fixGo();};
     rd.onerror=function(){msg('파일을 못 읽었어요.');};rd.readAsText(f);};}
 function fixLine(it){var d=it.t==='bill'?it.ym:it.date,s=esc(d+' '+(it.t==='bill'?'카드값 (실제 청구액)':it.text))+' '+won(it.amt);
   if(it.t==='edit'){var c=[],z=it.set||{};if(z.date)c.push('날짜 → '+z.date);if(z.pay!==undefined)c.push('결제 '+(it.pay||'빈칸')+' → '+z.pay);if(z.amt!==undefined)c.push('금액 → '+won(z.amt));s+=' <small style="color:var(--t3)">['+esc(c.join(', '))+']</small>';}
   else if(it.t==='add')s+=' <small style="color:var(--t3)">['+esc(it.kind==='지출'?(it.pay||'')+(it.move?' · 자산 이동':''):it.kind+' · '+it.cat)+']</small>';
   return '<div style="padding:3px 0;border-bottom:1px solid var(--grid);font-size:12px">'+s+'</div>';}
-function fixGo(save){if(!FIXF)return;if(save)busy('bFxSave','적용하는 중…');msg(save?'적용하는 중… (1분쯤 걸릴 수 있어요)':'시트와 맞춰 보는 중…',true);
-  run('homeFixApply',[{items:FIXF.items,until:FIXF.until,save:save}],function(r){
-    if(save){closePop();toast('적용했어요 — 새로 불러와요');setTimeout(function(){location.reload();},900);return;}
+// 적용도 거래 추가처럼(2026-12-20 사용자): 누르면 창을 바로 닫고 시트 저장은 뒤에서(bqAdd). 지난 달 거래를 한꺼번에 고치는 일이라 끝나면 새로 불러옴, 실패하면 알림
+function fixSave(){var f=FIXF;if(!f)return;closePop();
+  bqAdd({key:'fix',fn:'homeFixApply',args:[{items:f.items,until:f.until,save:true}],undo:function(){},ok:function(){oldClear();toast('적용했어요 — 새로 불러와요');setTimeout(function(){location.reload();},900);}});}
+function fixGo(){if(!FIXF)return;msg('시트와 맞춰 보는 중…',true);
+  run('homeFixApply',[{items:FIXF.items,until:FIXF.until,save:false}],function(r){
     msg('');var T={edit:'거래 고침',add:'엑셀에만 있던 줄 넣기',bill:'지난 카드값(실제 청구액) 적기'},S={todo:'적용할 것',done:'이미 됨',changed:'그 사이 바뀜 → 건너뜀',missing:'시트에서 못 찾음',dup:'같은 출처가 여러 줄 → 건너뜀',late:'마지막 달 뒤 → 거절',bad:'형식 오류'};
     var c=r.cnt||{},todo=0,h='<div style="margin:10px 0 4px;font-size:13px"><b>'+esc(FIXF.note||'')+'</b></div>',sf=r.shift||[];
     var shL=function(x){return '<div style="padding:3px 0;border-bottom:1px solid var(--grid);font-size:12px">'+esc(x.was+' → '+x.date+' '+x.text)+' '+won(x.amt)+(x.pay?' <small style="color:var(--t3)">['+esc(x.pay)+']</small>':'')+'</div>';};
@@ -1054,8 +1067,8 @@ function fixGo(save){if(!FIXF)return;if(save)busy('bFxSave','적용하는 중…
       return '<br>· '+S[p[0]]+': '+esc((it.t==='bill'?it.ym+' 카드값':(it.date||'')+' '+(it.text||''))+' '+(it.amt!==undefined?won(it.amt):''))+
         (x!==null&&x!==undefined?' <small>(지금 '+esc(Array.isArray(x)?x[0]+' '+x[1]+' '+won(x[2])+' ['+(x[3]||'빈칸')+']':won(x))+')</small>':'');}).join('')+'</div>';
     h+=todo?'<div class="btns"><button class="b-save" id="bFxSave">'+todo+'건 적용</button></div>':'<div class="note" style="margin-top:8px">적용할 것이 없어요(이미 다 됐어요).</div>';
-    document.getElementById('fxOut').innerHTML=h;var sv=document.getElementById('bFxSave');if(sv)sv.onclick=function(){fixGo(true);};
-  },function(e){if(save)busy('bFxSave');msg('못 했어요: '+(e.message||e));});}
+    document.getElementById('fxOut').innerHTML=h;var sv=document.getElementById('bFxSave');if(sv)sv.onclick=fixSave;
+  },function(e){msg('못 했어요: '+(e.message||e));});}
 
 // --- 이미지로 보내기 (엑셀 카드내역·월 가계부 모양) ---
 var IMGF='"Malgun Gothic","맑은 고딕","Apple SD Gothic Neo","Noto Sans KR",sans-serif',IRH=21;
@@ -1205,7 +1218,7 @@ function openGuri(){var a=maOf(D.now),s=a['구리수철']||0,h=a['구리이화']
     closePop();setMa(ym,orig.map(function(r){r=r.slice();if(nv[r[1]]!==undefined)r[2]=nv[r[1]];return r;}));if(DRAW[PAGE])DRAW[PAGE]();
     bqAdd({key:'guri',fn:'homeGuriMove',args:[md,today()],undo:function(){setMa(ym,orig);if(DRAW[PAGE])DRAW[PAGE]();},
       ok:function(r){if(r&&r.ma)for(var my in r.ma)setMa(my,r.ma[my]);var ts=(r&&r.tuples)||[];
-        if(ts.length)ts.forEach(function(t){patchTx(adjT(t));});else if(DRAW[PAGE])DRAW[PAGE]();toast('구리 '+m[1]+' 저장했어요');}});};
+        if(ts.length)patchTxs(ts.map(adjT));else if(DRAW[PAGE])DRAW[PAGE]();toast('구리 '+m[1]+' 저장했어요');}});};
 }
 function openAsset(ym,item){if(item==='구리수철'||item==='구리이화'){openGuri();return;}var a=maOf(ym),v=item?a[item]:'';
   openPop(Number(ym.slice(5))+'월 '+(item?'자산 고치기':'자산 항목 추가'));document.getElementById('ms').textContent='월말 자산 탭 · '+ym+' · 부채(대출)는 − 금액';
@@ -1216,7 +1229,7 @@ function openAsset(ym,item){if(item==='구리수철'||item==='구리이화'){ope
     var rows=orig.filter(function(r){return r[1]!==(item||it);}).map(function(r){return r.slice();});
     if(val!==null){var base=null;orig.forEach(function(r){if(r[1]===(item||it))base=r;});var c=base?base.slice():[ym,it,0];c[0]=ym;c[1]=it;c[2]=Number(val)||0;rows.push(c);}
     setMa(ym,rows);closePop();if(DRAW[PAGE])DRAW[PAGE]();
-    bqAdd({key:'ma'+ym,fn:'homeAssetSave',args:[ym,it,val,val===null?'':(item||'')],undo:function(){setMa(ym,orig);if(DRAW[PAGE])DRAW[PAGE]();},ok:function(r,last){if(last){setMa(ym,r);refresh();}}});};
+    bqAdd({key:'ma'+ym,fn:'homeAssetSave',args:[ym,it,val,val===null?'':(item||'')],undo:function(){setMa(ym,orig);if(DRAW[PAGE])DRAW[PAGE]();},ok:function(r,last){if(last){setMa(ym,r);if(DRAW[PAGE])DRAW[PAGE]();}}});};
   document.getElementById('bSave').onclick=function(){var it=document.getElementById('aItem').value.trim(),val=document.getElementById('aVal').value.replace(/,/g,'');
     if(!it||val===''){msg('항목과 금액을 적어 주세요.');return;}go(it,val);};
   if(item)document.getElementById('bDel').onclick=function(){if(!confirm(ym+' '+item+' 항목을 지울까요?'))return;go(item,null);};
