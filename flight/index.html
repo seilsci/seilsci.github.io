@@ -9,7 +9,7 @@
 // ka = 쓰기(지금 찍기·여정 추가·지우기): 첫 시도만 keepalive(누르고 바로 화면을 닫아도 요청은 서버에 감, decoder-helper 기록 보내기와 같음).
 //      다시 시도할 땐 끔(keepalive로 Apps Script의 주소 넘김을 못 따라가는 브라우저가 있어도 두 번째에 받게. 서버 쪽 쓰기는 두 번 와도 같은 결과)
 // B = 판 번호(build.py --flight가 파일 내용으로 채움, version.txt와 비교해 새 판이면 새로 받음)
-var FL={T0:0,boot:null,B:'66c8e3d6',post:function(fn,args,u,k,ka){var n=0;function one(){n++;var t=performance.now();
+var FL={T0:0,boot:null,B:'c28897a8',post:function(fn,args,u,k,ka){var n=0;function one(){n++;var t=performance.now();
   return fetch(u,{method:'POST',body:JSON.stringify({k:k,fn:fn,args:args||[]}),keepalive:!!ka&&n===1}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.text();})
     .then(function(s){var j;try{j=JSON.parse(s);}catch(e){throw new Error('응답을 못 읽음: '+s.replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim().slice(0,60));}if(j&&typeof j==='object'){j.sz=s.length;j.rt=performance.now()-t;j.n=n;}return j;})
     .catch(function(e){if(n<3)return new Promise(function(z){setTimeout(z,1500);}).then(one);throw new Error(String(e&&e.message||e)+(n>1?' ('+n+'번 시도)':''));});}
@@ -240,7 +240,9 @@ function render(){
 }
 // 여정 카드 목록(첫 페이지, 2026-12-16 사용자 "이것처럼 첫페이지를" = 순위컷 카드): 추적 중(출발 전)·지난 여정, 카드마다 두 편 글·인원·운임,
 // Duet 값(크게)·Google 값(지금 여정만)·산 값 대비·최근 3일 작은 선. 카드를 누르면 ?t=일정 자세히
-function spark(DT,G,paid){var t1=Date.now(),t0=t1-3*864e5,a=DT.filter(function(p){return p.t>=t0;}),b=G.filter(function(p){return p.t>=t0;}),all=[];a.concat(b).forEach(function(p){all.push(p.amt);});if(paid)all.push(paid);
+// 카드가 24시간 넘게 숨었다가 새 점이 찍혀 다시 보일 때 그 전 선과 이어 그림(2026-12-20 사용자 "그 이후로 점이 찍히면 그 전선과 지금 선을 이어주는 로직"): 3일 창 앞의 마지막 점과 창 안 첫 점을 이은 선이 창 왼쪽 끝과 만나는 값을 맨 앞에 넣음
+function sparkIn(P,t0){var i=0;while(i<P.length&&P[i].t<t0)i++;var q=P.slice(i);if(i>0&&q.length){var p0=P[i-1],p1=q[0];q.unshift({t:t0,amt:p0.amt+(p1.amt-p0.amt)*(t0-p0.t)/(p1.t-p0.t)});}return q;}
+function spark(DT,G,paid){var t1=Date.now(),t0=t1-3*864e5,a=sparkIn(DT,t0),b=sparkIn(G,t0),all=[];a.concat(b).forEach(function(p){all.push(p.amt);});if(paid)all.push(paid);
   if(all.length<2)return '';var lo=Math.min.apply(null,all),hi=Math.max.apply(null,all),pd=Math.max((hi-lo)*.15,hi*.003);lo-=pd;hi+=pd;
   var x=function(t){return (300*(t-t0)/(t1-t0)).toFixed(1);},y=function(v){return (4+38*(1-(v-lo)/(hi-lo))).toFixed(1);},ln=function(q,c){return q.length>1?'<polyline fill="none" stroke="'+c+'" stroke-width="2" points="'+q.map(function(p){return x(p.t)+','+y(p.amt);}).join(' ')+'"/>':q.length?'<circle cx="'+x(q[0].t)+'" cy="'+y(q[0].amt)+'" r="2.5" fill="'+c+'"/>':'';};
   return '<svg class="spk" viewBox="0 0 300 46" preserveAspectRatio="none">'+(paid?'<line x1="0" x2="300" y1="'+y(paid)+'" y2="'+y(paid)+'" stroke="#c62828" stroke-dasharray="5 4" vector-effect="non-scaling-stroke"/>':'')+ln(b,'#2563eb')+ln(a,DU)+'</svg>';}
