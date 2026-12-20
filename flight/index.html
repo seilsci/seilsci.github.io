@@ -9,7 +9,7 @@
 // ka = 쓰기(지금 찍기·산 값): 첫 시도만 keepalive(누르고 바로 화면을 닫아도 요청은 서버에 감, decoder-helper 기록 보내기와 같음).
 //      다시 시도할 땐 끔(keepalive로 Apps Script의 주소 넘김을 못 따라가는 브라우저가 있어도 두 번째에 받게. 서버 쪽 쓰기는 두 번 와도 같은 결과)
 // B = 판 번호(build.py --flight가 파일 내용으로 채움, version.txt와 비교해 새 판이면 새로 받음)
-var FL={T0:0,boot:null,B:'4557d4cc',post:function(fn,args,u,k,ka){var n=0;function one(){n++;var t=performance.now();
+var FL={T0:0,boot:null,B:'9a2812b5',post:function(fn,args,u,k,ka){var n=0;function one(){n++;var t=performance.now();
   return fetch(u,{method:'POST',body:JSON.stringify({k:k,fn:fn,args:args||[]}),keepalive:!!ka&&n===1}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.text();})
     .then(function(s){var j;try{j=JSON.parse(s);}catch(e){throw new Error('응답을 못 읽음: '+s.replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim().slice(0,60));}if(j&&typeof j==='object'){j.sz=s.length;j.rt=performance.now()-t;j.n=n;}return j;})
     .catch(function(e){if(n<3)return new Promise(function(z){setTimeout(z,1500);}).then(one);throw new Error(String(e&&e.message||e)+(n>1?' ('+n+'번 시도)':''));});}
@@ -27,7 +27,7 @@ button{font-family:inherit;cursor:pointer}
 h1{font-size:20px;margin:2px 0 3px}.sub{color:var(--t2);font-size:13px;line-height:1.55}
 .card{background:var(--s);border-radius:14px;padding:13px 14px;margin-top:12px}
 .ttl{font-weight:700;font-size:14.5px;margin-bottom:6px}
-.chips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}.chips button{border:1px solid var(--grid);border-radius:16px;padding:5px 11px;font-size:12.5px;background:var(--s);color:var(--t1)}
+.chips{display:flex;flex-wrap:nowrap;gap:4px;margin:4px 0 8px;overflow-x:auto;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}.chips button{flex:0 0 auto;white-space:nowrap;border:1px solid var(--grid);border-radius:16px;padding:5px 8px;font-size:12px;background:var(--s);color:var(--t1)}   /* 그래프 단추 7개 한 줄(2026-12-20 사용자 "6시간만 다음줄로 넘어갔는데 버튼이 한줄로"), 아주 좁으면 옆으로 밀기 */
 .chips button.on{background:var(--t1);color:var(--s);border-color:var(--t1)}.chips button.off{opacity:.4}
 .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:0}
 .big{font-size:27px;font-weight:800;letter-spacing:-.5px}.tag{font-size:12px;padding:3px 9px;border-radius:10px;font-weight:700;white-space:nowrap}
@@ -195,7 +195,7 @@ function render(){
   var dsrc=DT.length>0,cl=dsrc?DT.map(function(p){return{t:p.t,v:p.amt,from:p};}):line,cp=dsrc?DT:good.filter(inR);
   var span=cl.length?cl[cl.length-1].t-cl[0].t:0,cv=VIEW?VIEW==='candle':true;if(!CUU)CU=span<3*864e5?6:24;   // 캔들이 기본(2026-12-16), 단위는 직접 고르기 전엔 기록이 3일 안이면 6시간
   h+='<div class="card"><div class="chips">'+[[0,'전체'],[14,'14일'],[7,'7일']].map(function(r){return '<button data-rng="'+r[0]+'" class="'+(RNG===r[0]?'on':'')+'">'+r[1]+'</button>';}).join('')+
-    '<span style="width:8px"></span><button data-view="dot" class="'+(cv?'':'on')+'">점</button><button data-view="candle" class="'+(cv?'on':'')+'">캔들</button>'+
+    '<span style="width:4px;flex:0 0 auto"></span><button data-view="dot" class="'+(cv?'':'on')+'">점</button><button data-view="candle" class="'+(cv?'on':'')+'">캔들</button>'+
     (cv?'<button data-cu="24" class="'+(CU===24?'on':'')+'">하루</button><button data-cu="6" class="'+(CU===6?'on':'')+'">6시간</button>':'')+'</div>';
   if(cv){
     var C=candles(cl.filter(function(p){return p.t>=t0;}),cp.filter(inR),CU),sc=null;C.forEach(function(c){if(c.k===SELC)sc=c;});if(!sc&&C.length)sc=C[C.length-1];
