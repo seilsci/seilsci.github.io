@@ -6,10 +6,10 @@
 <script>
 // 속도(2026-12-14 사용자 "1~7 적용"): 자료 요청을 <head>에서 바로 시작(본문을 읽는 동안 서버가 일함, 주식점수 index와 같은 방식).
 // 연결이 잠깐 끊기거나(Failed to fetch)·HTTP 오류·응답이 JSON이 아니면 1.5초 뒤 두 번 더(주식점수 매매일지 fetchJ와 같음). 서버가 거절한 것(키 틀림 등)은 다시 안 함
-// ka = 쓰기(지금 찍기·산 값): 첫 시도만 keepalive(누르고 바로 화면을 닫아도 요청은 서버에 감, decoder-helper 기록 보내기와 같음).
+// ka = 쓰기(지금 찍기·여정 추가·지우기): 첫 시도만 keepalive(누르고 바로 화면을 닫아도 요청은 서버에 감, decoder-helper 기록 보내기와 같음).
 //      다시 시도할 땐 끔(keepalive로 Apps Script의 주소 넘김을 못 따라가는 브라우저가 있어도 두 번째에 받게. 서버 쪽 쓰기는 두 번 와도 같은 결과)
 // B = 판 번호(build.py --flight가 파일 내용으로 채움, version.txt와 비교해 새 판이면 새로 받음)
-var FL={T0:0,boot:null,B:'2d193f05',post:function(fn,args,u,k,ka){var n=0;function one(){n++;var t=performance.now();
+var FL={T0:0,boot:null,B:'66c8e3d6',post:function(fn,args,u,k,ka){var n=0;function one(){n++;var t=performance.now();
   return fetch(u,{method:'POST',body:JSON.stringify({k:k,fn:fn,args:args||[]}),keepalive:!!ka&&n===1}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.text();})
     .then(function(s){var j;try{j=JSON.parse(s);}catch(e){throw new Error('응답을 못 읽음: '+s.replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim().slice(0,60));}if(j&&typeof j==='object'){j.sz=s.length;j.rt=performance.now()-t;j.n=n;}return j;})
     .catch(function(e){if(n<3)return new Promise(function(z){setTimeout(z,1500);}).then(one);throw new Error(String(e&&e.message||e)+(n>1?' ('+n+'번 시도)':''));});}
@@ -190,7 +190,6 @@ function render(){
       (paid?'<span class="tag '+(d0<=0?'dn':'up')+'">산 값보다 '+won(Math.abs(d0))+(d0<=0?'↓':'↑')+'</span>':'')+'</div>'+(paid?'<div class="foot">산 값 '+won(paid)+'원'+(dl.fare?' · 운임 '+esc(dl.fare):'')+'</div>':'');}
   else h+='<div class="mu" style="font-size:13px">아직 기록이 없어요. '+(mainT?'다음 칸('+esc(v.next)+')에 찍혀요.':'Duet이 처음 확인하면 보여요.')+'</div>';
   if(dl&&cur){var dd=paid?dl.amt-paid:0;h+='<div class="foot" style="border-top:1px solid var(--grid);margin-top:8px;padding-top:7px"><b style="color:'+DU+'">● Duet 직접 확인</b> '+esc(dl.place||'')+' ('+esc(dl.ts.slice(5).replace('-','.'))+' KST) <b style="color:var(--t1)">'+won(dl.amt)+'원</b>'+(paid?' · 산 값보다 '+won(Math.abs(dd))+(dd<=0?'↓':'↑'):'')+(cur?' · Google보다 '+won(Math.abs(dl.amt-cur.amt))+(dl.amt<=cur.amt?'↓':'↑'):'')+'</div>';}
-  if(!paid)h+='<button class="btn" data-a="paid">산 값 넣기</button>';
   h+='</div>';
   // 그래프: 캔들(하루·6시간, 기본) 또는 점(값마다 점, ● 살 수 있음 확인 ○ 미확인)
   // 캔들 = Duet 값(2026-12-16 사용자 "캔들은 Duet 값으로", 1시간마다라 캔들 모양이 나옴), Duet 기록이 없으면 Google 값. 겹쳐 그리는 선은 다른 쪽
@@ -202,8 +201,7 @@ function render(){
   if(cv){
     var C=candles(cl.filter(function(p){return p.t>=t0;}),cp.filter(inR),CU),sc=null;C.forEach(function(c){if(c.k===SELC)sc=c;});if(!sc&&C.length)sc=C[C.length-1];
     var tg=[];if(paid)tg.push({v:paid,c:'#c62828'});if(cur)tg.push({v:cur.amt,c:'#1d4ed8'});if(dl)tg.push({v:dl.amt,c:DU});
-    var si=C.indexOf(sc);h+=candleChart(C,sc,tg,dsrc&&good.length?{c:'#1d4ed8',pts:good.map(function(p){return{t:p.t,v:p.amt};})}:!dsrc&&DT.length?{c:DU,pts:DT.map(function(p){return{t:p.t,v:p.amt};})}:null)+(sc?candleBox(sc,paid,si>0?C[si-1]:null):'')+
-      '<div class="foot">'+(dsrc?'<span style="color:'+DU+'">Duet 직접 확인</span>':'Google')+' 4명 왕복 총액 캔들(빨강 오름·파랑 내림, 심지 = 최고·최저) · <span style="color:#c08a2b">금색 = 7'+(CU===24?'일':'칸')+' 평균</span> · 점선 꼬리표 '+(paid?'<span style="color:#c62828">산 값</span>':'')+(cur?' <span style="color:#1d4ed8">Google</span>':'')+(dl?' <span style="color:'+DU+'">Duet</span>':'')+(dsrc&&good.length?' · 파란 선 = Google 값':'')+' · 아래 막대 = 찍은 수 · 시각은 KST · 캔들을 누르면 자세히</div></div>';
+    var si=C.indexOf(sc);h+=candleChart(C,sc,tg,dsrc&&good.length?{c:'#1d4ed8',pts:good.map(function(p){return{t:p.t,v:p.amt};})}:!dsrc&&DT.length?{c:DU,pts:DT.map(function(p){return{t:p.t,v:p.amt};})}:null)+(sc?candleBox(sc,paid,si>0?C[si-1]:null):'')+'</div>';   // 그래프 아래 설명 줄은 뺌(2026-12-20 사용자 "이문구는 삭제")
   }else{
     var sel=SEL.charAt(0)==='g'?good.filter(function(p){return 'g'+p.i===SEL;})[0]:null,sd=SEL.charAt(0)==='d'?DT.filter(function(p){return 'd'+p.t===SEL;})[0]:null;
     h+=chart({series:[{c:SRC.google.c,line:true,pts:good.filter(inR).map(function(p){return{t:p.t,v:p.amt,fill:p.ver===1,k:'g'+p.i};})},{c:DU,line:true,pts:DT.filter(inR).map(function(p){return{t:p.t,v:p.amt,k:'d'+p.t};})}],base:paid,t0:t0,t1:t1,h:230,pick:true});
@@ -361,13 +359,6 @@ app.addEventListener('click',function(e){
     call('flightNow',[],{ka:1}).then(function(q){if(D)D.nowq=q;draw();poll(45000);}).catch(function(x){BUSY='';MSG='Google: '+x.message;render();});return;}
   var a=b.getAttribute('data-a');e.preventDefault();
   if(a==='reload'){MSG='';LERR=false;if(D)render();else app.innerHTML='<div class="sub">불러오는 중…</div>';load(false);}
-  // 산 값 넣기(2026-12-14 ⑩ 화면 먼저 바꾸고 저장은 뒤에서): 바로 화면에 넣고 서버에 저장. 실패하면 되돌리고 알림(다시 받기 없음: 서버가 저장본을 같이 고침)
-  if(a==='paid'){var s=prompt('산 값(좌석·할인 뺀 운임+유류할증료+세금, 원)');if(!s)return;var nv=Number(String(s).replace(/[^\d.]/g,''));
-    if(!(nv>0)){MSG='금액을 확인해 주세요.';OKM='';render();return;}
-    var tk=TRIP,mn=!D||tk===D.main,setP=function(x){if(!D)return;if(mn)D.paid=x;(D.trips||[]).forEach(function(r){if(String(r[0])===tk)r[6]=x;});},old=D?(mn?D.paid:(tripOf(D,tk)||{}).paid):0;   // 지금 여정은 설정 탭, 다른 여정은 여정 탭 그 줄
-    setP(nv);WR++;MSG='';OKM='산 값 저장 중… '+won(nv)+'원';draw();
-    call('flightPaidSet',mn?[s]:[s,tk],{ka:1}).then(function(v){WR--;v=Number(v)||nv;setP(v);try{LS.setItem('fl_boot',JSON.stringify(D));}catch(e){}OKM='산 값을 저장했어요: '+won(v)+'원';draw();})
-      .catch(function(x){WR--;setP(old||0);OKM='';MSG='산 값 저장 실패(되돌림): '+x.message;draw();});}
   if(a==='topen'){ADD=true;MSG='';OKM='';render();var fi=app.querySelector('[data-f="out"]');if(fi)fi.scrollIntoView({block:'center'});return;}
   if(a==='tcancel'){ADD=false;AF=null;render();return;}
   if(a==='tadd'&&!WR){var f=AF||{},nm=function(x){return String(x||'').trim().toUpperCase().replace(/\s+/g,'');};
@@ -414,7 +405,7 @@ function load(first){
   p.then(function(j){
     if(my!==LSEQ)return;INFL=0;pill('');
     if(!j||!j.ok){var er=new Error(j&&j.err==='badkey'?'키가 맞지 않아요.':(j&&j.err||'?'));er.srv=1;throw er;}
-    var v=j.v,t1=performance.now(),u0=ui();if(WR&&D){v.paid=D.paid;v.trips=D.trips;}   // 산 값 저장 중이면 화면에 넣은 값 그대로
+    var v=j.v,t1=performance.now(),u0=ui();if(WR&&D){v.trips=D.trips;}   // 여정 추가·지우기 중이면 화면에 넣은 값 그대로
     var same=!!D&&DSIG===sig(v);D=v;LERR=false;LOADED=Date.now();if(/^(최신 자료를 못 받았어요|불러오지 못했어요)/.test(MSG))MSG='';
     pickSel(v);
     var q=v.nowq,qb=q&&(q.st==='wait'||q.st==='run');
