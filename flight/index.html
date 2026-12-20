@@ -9,7 +9,7 @@
 // ka = 쓰기(지금 찍기·산 값): 첫 시도만 keepalive(누르고 바로 화면을 닫아도 요청은 서버에 감, decoder-helper 기록 보내기와 같음).
 //      다시 시도할 땐 끔(keepalive로 Apps Script의 주소 넘김을 못 따라가는 브라우저가 있어도 두 번째에 받게. 서버 쪽 쓰기는 두 번 와도 같은 결과)
 // B = 판 번호(build.py --flight가 파일 내용으로 채움, version.txt와 비교해 새 판이면 새로 받음)
-var FL={T0:0,boot:null,B:'356843a8',post:function(fn,args,u,k,ka){var n=0;function one(){n++;var t=performance.now();
+var FL={T0:0,boot:null,B:'2d193f05',post:function(fn,args,u,k,ka){var n=0;function one(){n++;var t=performance.now();
   return fetch(u,{method:'POST',body:JSON.stringify({k:k,fn:fn,args:args||[]}),keepalive:!!ka&&n===1}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.text();})
     .then(function(s){var j;try{j=JSON.parse(s);}catch(e){throw new Error('응답을 못 읽음: '+s.replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim().slice(0,60));}if(j&&typeof j==='object'){j.sz=s.length;j.rt=performance.now()-t;j.n=n;}return j;})
     .catch(function(e){if(n<3)return new Promise(function(z){setTimeout(z,1500);}).then(one);throw new Error(String(e&&e.message||e)+(n>1?' ('+n+'번 시도)':''));});}
@@ -237,7 +237,7 @@ function render(){
     .sort(function(a,b){return b.t-a.t;}).slice(0,15);
   if(RC.length)h+='<div class="card">'+RC.map(function(r){return '<div class="lg">'+r.h+'</div>';}).join('')+
     '<div class="foot">최근 '+RC.length+'개 · Duet = Claude Duet이 항공사 사이트에서 직접 본 4명 왕복 값(로그인·결제 없이, 30분 안에 반영) · Google 항공편(SerpApi) 4명 왕복 값</div></div>';
-  h+='</div></div><div class="foot" style="text-align:center;margin-top:12px"><span id="flNow">'+esc(v.now)+'</span> 기준 · <a href="#" data-a="rekey">주소·키 다시 입력</a><br><span id="flT" style="font-size:11px">'+esc(STAMP)+'</span></div>';
+  h+='</div></div><div class="foot" style="text-align:center;margin-top:12px;font-size:min(11px,2.85vw)"><span id="flT">'+esc(STAMP)+'</span> · <span id="flNow">'+esc(v.now)+'</span> · <a href="#" data-a="rekey">입력</a></div>';
   app.innerHTML=h;fitLeg();
 }
 // 여정 카드 목록(첫 페이지, 2026-12-16 사용자 "이것처럼 첫페이지를" = 순위컷 카드): 추적 중(출발 전)·지난 여정, 카드마다 두 편 글·인원·운임,
@@ -301,7 +301,7 @@ function renderList(){
       (paid?'<div class="row"><span>산 값 '+won(paid)+'원</span>'+(ref?'<span class="tag '+(df<=0?'dn':'up')+'">'+(dl?'Duet':'Google')+' 기준 '+(df>0?'+':'−')+won(Math.abs(df))+(df<=0?'↓':'↑')+'</span>':'<span></span>')+'</div>':'')+spark(DT,g,paid)+'</div>'+   // 안 산 카드는 산 값 줄 없음(2026-12-18 사용자 "아직 안삼 공간을 지워")
       '<div class="tb"><button class="btn wide" data-trip="'+esc(t.key)+'">📈 자세히 보기 (그래프·기록)</button>'+(t.main||!EDIT?'':'<button class="btn del" data-del="'+esc(t.key)+'" aria-label="여정 지우기"'+(WR?' disabled':'')+'>🗑 지우기</button>')+'</div></div>';});
   if(LT!=='past'&&EDIT)h+=ADD?addForm(v):'<div class="card add" data-a="topen">+ 여정 추가</div>';
-  h+='</div><div class="foot" style="text-align:center;margin-top:12px"><span id="flNow">'+esc(v.now)+'</span> 기준 · <a href="#" data-a="rekey">주소·키 다시 입력</a><br><span id="flT" style="font-size:11px">'+esc(STAMP)+'</span></div>';
+  h+='</div><div class="foot" style="text-align:center;margin-top:12px;font-size:min(11px,2.85vw)"><span id="flT">'+esc(STAMP)+'</span> · <span id="flNow">'+esc(v.now)+'</span> · <a href="#" data-a="rekey">입력</a></div>';
   app.innerHTML=h;fitLeg();
 }
 // 폰에서 편 글자(2026-12-16): 기기 글꼴마다 폭이 달라(삼성 글꼴은 좁음) 가장 긴 꼴의 견본 줄(터미널 있는 편 + 7글자 항공사)을 실제로 재어
@@ -426,8 +426,7 @@ function load(first){
     try{LS.setItem('fl_boot',JSON.stringify(v));}catch(e){}
     same=same&&ui()===u0;var tr=performance.now(),rd=0;
     if(same){var nw=document.getElementById('flNow');if(nw)nw.textContent=v.now;}else{draw();rd=performance.now()-tr;}
-    var sv=j.ms||0,why='서버 '+f2(sv)+(v.hit?' 저장본':' 시트 읽음')+' · 오가는 시간 '+f2(j.rt-sv)+' · '+Math.max(1,Math.round((j.sz||0)/1024))+'KB'+(j.n>1?' · '+j.n+'번째에 받음':'');
-    stamp(!first?'다시 받기 '+f2(t1-t0)+(same?' · 최신과 같음':'')+' ('+why+')':DREW?'지난 자료로 '+f2(DREW)+'에 띄움 · '+(same?'최신과 같음 ':'최신 받음 ')+f2(t1)+' ('+why+')':'열기 '+f2(performance.now())+' = 페이지 '+f2(t0)+' · 받기 '+f2(t1-t0)+' ('+why+') · 그리기 '+f2(rd));
+    stamp(!first?'다시 받기 '+f2(t1-t0)+(same?' · 최신과 같음':''):DREW?'지난 자료로 '+f2(DREW)+'에 띄움 · '+(same?'최신과 같음 ':'최신 받음 ')+f2(t1):'열기 '+f2(performance.now())+' = 페이지 '+f2(t0)+' · 받기 '+f2(t1-t0)+' · 그리기 '+f2(rd));   // 괄호(서버·오가는 시간·KB) 뺌, 날짜·'입력'과 한 줄(2026-12-20 사용자 "괄호있는거는 빼줘 … 한줄로")
     if(qb)poll(20000);
   }).catch(function(x){if(my!==LSEQ)return;INFL=0;LERR=!x.srv;pill(D&&!x.srv?'최신 자료를 못 받음 · 눌러서 다시':'',function(){pill('↻ 최신 확인 중');load(false);});MSG=(D?'최신 자료를 못 받았어요: ':'불러오지 못했어요: ')+x.message;
     if(D)render();else app.innerHTML='<div class="err">'+esc(MSG)+'</div><button class="btn" data-a="reload">다시 불러오기</button><button class="btn" data-a="rekey">주소·키 다시 입력</button>';
