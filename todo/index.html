@@ -39,7 +39,7 @@ function saveNow(j){if(SAVE.begin)SAVE.begin();if(j.close!==false&&SAVE.close)SA
 <link rel="preconnect" href="https://script.google.com"><link rel="preconnect" href="https://script.googleusercontent.com">
 <script>/* 처음 열기 자료(todoBoot)를 화면 코드(약 150KB)를 읽기 전에 먼저 요청(2026-12-14, 주식점수 LITE_P·순위컷 __GK와 같음).
    TDA.post = 서버 부르기(공통 pgPost: 1.5초 뒤 두 번 더, once면 한 번만). TDA.B = 판 번호(build.py가 넣음) */
-var TDA={B:'05c2d766',boot:null,post:function(fn,args,u,k,once){return pgPost(u,k,fn,args,once);}};   // 서버 부르기 = 공통 pgPost(tools/pages/common.js)
+var TDA={B:'b1e44c4e',boot:null,post:function(fn,args,u,k,once){return pgPost(u,k,fn,args,once);}};   // 서버 부르기 = 공통 pgPost(tools/pages/common.js)
 /* 2026-12-18 시트 나누기: 할 일 탭(TDA.TS 함수)은 '할 일' 웹 앱(td_u·td_k), 가계부 부분(todoHh·검색·예정 줄 확정 등)은 가계부 웹 앱(hh_u·hh_k)에 동시에 물음.
    할 일을 먼저 그리고 가계부 부분은 오는 대로 채움, 가계부 쪽이 실패해도 할 일은 열림. td_u가 없으면 열 때 할 일 주소·키를 물음. */
 TDA.TS={tdBoot:1,todoSave:1,todoDel:1,todoDone:1,todoImport:1,todoOps:1,ddSave:1,ddDel:1,ddImport:1,prSave:1,prDel:1,prImport:1,prPregSet:1,loveSet:1,dySave:1,dyDel:1,moSave:1,moDel:1,moOrder:1};
@@ -73,8 +73,9 @@ button{font-family:inherit;cursor:pointer}
 .rpc{display:flex;flex-direction:column;gap:6px}.rpr textarea{min-height:260px;resize:vertical;line-height:1.5}.rpr button{flex:0 0 auto;border:0;border-radius:8px;padding:8px 8px;font-size:12.5px;font-weight:600;background:var(--bg);color:var(--c1);white-space:nowrap}
 .hd{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:2px}.hd b{font-size:14.5px;white-space:nowrap}.hd span{font-size:11.5px;color:var(--t2);text-align:right}.hd.red b{color:var(--neg)}
 .addb{display:flex;gap:8px;margin:0 0 10px}.addb button{flex:1;font-size:14px;font-weight:600;border:1px dashed var(--c1);color:var(--c1);background:var(--s);border-radius:10px;padding:10px}
-.tiles{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:10px}.tile{background:var(--s);border-radius:12px;padding:9px 10px;min-width:0;cursor:pointer}.tile small{font-size:10.5px;color:var(--t2);display:block;line-height:1.3}.tile b{display:block;font-size:16px;margin-top:2px}.tile .x{font-size:11px;color:var(--t2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
-.tile.st b{color:var(--st)}.tile.hh b{color:var(--c1)}.tile.dd b{color:var(--dd)}
+.tiles{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;margin-bottom:10px}   /* 카드가 몇 개든 한 줄(2026-12-20 사용자), 좁으면 글자는 잘리지 않고 줄바꿈 */.tile{background:var(--s);border-radius:12px;padding:9px 10px;min-width:0;cursor:pointer}.tile small{font-size:10.5px;color:var(--t2);display:block;line-height:1.3;word-break:keep-all;overflow-wrap:anywhere}.tile b{display:block;font-size:16px;margin-top:2px}.tile .x{font-size:11px;color:var(--t2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.tile.st b{color:var(--st)}.tile.vc b{color:var(--me)}.tile.hh b{color:var(--c1)}.tile.dd b{color:var(--dd)}
+@media (max-width:600px){.tiles{gap:6px}.tile{padding:8px 7px}.tile .x{white-space:normal;word-break:keep-all;overflow-wrap:anywhere;line-height:1.3}}   /* 위 .tile 다음에 둬야 덮음 */
 .it{display:grid;grid-template-columns:24px 1fr auto;gap:0 9px;align-items:center;padding:8px 0;border-bottom:1px solid var(--grid)}.it:last-child{border-bottom:0}.it[data-ed],.it[data-dd],.it[data-bill]{cursor:pointer}
 .ck{width:22px;height:22px;border-radius:50%;border:2px solid var(--muted);box-sizing:border-box;display:flex;align-items:center;justify-content:center;font-size:12px;color:#fff;background:transparent;padding:0}
 .ck.on{background:var(--ok);border-color:var(--ok)}.ck.wait{border-style:dashed;border-color:var(--ok);animation:pl 1s infinite}@keyframes pl{50%{opacity:.35}}
@@ -345,6 +346,7 @@ function vacDay(x){for(var i=0;i<DD.length;i++){var d=DD[i];if(d.bad||!d.vac)con
 function seilWhy(x){var w=wd(x);if(w===0||w===6)return '주말';var h=holOf(x);   // 세일과학 영업일이 아니면 그 이유(영업일이면 '')
   if(h&&(!h[1]||/근로자|노동/.test(h[0])))return h[0];var v=vacDay(x);if(v)return '휴가 · '+v.title;if(preHolDay(x))return '명절 연휴 전날';return '';}
 function seilDay(x){return !seilWhy(x);}
+function vacCount(Y,T){var a=0,u=0,x0=dayOf(Y,1,1),x1=dayOf(Y,12,31);for(var x=x0;x<=x1;x++)if(/^휴가/.test(seilWhy(x))){a++;if(x<=T)u++;}return {used:u,all:a};}   // 올해 휴가일(2026-12-20 사용자): '휴가' 디데이 기간 중 주말·공휴일·명절 전날 빼고 쉰 영업일, 오늘까지/올해 전체
 function seilNext(x){for(var g=0;g<60;g++,x++)if(seilDay(x))return x;return x;}
 function seilPrev(x){for(var g=0;g<60;g++,x--)if(seilDay(x))return x;return x;}
 function seilFirst(y,m){return seilNext(dayOf(y,m,1));}
@@ -818,7 +820,8 @@ function head(){var p=ymdP(TODAY),tz=B&&B.tz&&B.tz!=='KST'?B.tz:'KST';
 function tile(cls,lab,big,sub,at){return '<div class="tile '+cls+'" '+at+'><small>'+lab+'</small><b>'+big+'</b><span class="x">'+esc(sub)+'</span></div>';}
 function drawToday(){var T=TODAY,P=ymdP(T),y=P[0],m=P[1],M0=dayOf(y,m,1),M1=dayOf(y,m,mlen(y,m)),h='';
   var st=nextStock(),mat=null,up=ddUp();HH.mats.forEach(function(r){var x=matDay(r);if(x!=null&&x>=T&&(!mat||x<mat.x))mat={x:x,r:r};});
-  h+='<div class="tiles">'+tile('st','다음 주식 매매',dl(st.x),md(st.x)+(st.time?' '+st.time:''),'data-go="'+st.x+'"')+
+  var vc=vacCount(y,T);
+  h+='<div class="tiles">'+tile('vc','올해 휴가',vc.used+'일',vc.all>vc.used?'예정 포함 '+vc.all+'일':'영업일 기준','data-tab="dd"')+tile('st','다음 주식 매매',dl(st.x),md(st.x)+(st.time?' '+st.time:''),'data-go="'+st.x+'"')+
     tile('hh','가까운 만기',mat?dl(mat.x):'—',mat?mat.r[0]:'만기 있는 통장 없음','data-tab="dd"')+
     tile('dd','가까운 디데이',up[0]?dl(up[0].x):'—',up[0]?up[0].d.title+(up[0].d.yr&&up[0].n?' · '+up[0].n+'번째':''):'디데이 없음','data-tab="dd"')+'</div>';
   h+='<div class="addb"><button data-act="addtd">＋ 할 일 추가</button><button data-act="adddd">＋ 디데이 추가</button></div>';
