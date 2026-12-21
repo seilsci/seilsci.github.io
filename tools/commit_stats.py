@@ -138,6 +138,7 @@ def actions_usage(names, old):   # 이번 달(UTC, GitHub 청구 달) 비공개 
         except Exception: return n, None
     with ThreadPoolExecutor(8) as ex: got = dict(ex.map(one, names))
     ok = {n: d for n, d in got.items() if d is not None}
+    print(f"Actions 사용 분 새로 읽음: {sorted(ok) or '없음(gh 권한 — 지난 값 그대로)'}")
     if not ok and not prev['repos']: return old
     byday = {**prev.get('byday', {}), **ok}
     days = defaultdict(int)
