@@ -54,13 +54,14 @@ jobs:
           done
       - name: 세기·올리기
         working-directory: ${{ github.event.repository.name }}
+        env: { GH_TOKEN: '${{ secrets.STATS_TOKEN || github.token }}' }   # 비공개 저장소 Actions 사용 분 읽기(tools/commit_stats.py actions_usage, 못 읽으면 지난 값)
         run: |
           git config user.name 'github-actions[bot]'; git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           for i in 1 2 3; do
             git fetch -q origin main && git reset -q --hard origin/main
             python3 tools/commit_stats.py --no-fetch
-            # 'updated' 시각만 바뀐 건 안 올림
-            if python3 -c "import json,subprocess as s;a=json.load(open('data.json'));b=json.loads(s.run(['git','show','HEAD:data.json'],capture_output=True,text=True).stdout or '{}');exit(0 if a.get('repos')==b.get('repos') else 1)"; then echo "수 그대로"; exit 0; fi
+            # 'updated' 시각만 바뀐 건 안 올림(커밋 수·Actions 사용 분이 그대로면)
+            if python3 -c "import json,subprocess as s;a=json.load(open('data.json'));b=json.loads(s.run(['git','show','HEAD:data.json'],capture_output=True,text=True).stdout or '{}');exit(0 if [a.get('repos'),(a.get('actions') or {}).get('repos')]==[b.get('repos'),(b.get('actions') or {}).get('repos')] else 1)"; then echo "수 그대로"; exit 0; fi
             git add data.json && git commit -q -m "commit-stats: 커밋 기록 갱신(자동, Actions)"
             git push -q origin HEAD:main && { echo "올림"; exit 0; }
             sleep 5

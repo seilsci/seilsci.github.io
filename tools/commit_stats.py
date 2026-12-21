@@ -112,6 +112,40 @@ def case_merge(rp, fresh):   # 대소문자만 다른 이름 = 한 저장소(202
         for k in ks: del rp[k]
         rp[keep] = v
 
+FREE_MIN, BUDGET_USD, USD_PER_MIN = 2000, 3, 0.006   # 비공개 저장소 Actions 무료 분/달·유료 한도($, Budgets의 Actions)·리눅스 분당 값
+
+def actions_usage(names, old):   # 이번 달(UTC, GitHub 청구 달) 비공개 저장소 Actions 사용 분 — 2026-12-21 사용자 "커밋 페이지에 몇분남았는지 하루에 몇분 쓰는지"
+    # 청구는 작업마다 분 올림 → 실행마다 (끝−시작) 올림으로 어림(작업 1개짜리가 대부분이라 거의 같음). 공개 저장소는 무료라 뺌.
+    # gh가 없거나 못 읽는 저장소는 지난 값 그대로(이번 달일 때만). 결과 {'month','free','budget','repos':{이름:분},'days':{KST날짜:분}}
+    now = dt.datetime.now(dt.timezone.utc); month = now.strftime('%Y-%m')
+    prev = old if old and old.get('month') == month else {'repos': {}, 'byday': {}}
+    def one(n):
+        try:
+            if json.loads(subprocess.run(['gh', 'api', f'repos/seilsci/{n}', '--jq', '.private'], capture_output=True, text=True, timeout=30).stdout or 'null') is not True: return n, None
+            days = defaultdict(int)
+            for page in range(1, 31):
+                o = subprocess.run(['gh', 'api', f'repos/seilsci/{n}/actions/runs?per_page=100&page={page}&created=>={month}-01',
+                                    '--jq', '.workflow_runs[]|[.run_started_at,.updated_at,.status,.conclusion]|@tsv'], capture_output=True, text=True, timeout=60)
+                if o.returncode: return n, None
+                rows = [(l.split('\t') + [''])[:4] for l in o.stdout.splitlines() if l.strip()]
+                for a, b, st, cl in rows:
+                    if st != 'completed' or not a: continue
+                    t0, t1 = dt.datetime.fromisoformat(a.replace('Z', '+00:00')), dt.datetime.fromisoformat(b.replace('Z', '+00:00'))
+                    if cl == 'failure' and (t1 - t0).total_seconds() < 15: continue   # 무료 시간·한도에 막혀 러너 없이 끝난 실행(약 8초 실패)은 청구 안 됨
+                    days[t0.astimezone(KST).strftime('%Y-%m-%d')] += max(1, -(-int((t1 - t0).total_seconds()) // 60))
+                if len(rows) < 100: break
+            return n, dict(sorted(days.items()))
+        except Exception: return n, None
+    with ThreadPoolExecutor(8) as ex: got = dict(ex.map(one, names))
+    ok = {n: d for n, d in got.items() if d is not None}
+    if not ok and not prev['repos']: return old
+    byday = {**prev.get('byday', {}), **ok}
+    days = defaultdict(int)
+    for d in byday.values():
+        for k, v in d.items(): days[k] += v
+    return {'month': month, 'free': FREE_MIN, 'budget': BUDGET_USD, 'usd_per_min': USD_PER_MIN,
+            'repos': {n: sum(d.values()) for n, d in byday.items()}, 'days': dict(sorted(days.items())), 'byday': byday}
+
 def main():
     fetch = '--no-fetch' not in sys.argv
     try: old = json.load(open(OUT))
@@ -134,6 +168,10 @@ def main():
               f"  사람 {t[0] - t[1] - t[2] - t[3]:3}  → 화면 {t[0] - t[2]:4}")
     fresh = {n for n, d in zip(names, res) if d is not None}
     case_merge(data['repos'], fresh | {k for k in data['repos'] if k.split('/')[0] in fresh})
+    act = actions_usage(names, old.get('actions'))
+    if act:
+        data['actions'] = act
+        print(f"Actions {act['month']}: {sum(act['repos'].values())}분 / 무료 {act['free']}분", act['repos'])
     os.makedirs(os.path.dirname(OUT) or ".", exist_ok=True)
     s = json.dumps(data, ensure_ascii=False, separators=(',', ':'))
     with open(OUT, 'w') as f: f.write(s + '\n')

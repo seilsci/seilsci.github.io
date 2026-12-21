@@ -4,7 +4,7 @@
 
 ## 여기서 직접 고치지 않는 파일
 - household/·todo/·flight/ = household-ledger 저장소 `tools/pages/build.py` 결과(원본·시험·올리기는 그쪽 CLAUDE.md, `tools/pages/ship.sh`).
-- data.json(커밋 기록 자료) = Actions(.github/workflows/commit-stats.yml)와 각 저장소 notecheck 훅이 `tools/commit_stats.py`로 세어 자동으로 올림(제목 `commit-stats:`). Actions는 30분 사슬(환경 wait-30m의 Wait timer 30분이 켜져 있어야 함; GitHub 예약 cron은 하루 2~3번만 돌아 끊겼을 때 다시 잇기용). 수가 그대로면 안 올리고, 페이지 '갱신'은 마지막 성공 실행 시각(GitHub API)과 data.json 시각 중 늦은 것.
+- data.json(커밋 기록 자료 + 비공개 저장소 Actions 사용 분 actions, 화면 둘째 줄 무료·유료/하루/말일·멈춤) = Actions(.github/workflows/commit-stats.yml)와 각 저장소 notecheck 훅이 `tools/commit_stats.py`로 세어 자동으로 올림(제목 `commit-stats:`). Actions는 30분 사슬(환경 wait-30m의 Wait timer 30분이 켜져 있어야 함; GitHub 예약 cron은 하루 2~3번만 돌아 끊겼을 때 다시 잇기용). 수가 그대로면 안 올리고, 페이지 '갱신'은 마지막 성공 실행 시각(GitHub API)과 data.json 시각 중 늦은 것.
   - 세는 기준 = 시킨 일만, 아무것도 안 시킨 날은 0(2026-12-18 사용자 "자동으로 쌓이는 커밋은 카운팅하지 않는거야", "규칙으로 앞으로도 자동으로 걸러지게"): Claude 커밋·웹에서 손으로 한 커밋(커미터 GitHub)·2026-11-18 전(Codex·직접)은 셈, 봇·그 밖의 사용자 이름 커밋(PC·API 프로그램)·제목 끝 `(자동)`은 안 셈. 규칙은 `tools/commit_stats.py` 머리. 자동으로 커밋하는 프로그램·예약 작업을 새로 만들면 제목 끝에 `(자동)`(Claude 이름으로 올리는 것은 꼭).
 
 ## 여기서 고치는 파일
