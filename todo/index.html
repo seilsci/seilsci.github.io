@@ -39,7 +39,7 @@ function saveNow(j){if(SAVE.begin)SAVE.begin();if(j.close!==false&&SAVE.close)SA
 <link rel="preconnect" href="https://script.google.com"><link rel="preconnect" href="https://script.googleusercontent.com">
 <script>/* 처음 열기 자료(todoBoot)를 화면 코드(약 150KB)를 읽기 전에 먼저 요청(2026-12-14, 주식점수 LITE_P·순위컷 __GK와 같음).
    TDA.post = 서버 부르기(공통 pgPost: 1.5초 뒤 두 번 더, once면 한 번만). TDA.B = 판 번호(build.py가 넣음) */
-var TDA={B:'10a06b3d',boot:null,post:function(fn,args,u,k,once){return pgPost(u,k,fn,args,once);}};   // 서버 부르기 = 공통 pgPost(tools/pages/common.js)
+var TDA={B:'a3bfa38c',boot:null,post:function(fn,args,u,k,once){return pgPost(u,k,fn,args,once);}};   // 서버 부르기 = 공통 pgPost(tools/pages/common.js)
 /* 2026-12-18 시트 나누기: 할 일 탭(TDA.TS 함수)은 '할 일' 웹 앱(td_u·td_k), 가계부 부분(todoHh·검색·예정 줄 확정 등)은 가계부 웹 앱(hh_u·hh_k)에 동시에 물음.
    할 일을 먼저 그리고 가계부 부분은 오는 대로 채움, 가계부 쪽이 실패해도 할 일은 열림. td_u가 없으면 열 때 할 일 주소·키를 물음. */
 TDA.TS={tdBoot:1,todoSave:1,todoDel:1,todoDone:1,todoImport:1,todoOps:1,ddSave:1,ddDel:1,ddImport:1,prSave:1,prDel:1,prImport:1,prPregSet:1,loveSet:1,dySave:1,dyDel:1,moSave:1,moDel:1,moOrder:1,rpNmSet:1};
@@ -932,12 +932,12 @@ function drawCal(){var y=CY,m=CM,f=dayOf(y,m,1),L=mlen(y,m),e=dayOf(y,m,L),a=f-w
   for(var x=a;x<=b;x++){var w=wd(x),hol=holOf(x),list=(by[x]||[]).sort(byX),out=x<f||x>e;
     h+='<div class="d'+(w===0?' sun':w===6?' sat':'')+(hol&&!hol[1]?' hol':'')+(out?' out':'')+(x===TODAY?' today':'')+(x===CSEL?' sel':'')+'" data-day="'+x+'"><span class="n">'+ymdP(x)[2]+'</span>'+
       (hol?'<span class="hn">'+esc(holShort(hol))+'</span>':'')+(function(){var F=fHol(ymdP(x)[0])[x];return F&&F.length?'<span class="fl">'+F.map(function(q){return FLAG[q[0]];}).filter(function(v,i,a2){return a2.indexOf(v)===i;}).join(' ')+'</span>':'';})()+
-      list.slice(0,4).map(function(o){var sp=o.spL!=null,lb=!sp||o.sp===0||w===0;return '<span class="e '+o.src+(o.info?' i':'')+(o.done?' ok':'')+(sp?' sp'+(o.sp===0?' s0':'')+(o.sp===o.spL?' s1':''):'')+'">'+(lb?(o.k==='mk'?FLAG[o.ref.c]+' ':'')+esc(chipText(o)):'&nbsp;')+'</span>';}).join('')+(list.length>4?'<span class="e mo">+'+(list.length-4)+'</span>':'')+'</div>';}
+      list.slice(0,4).map(function(o){var sp=o.spL!=null,lb=!sp||o.sp===0||w===0;return '<span class="e '+o.src+(o.info?' i':'')+(o.done||o.k!=='td'&&x<TODAY?' ok':'')+(sp?' sp'+(o.sp===0?' s0':'')+(o.sp===o.spL?' s1':''):'')+'">'+(lb?(o.k==='mk'?FLAG[o.ref.c]+' ':'')+esc(chipText(o)):'&nbsp;')+'</span>';}).join('')+(list.length>4?'<span class="e mo">+'+(list.length-4)+'</span>':'')+'</div>';}   // 지난 날의 디데이·카드값 등(체크 칸 없는 것)도 끝낸 것처럼 흐리게(2026-12-21 사용자 "여기도 지난건 동일 처리")
   h+='</div><div class="lg"><span><i style="background:var(--st)"></i>주식</span><span><i style="background:var(--c1)"></i>가계부</span><span><i style="background:var(--dd)"></i>디데이</span><span><i style="background:var(--me)"></i>내 일정</span><span><i style="background:var(--tx)"></i>세금</span><span><i style="background:var(--mk)"></i>금리 결정</span><span>'+FLAG.us+' '+FLAG.jp+' '+FLAG.fr+' 해외 증시 휴장</span><span><i style="background:var(--chi)"></i>고정·대출(알림만)</span></div></div>';
   var sel=(by[CSEL]||[]).slice().sort(byX),sh=holOf(CSEL),sp=ymdP(CSEL);
   h+='<div class="card" id="dsel"><div class="hd"><b>'+sp[1]+'월 '+sp[2]+'일 ('+WD[wd(CSEL)]+')</b><span>'+(CSEL===TODAY?'오늘':dl(CSEL))+'</span></div>'+
     (sh?'<div class="holn">'+esc(sh[0])+(sh[1]?' · 증시 휴장':' · 공휴일(증시 휴장)')+'</div>':'')+fLines(CSEL)+
-    (sel.length?sel.map(function(o){return itemRow(o,{nodate:1,memo:1});}).join(''):'<div class="empty">이 날은 일정이 없어요</div>')+
+    (sel.length?sel.map(function(o){return itemRow(o,{nodate:1,memo:1,past:o.x<TODAY});}).join(''):'<div class="empty">이 날은 일정이 없어요</div>')+
     '<div class="addb" style="margin:10px 0 0"><button data-act="addon">＋ 이 날에 추가</button></div></div>';
   return h;}
 function fLines(x){return (fHol(ymdP(x)[0])[x]||[]).map(function(q){return '<div class="mkl">'+FLAG[q[0]]+' '+CNM[q[0]]+' 증시 휴장 · '+esc(q[1])+'</div>';}).join('');}
