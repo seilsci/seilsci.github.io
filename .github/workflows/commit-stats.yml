@@ -34,7 +34,7 @@ jobs:
     timeout-minutes: 10
     concurrency: { group: commit-stats, cancel-in-progress: false }
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with: { path: '${{ github.event.repository.name }}', fetch-depth: 0 }
       - name: 다른 저장소 기록 받기
         env:
