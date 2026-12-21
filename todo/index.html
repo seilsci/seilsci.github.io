@@ -39,7 +39,7 @@ function saveNow(j){if(SAVE.begin)SAVE.begin();if(j.close!==false&&SAVE.close)SA
 <link rel="preconnect" href="https://script.google.com"><link rel="preconnect" href="https://script.googleusercontent.com">
 <script>/* 처음 열기 자료(todoBoot)를 화면 코드(약 150KB)를 읽기 전에 먼저 요청(2026-12-14, 주식점수 LITE_P·순위컷 __GK와 같음).
    TDA.post = 서버 부르기(공통 pgPost: 1.5초 뒤 두 번 더, once면 한 번만). TDA.B = 판 번호(build.py가 넣음) */
-var TDA={B:'2556135d',boot:null,post:function(fn,args,u,k,once){return pgPost(u,k,fn,args,once);}};   // 서버 부르기 = 공통 pgPost(tools/pages/common.js)
+var TDA={B:'740c6abb',boot:null,post:function(fn,args,u,k,once){return pgPost(u,k,fn,args,once);}};   // 서버 부르기 = 공통 pgPost(tools/pages/common.js)
 /* 2026-12-18 시트 나누기: 할 일 탭(TDA.TS 함수)은 '할 일' 웹 앱(td_u·td_k), 가계부 부분(todoHh·검색·예정 줄 확정 등)은 가계부 웹 앱(hh_u·hh_k)에 동시에 물음.
    할 일을 먼저 그리고 가계부 부분은 오는 대로 채움, 가계부 쪽이 실패해도 할 일은 열림. td_u가 없으면 열 때 할 일 주소·키를 물음. */
 TDA.TS={tdBoot:1,todoSave:1,todoDel:1,todoDone:1,todoImport:1,todoOps:1,ddSave:1,ddDel:1,ddImport:1,prSave:1,prDel:1,prImport:1,prPregSet:1,loveSet:1,dySave:1,dyDel:1,moSave:1,moDel:1,moOrder:1,rpNmSet:1};
@@ -456,10 +456,11 @@ function firstLine(t){var L=String(t||'').split('\n');for(var i=0;i<L.length;i++
 function dyApply(rows,d,t,u){var o=(rows||[]).filter(function(r){return String(r[0])!==d;});if(String(t||'').trim())o.push([d,t,u||'']);o.sort(function(a,b){return a[0]<b[0]?-1:a[0]>b[0]?1:0;});return o;}
 function dyPut(d,t){t=String(t||'').replace(/\s+$/,'');var u=nowKst();
   saveNow({close:false,show:function(){B.dy=dyApply(B.dy,d,t,u);},job:function(){return call('dySave',[d,t]).then(function(){return {fn:function(S){S.dy=dyApply(S.dy,d,t,u);}};});}});}
+function dyY0(){var y=null;for(var k in DY){var v=+k.slice(0,4);if(v&&(y==null||v<y))y=v;}return y;}   // 일기 연도 줄은 일기를 처음 쓴 해부터(2026-12-21 사용자 "일기에 연도를 추가해줘 내가 일기 넣은 해부터")
 function drawDy(){var y=CY,m=CM,f=dayOf(y,m,1),L=mlen(y,m),e=dayOf(y,m,L),a=f-wd(f),b=e+6-wd(e),h='',n=0,x;
   if(DYSEL==null||DYSEL<f||DYSEL>e)DYSEL=TODAY>=f&&TODAY<=e?TODAY:f;
   for(x=f;x<=e;x++)if(DY[ymd(x)])n++;
-  h+=ympk(y,m)+'<div class="card calc"><div class="mon"><button data-mv="-1" aria-label="이전 달">‹</button><b>'+y+'년 '+m+'월</b><button data-mv="1" aria-label="다음 달">›</button></div><div class="cal">';
+  h+=ympk(y,m,dyY0())+'<div class="card calc"><div class="mon"><button data-mv="-1" aria-label="이전 달">‹</button><b>'+y+'년 '+m+'월</b><button data-mv="1" aria-label="다음 달">›</button></div><div class="cal">';
   for(var i=0;i<7;i++)h+='<div class="wd'+(i===0?' sun':i===6?' sat':'')+'">'+WD[i]+'</div>';
   for(x=a;x<=b;x++){var w=wd(x),hol=holOf(x),out=x<f||x>e,dd=DY[ymd(x)];
     h+='<div class="d'+(w===0?' sun':w===6?' sat':'')+(hol&&!hol[1]?' hol':'')+(out?' out':'')+(x===TODAY?' today':'')+(x===DYSEL?' sel':'')+'" data-w="dyd:'+x+'"><span class="n">'+ymdP(x)[2]+'</span>'+
