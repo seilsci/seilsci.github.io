@@ -115,37 +115,50 @@ def case_merge(rp, fresh):   # 대소문자만 다른 이름 = 한 저장소(202
 FREE_MIN, BUDGET_USD, USD_PER_MIN = 2000, 3, 0.006   # 비공개 저장소 Actions 무료 분/달·유료 한도($, Budgets의 Actions)·리눅스 분당 값
 
 def actions_usage(names, old):   # 이번 달(UTC, GitHub 청구 달) 비공개 저장소 Actions 사용 분 — 2026-12-21 사용자 "커밋 페이지에 몇분남았는지 하루에 몇분 쓰는지"
-    # 청구는 작업마다 분 올림 → 실행마다 (끝−시작) 올림으로 어림(작업 1개짜리가 대부분이라 거의 같음). 공개 저장소는 무료라 뺌.
-    # gh가 없거나 못 읽는 저장소는 지난 값 그대로(이번 달일 때만). 결과 {'month','free','budget','repos':{이름:분},'days':{KST날짜:분}}
+    # 청구와 같게: 실행(시도)마다 작업(job) 중 러너를 받은 것의 (끝−시작)을 분 올림해 더함. 실행 단위(줄 서 기다린 시간 포함)로 세면
+    # 12/21 2,118분·$0.72로 청구 화면($0.09)과 크게 달랐음 → 작업 단위 2,013분·$0.08로 맞음(사용자 "너무 다른데?").
+    # 끝난 실행은 runs{저장소:{'실행id.시도':[KST날짜,분]}}에 저장해 두고 새 실행만 작업 목록을 받음. 공개 저장소는 무료라 뺌.
+    # gh가 없거나 못 읽는 저장소는 지난 값 그대로(이번 달일 때만). 결과 {'month','free','budget','usd_per_min','repos':{이름:분},'days':{KST날짜:분},'runs'}
     now = dt.datetime.now(dt.timezone.utc); month = now.strftime('%Y-%m')
-    prev = old if old and old.get('month') == month else {'repos': {}, 'byday': {}}
+    prev = old if old and old.get('month') == month and 'runs' in old else {'runs': {}}
+    iso = lambda x: dt.datetime.fromisoformat(x.replace('Z', '+00:00'))
+    def gh(path):
+        o = subprocess.run(['gh', 'api', path], capture_output=True, text=True, timeout=60)
+        if o.returncode: raise RuntimeError(path)
+        return json.loads(o.stdout or '{}')
     def one(n):
         try:
-            if json.loads(subprocess.run(['gh', 'api', f'repos/seilsci/{n}', '--jq', '.private'], capture_output=True, text=True, timeout=30).stdout or 'null') is not True: return n, None
-            days = defaultdict(int)
+            if gh(f'repos/seilsci/{n}').get('private') is not True: return n, None
+            cache, runs = dict(prev['runs'].get(n, {})), []
             for page in range(1, 31):
-                o = subprocess.run(['gh', 'api', f'repos/seilsci/{n}/actions/runs?per_page=100&page={page}&created=>={month}-01',
-                                    '--jq', '.workflow_runs[]|[.run_started_at,.updated_at,.status,.conclusion]|@tsv'], capture_output=True, text=True, timeout=60)
-                if o.returncode: return n, None
-                rows = [(l.split('\t') + [''])[:4] for l in o.stdout.splitlines() if l.strip()]
-                for a, b, st, cl in rows:
-                    if st != 'completed' or not a: continue
-                    t0, t1 = dt.datetime.fromisoformat(a.replace('Z', '+00:00')), dt.datetime.fromisoformat(b.replace('Z', '+00:00'))
-                    if cl == 'failure' and (t1 - t0).total_seconds() < 15: continue   # 무료 시간·한도에 막혀 러너 없이 끝난 실행(약 8초 실패)은 청구 안 됨
-                    days[t0.astimezone(KST).strftime('%Y-%m-%d')] += max(1, -(-int((t1 - t0).total_seconds()) // 60))
-                if len(rows) < 100: break
-            return n, dict(sorted(days.items()))
+                w = gh(f'repos/seilsci/{n}/actions/runs?per_page=100&page={page}&created=>={month}-01').get('workflow_runs', [])
+                runs += w
+                if len(w) < 100: break
+            for r in runs:
+                if r.get('status') != 'completed': continue
+                for at in range(1, (r.get('run_attempt') or 1) + 1):
+                    key = f"{r['id']}.{at}"
+                    if key in cache: continue
+                    m, day = 0, ''
+                    for j in gh(f"repos/seilsci/{n}/actions/runs/{r['id']}/attempts/{at}/jobs").get('jobs', []):
+                        if not (j.get('runner_name') and j.get('started_at') and j.get('completed_at')): continue   # 러너를 못 받은 작업(한도에 막힘)은 청구 안 됨
+                        m += max(1, -(-int((iso(j['completed_at']) - iso(j['started_at'])).total_seconds()) // 60))
+                        day = day or iso(j['started_at']).astimezone(KST).strftime('%Y-%m-%d')
+                    cache[key] = [day, m]
+            return n, cache
         except Exception: return n, None
     with ThreadPoolExecutor(8) as ex: got = dict(ex.map(one, names))
-    ok = {n: d for n, d in got.items() if d is not None}
+    ok = {n: c for n, c in got.items() if c is not None}
     print(f"Actions 사용 분 새로 읽음: {sorted(ok) or '없음(gh 권한 — 지난 값 그대로)'}")
-    if not ok and not prev['repos']: return old
-    byday = {**prev.get('byday', {}), **ok}
-    days = defaultdict(int)
-    for d in byday.values():
-        for k, v in d.items(): days[k] += v
+    if not ok and not prev['runs']: return old if old and old.get('month') == month else None
+    runs = {**prev['runs'], **ok}
+    days, repos = defaultdict(int), {}
+    for n, c in runs.items():
+        repos[n] = sum(m for _, m in c.values())
+        for d, m in c.values():
+            if m: days[d] += m
     return {'month': month, 'free': FREE_MIN, 'budget': BUDGET_USD, 'usd_per_min': USD_PER_MIN,
-            'repos': {n: sum(d.values()) for n, d in byday.items()}, 'days': dict(sorted(days.items())), 'byday': byday}
+            'repos': repos, 'days': dict(sorted(days.items())), 'runs': runs}
 
 def main():
     fetch = '--no-fetch' not in sys.argv
