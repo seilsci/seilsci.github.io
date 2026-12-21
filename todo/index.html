@@ -39,7 +39,7 @@ function saveNow(j){if(SAVE.begin)SAVE.begin();if(j.close!==false&&SAVE.close)SA
 <link rel="preconnect" href="https://script.google.com"><link rel="preconnect" href="https://script.googleusercontent.com">
 <script>/* 처음 열기 자료(todoBoot)를 화면 코드(약 150KB)를 읽기 전에 먼저 요청(2026-12-14, 주식점수 LITE_P·순위컷 __GK와 같음).
    TDA.post = 서버 부르기(공통 pgPost: 1.5초 뒤 두 번 더, once면 한 번만). TDA.B = 판 번호(build.py가 넣음) */
-var TDA={B:'95bd6cdc',boot:null,post:function(fn,args,u,k,once){return pgPost(u,k,fn,args,once);}};   // 서버 부르기 = 공통 pgPost(tools/pages/common.js)
+var TDA={B:'10a06b3d',boot:null,post:function(fn,args,u,k,once){return pgPost(u,k,fn,args,once);}};   // 서버 부르기 = 공통 pgPost(tools/pages/common.js)
 /* 2026-12-18 시트 나누기: 할 일 탭(TDA.TS 함수)은 '할 일' 웹 앱(td_u·td_k), 가계부 부분(todoHh·검색·예정 줄 확정 등)은 가계부 웹 앱(hh_u·hh_k)에 동시에 물음.
    할 일을 먼저 그리고 가계부 부분은 오는 대로 채움, 가계부 쪽이 실패해도 할 일은 열림. td_u가 없으면 열 때 할 일 주소·키를 물음. */
 TDA.TS={tdBoot:1,todoSave:1,todoDel:1,todoDone:1,todoImport:1,todoOps:1,ddSave:1,ddDel:1,ddImport:1,prSave:1,prDel:1,prImport:1,prPregSet:1,loveSet:1,dySave:1,dyDel:1,moSave:1,moDel:1,moOrder:1,rpNmSet:1};
@@ -883,7 +883,7 @@ function monthCard(y,m,M0,M1,sp){var T=TODAY,rows=[],sums=[],tot=0,dn=0;
   rows.sort(byX);
   var miss=[];if(M0<=T&&T<=M1)TD.forEach(function(t){var x=lastMiss(t);if(x==null)return;miss.push({x:x,k:'td',src:t.src,ref:t,done:false});if(x<M0)tot++;});miss.sort(byX);   // 이번 달 카드엔 놓친 일(지난달 것 포함)도 맨 위에
   var isMiss=function(o){return o.k==='td'&&miss.some(function(q){return q.ref===o.ref&&q.x===o.x;});};
-  var up=rows.filter(function(o){return o.x>=T&&!o.done;}),past=rows.filter(function(o){return (o.x<T||o.done)&&!(o.k==='mk')&&!isMiss(o);});
+  var up=rows.filter(function(o){return o.x>=T&&!o.done;}),past=rows.filter(function(o){return (o.x<T||o.done)&&!(o.k==='mk')&&!isMiss(o);}).reverse();   // 끝난 일·지난 일은 최근 날부터(2026-12-21 사용자 "끝난일은 최신날짜부터")
   var cur=M0<=T&&T<=M1,lead=[];if(cur){TD.forEach(function(t){if(!t.lead)return;occList(t,M1+1,T+t.lead).forEach(function(x){if(!t.done[ymd(x)])lead.push({x:x,k:'td',src:t.src,ref:t,done:false});});});mkItems(Math.max(T+1,M1+1),T+3,false).forEach(function(o){if(o.ref.rate)lead.push(o);});lead.sort(byX);}   // 미리 보이는 다음 달 일
   up=miss.concat(up,lead);
   var oldPlan=cur?HH.plan.filter(function(r){var x=plDay(r);return x!=null&&x<T;}):[],hol=cur?holOf(T):null;
@@ -990,8 +990,9 @@ function pqPush(job){PQ.push(job);PPOP=false;pqShow(pqCur());saveCache();render(
 window.SAVE={begin:svBegin,close:function(){closeForm();},queue:function(j){pqPush(j.job);}};   // 화면 코드가 (function(){…})() 안이라 var로는 공통 saveNow(head)가 못 봄 → 전역(window)에(2026-12-20 'SAVE is not defined' 고침)
 function pqRun(){if(PQrun||!PQ.length)return;PQrun=true;var job=PQ.shift();
   Promise.resolve().then(job).then(function(r){if(r){if(r.rows&&r.k)SV[r.k]=r.rows;else if(r.rows)SV.pr=r.rows;if(r.lv)SV.lv=r.lv;if(r.bills)SV.bills=r.bills;if(r.fn)r.fn(SV);}PQrun=false;
-      if(!PQ.length){pqShow(SV);SV=null;saveCache();render();}else pqRun();})
-    .catch(function(e){PQ=[];PQrun=false;pqShow(SV);SV=null;saveCache();render();toast('저장 못 했어요: '+errText(e));});}
+      if(!PQ.length){pqShow(SV);SV=null;saveCache();render();pqAfter();}else pqRun();})
+    .catch(function(e){PQ=[];PQrun=false;pqShow(SV);SV=null;saveCache();render();toast('저장 못 했어요: '+errText(e));pqAfter();});}
+function pqAfter(){if(RLAFTER){var f1=RLAFTER===2;RLAFTER=false;reload(f1);}}   // 저장 중에 와서 버린 새 자료를 다시 받음
 function pqSaving(){return PQrun||PQ.length>0;}
 function prAct(k){prAct0(k);if(SV&&!pqSaving())SV=null;}
 function prAct0(k){var x=PSEL,S=prStat(),rec=prAt(x);if(x==null)return;
@@ -1351,10 +1352,11 @@ function tdInUse(){var a=document.activeElement;return !!(F||IMP||SV||pqSaving()
 function verCheck(){pgVer({ver:TDA.B,key:'tdBuild',busy:tdInUse});}
 
 // ---------- 불러오기 ----------
-var RLN=0;   // 불러오기 차례: 가계부 부분이 늦게 와도 그 사이 새로 불러왔으면 버림
+var RLN=0,RLAFTER=false;   // 불러오기 차례: 가계부 부분이 늦게 와도 그 사이 새로 불러왔으면 버림
 function reload(first){if(LOADING||SV)return;LOADING=true;ERR='';render();
   var P=first&&TDA.boot||TDA.boot2(U,K,TU,TK),n=++RLN;TDA.boot=null;
-  P.t.then(unwrap).then(function(v){LOADING=false;LAST=Date.now();TODAY=kstToday();v.hh=HH;v.txv=B&&B.txv;v.build=B&&B.build;var nm0=JSON.stringify(rpNm());apply(v);saveCache();render();rpNmUp();if(TAB==='rp'&&JSON.stringify(rpNm())!==nm0)rpRender();if(first&&IMP)showImport();   // 할 일 먼저(가계부 부분은 지난 것으로)
+  P.t.then(unwrap).then(function(v){LOADING=false;if(SV||pqSaving()){RLAFTER=first?2:1;render();return;}   // 받는 사이 체크·저장을 했으면 이 자료(그 전 시트)는 버리고 저장이 끝난 뒤 다시(옛 자료가 덮어 줄이 올라갔다 내려가던 것, 2026-12-21 사용자 "남은일을 체크하면 바로 안내려가고 머뭇머뭇")
+    LAST=Date.now();TODAY=kstToday();v.hh=HH;v.txv=B&&B.txv;v.build=B&&B.build;var nm0=JSON.stringify(rpNm());apply(v);saveCache();render();rpNmUp();if(TAB==='rp'&&JSON.stringify(rpNm())!==nm0)rpRender();if(first&&IMP)showImport();   // 할 일 먼저(가계부 부분은 지난 것으로)
     return P.h.then(function(h){if(n!==RLN)return;
       if(h&&h.ok){B.hh=h.v.hh;B.txv=h.v.txv;B.build=h.v.build;apply(B);}else ERR='가계부 부분은 못 받았어요(지난 자료): '+errText({message:h&&h.err||'?'});
       saveCache();render();bizFixRun();setTimeout(function(){TXN=0;txSync(!!TXC).then(sqRefresh);},1500);});})
