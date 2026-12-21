@@ -81,7 +81,7 @@ function actDraw(){ var a=D.actions, e=document.getElementById('act'); if(!a||!a
   else if(rem>0&&avg) c3=['무료 끝',a.month.slice(5)+'-'+String(Math.min(last,+today.slice(8,10)+Math.ceil(rem/avg))).padStart(2,'0')];
   else { var cap=a.free+a.budget/a.usd_per_min;   // 유료 한도까지 쓸 수 있는 분 — 넘으면 그날 멈춤
     c3=proj<cap?['말일','$'+((proj-a.free)*a.usd_per_min).toFixed(2)]:['멈춤',avg?a.month.slice(5)+'-'+String(Math.min(last,+today.slice(8,10)+Math.max(0,Math.ceil((cap-used)/avg)))).padStart(2,'0'):'-']; }
-  e.innerHTML=[c1,['하루',f(avg)+'분'],c3].map(function(x){ return '<div><span>'+x[0]+'</span><b>'+x[1]+'</b></div>'; }).join(''); }
+  e.innerHTML=[c1,['7일 평균',f(avg)+'분'],c3].map(function(x){ return '<div><span>'+x[0]+'</span><b>'+x[1]+'</b></div>'; }).join(''); }
 function draw(){ actDraw();
   var today=kst(0), first=today; R.forEach(function(r){ var k=Object.keys((D.repos[r[0]]||{days:{}}).days); if(k.length&&k[0]<first) first=k[0]; });
   var all=0; R.forEach(function(r){ var d=(D.repos[r[0]]||{days:{}}).days; for(var k in d) all+=net(d[k]); });
@@ -146,7 +146,7 @@ function load(){ ckRun(); var old=null; try{ old=JSON.parse(localStorage.getItem
 load();
 // 새 판 확인(가계부 household/와 같은 방식): 옆의 version.txt가 이 파일의 판(PB, tools/dev/page_ver.py가 넣음)과 다르면 옛 파일(폰이 복원한 탭·브라우저 캐시)
 // → 파일을 새로 받아 새로고침(같은 판으로는 한 번만: 무한 새로고침 없음). 돌아왔을 때 5분 지났으면 자료(data.json)도 새로 받아 다시 그림.
-var PB='f5b25c98'; var VCK=0, LAST=Date.now();
+var PB='d263d35e'; var VCK=0, LAST=Date.now();
 function fresh(){ fetch(location.href,{cache:'reload'}).then(function(){ location.reload(); },function(){ location.reload(); }); }
 function verCheck(){ if(location.protocol==='file:'||Date.now()-VCK<30000) return; VCK=Date.now();
   fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){ return r.ok?r.text():''; }).then(function(t){ t=String(t||'').trim();
