@@ -72,11 +72,12 @@ function tot(d){ var s=0; R.forEach(function(r){ s+=day(r[0],d)[0]; }); return s
 // 남은 무료 분(다 쓰면 유료 $/한도) · 하루 평균(최근 7일, 달 초엔 지난 날만) · 이 속도면 말일 예상(넘으면 무료가 끝나는 날)
 function actDraw(){ var a=D.actions, e=document.getElementById('act'); if(!a||!a.days){ e.style.display='none'; return; } e.style.display='';
   var used=0, k; for(k in a.repos) used+=a.repos[k];
+  var B=a.billed; if(B) used=B.min;   // GitHub 청구 자료가 있으면 그 분·금액 그대로(commit_stats.py billed)
   var today=kst(0), n=0, s7=0; for(var i=0;i<7;i++){ var d=kst(i); if(d.slice(0,7)!==a.month) break; s7+=a.days[d]||0; n++; }
   var avg=n?Math.round(s7/n):0, y=+a.month.slice(0,4), m=+a.month.slice(5,7), last=new Date(Date.UTC(y,m,0)).getUTCDate(), left=today.slice(0,7)===a.month?last-+today.slice(8,10):0;
   var proj=used+avg*left, f=function(x){ return x.toLocaleString(); }, rem=a.free-used, c1, c3;
   if(rem>=0) c1=['무료',f(rem)+'분'];
-  else { var usd=-rem*a.usd_per_min; c1=['유료','$'+usd.toFixed(2)+'/'+a.budget]; }
+  else { var usd=B?B.usd:-rem*a.usd_per_min; c1=['유료','$'+usd.toFixed(2)+'/'+a.budget]; }
   if(proj<=a.free) c3=['말일',f(proj)+'분'];
   else if(rem>0&&avg) c3=['무료 끝',a.month.slice(5)+'-'+String(Math.min(last,+today.slice(8,10)+Math.ceil(rem/avg))).padStart(2,'0')];
   else { var cap=a.free+a.budget/a.usd_per_min;   // 유료 한도까지 쓸 수 있는 분 — 넘으면 그날 멈춤
@@ -146,7 +147,7 @@ function load(){ ckRun(); var old=null; try{ old=JSON.parse(localStorage.getItem
 load();
 // 새 판 확인(가계부 household/와 같은 방식): 옆의 version.txt가 이 파일의 판(PB, tools/dev/page_ver.py가 넣음)과 다르면 옛 파일(폰이 복원한 탭·브라우저 캐시)
 // → 파일을 새로 받아 새로고침(같은 판으로는 한 번만: 무한 새로고침 없음). 돌아왔을 때 5분 지났으면 자료(data.json)도 새로 받아 다시 그림.
-var PB='d263d35e'; var VCK=0, LAST=Date.now();
+var PB='147f2ca9'; var VCK=0, LAST=Date.now();
 function fresh(){ fetch(location.href,{cache:'reload'}).then(function(){ location.reload(); },function(){ location.reload(); }); }
 function verCheck(){ if(location.protocol==='file:'||Date.now()-VCK<30000) return; VCK=Date.now();
   fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){ return r.ok?r.text():''; }).then(function(t){ t=String(t||'').trim();

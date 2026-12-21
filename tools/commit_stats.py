@@ -157,8 +157,24 @@ def actions_usage(names, old):   # 이번 달(UTC, GitHub 청구 달) 비공개 
         repos[n] = sum(m for _, m in c.values())
         for d, m in c.values():
             if m: days[d] += m
-    return {'month': month, 'free': FREE_MIN, 'budget': BUDGET_USD, 'usd_per_min': USD_PER_MIN,
-            'repos': repos, 'days': dict(sorted(days.items())), 'runs': runs}
+    out = {'month': month, 'free': FREE_MIN, 'budget': BUDGET_USD, 'usd_per_min': USD_PER_MIN,
+           'repos': repos, 'days': dict(sorted(days.items())), 'runs': runs}
+    bill = billed(now, {n.lower() for n in runs})
+    if bill: out['billed'] = bill
+    return out
+
+def billed(now, private):   # GitHub 청구 자료 그대로(사용자 "반올림도 해서 깃허브랑 맞춰줘") — 토큰에 계정 권한 Plan: Read-only가 있어야 읽힘, 없으면 None(화면은 위에서 센 값)
+    # 비공개 저장소 Actions 분(quantity 합)과 실제 낼 돈(netAmount 합 = 무료 할인 뺀 값, Budgets 화면의 spent와 같음)
+    try:
+        o = subprocess.run(['gh', 'api', f'users/seilsci/settings/billing/usage?year={now.year}&month={now.month}'], capture_output=True, text=True, timeout=60)
+        if o.returncode: print('청구 자료 못 읽음(토큰에 Plan 읽기 권한 없음) → 센 값 사용'); return None
+        act = [u for u in json.loads(o.stdout).get('usageItems', []) if u.get('product') == 'actions']
+        it = [u for u in act if str(u.get('unitType', '')).lower() == 'minutes' and str(u.get('repositoryName', '')).split('/')[-1].lower() in private]   # 분은 비공개 저장소만(공개는 무료)
+        b = {'min': round(sum(u.get('quantity', 0) for u in it)), 'usd': round(sum(u.get('netAmount', 0) for u in act), 2)}   # 돈은 전부(공개는 0)
+        print(f"청구 자료: Actions {b['min']}분, 낼 돈 ${b['usd']}")
+        return b
+    except Exception as e:
+        print('청구 자료 못 읽음', e); return None
 
 def main():
     fetch = '--no-fetch' not in sys.argv
