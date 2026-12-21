@@ -39,7 +39,7 @@ function saveNow(j){if(SAVE.begin)SAVE.begin();if(j.close!==false&&SAVE.close)SA
 <link rel="preconnect" href="https://script.google.com"><link rel="preconnect" href="https://script.googleusercontent.com">
 <script>/* 처음 열기 자료(todoBoot)를 화면 코드(약 150KB)를 읽기 전에 먼저 요청(2026-12-14, 주식점수 LITE_P·순위컷 __GK와 같음).
    TDA.post = 서버 부르기(공통 pgPost: 1.5초 뒤 두 번 더, once면 한 번만). TDA.B = 판 번호(build.py가 넣음) */
-var TDA={B:'83a72a00',boot:null,post:function(fn,args,u,k,once){return pgPost(u,k,fn,args,once);}};   // 서버 부르기 = 공통 pgPost(tools/pages/common.js)
+var TDA={B:'f308139a',boot:null,post:function(fn,args,u,k,once){return pgPost(u,k,fn,args,once);}};   // 서버 부르기 = 공통 pgPost(tools/pages/common.js)
 /* 2026-12-18 시트 나누기: 할 일 탭(TDA.TS 함수)은 '할 일' 웹 앱(td_u·td_k), 가계부 부분(todoHh·검색·예정 줄 확정 등)은 가계부 웹 앱(hh_u·hh_k)에 동시에 물음.
    할 일을 먼저 그리고 가계부 부분은 오는 대로 채움, 가계부 쪽이 실패해도 할 일은 열림. td_u가 없으면 열 때 할 일 주소·키를 물음. */
 TDA.TS={tdBoot:1,todoSave:1,todoDel:1,todoDone:1,todoImport:1,todoOps:1,ddSave:1,ddDel:1,ddImport:1,prSave:1,prDel:1,prImport:1,prPregSet:1,loveSet:1,dySave:1,dyDel:1,moSave:1,moDel:1,moOrder:1};
@@ -521,7 +521,7 @@ var RP={k:'견적서',pre:false,so:false,fn:'',ft:'',ti:'',bd:'',ab:'',tp:{},cur
   for(var tk in RP.tp)if(/\|마감전/.test(tk)){RP.tp[tk.replace('|마감전','|마감')]=RP.tp[tk];delete RP.tp[tk];}
   if(RP.pre&&RP.so)RP.so=false;}catch(e){}   // '마감전' → '마감'(2026-12-19 사용자)로 저장한 틀도 옮김
 var RPDEF={ti:{'':'{건}에 대한 {종류}','거래명세서|품절':'{품목} 재고 소진에 대한 양해 말씀'},   // 사용자 메일 그대로(2026-12-19): 일반 견적서·일반 거래명세서·거래명세서 마감·SI-0256 견적 품절·SI-0256 주문 품절
-  sig:'세일과학 문 효 중 드림\n\nE-Mail: info@seilsci.com or seilmoon@naver.com\nPHONE: 02-529-7033 - 4\nF A X: 02-529-7032',   // 사용자 메일 서명 그대로(2026-12-21 사용자 "기본문구가 팩스 번호까지")
+  sig:'세일과학 문 수 철 과장 드림\n\nE-Mail: info@seilsci.com or seilmoon@naver.com\nPHONE: 02-529-7033 - 4\nF A X: 02-529-7032',   // 사용자 메일 서명 그대로(2026-12-21 사용자 "기본문구가 팩스 번호까지")
   bd:{'견적서':'{받는분},\n\n견적 문의해주셔서 감사드립니다.\n문의하신 {건}에 대한 견적서를 첨부와 같이 보내드립니다.\n구매가 성사되길 빕니다. 그때 연락 주시면 감사하겠습니다.\n감사합니다.\n\n{서명}',
       '거래명세서':'{받는분},\n\n주문해주셔서 감사드립니다.\n주문하신 {건}에 대한 거래명세서를 첨부와 같이 보내드립니다.\n송금해주시면, 로젠택배(택배비 선불)로 발송해드리겠습니다.\n* 오늘 출고를 원하시면, 오후 2시 30분 까지 송금을 부탁드립니다.\n감사합니다.\n\n{서명}',
       '거래명세서|마감':'{받는분},\n\n주문해주셔서 감사드립니다.\n주문하신 {건}에 대한 거래명세서를 첨부와 같이 보내드립니다.\n송금해주시면, 로젠택배(택배비 선불)로 발송해드리겠습니다.\n* 오늘 출고를 원하시면, 지금 바로 송금을 부탁드립니다. 택배 마감 시간입니다.\n감사합니다.\n\n{서명}',
