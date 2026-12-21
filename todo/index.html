@@ -39,7 +39,7 @@ function saveNow(j){if(SAVE.begin)SAVE.begin();if(j.close!==false&&SAVE.close)SA
 <link rel="preconnect" href="https://script.google.com"><link rel="preconnect" href="https://script.googleusercontent.com">
 <script>/* 처음 열기 자료(todoBoot)를 화면 코드(약 150KB)를 읽기 전에 먼저 요청(2026-12-14, 주식점수 LITE_P·순위컷 __GK와 같음).
    TDA.post = 서버 부르기(공통 pgPost: 1.5초 뒤 두 번 더, once면 한 번만). TDA.B = 판 번호(build.py가 넣음) */
-var TDA={B:'f3015857',boot:null,post:function(fn,args,u,k,once){return pgPost(u,k,fn,args,once);}};   // 서버 부르기 = 공통 pgPost(tools/pages/common.js)
+var TDA={B:'812047ee',boot:null,post:function(fn,args,u,k,once){return pgPost(u,k,fn,args,once);}};   // 서버 부르기 = 공통 pgPost(tools/pages/common.js)
 /* 2026-12-18 시트 나누기: 할 일 탭(TDA.TS 함수)은 '할 일' 웹 앱(td_u·td_k), 가계부 부분(todoHh·검색·예정 줄 확정 등)은 가계부 웹 앱(hh_u·hh_k)에 동시에 물음.
    할 일을 먼저 그리고 가계부 부분은 오는 대로 채움, 가계부 쪽이 실패해도 할 일은 열림. td_u가 없으면 열 때 할 일 주소·키를 물음. */
 TDA.TS={tdBoot:1,todoSave:1,todoDel:1,todoDone:1,todoImport:1,todoOps:1,ddSave:1,ddDel:1,ddImport:1,prSave:1,prDel:1,prImport:1,prPregSet:1,loveSet:1,dySave:1,dyDel:1,moSave:1,moDel:1,moOrder:1};
@@ -70,7 +70,9 @@ button{font-family:inherit;cursor:pointer}
 .rpk .rpnew{margin-left:auto;background:var(--bg);color:var(--c1);font-weight:600}.rpk label{display:flex;align-items:center;gap:3px;font-size:min(13px,3.4vw);margin-left:2px;cursor:pointer;white-space:nowrap}.rpk input{width:16px;height:16px;margin:0}
 .rpl{font-size:12px;color:var(--t2);margin:10px 0 4px;font-weight:600}.rpf{font-size:13px;width:100%}.rpd{border:2px dashed var(--grid);border-radius:10px;padding:10px;transition:background .15s,border-color .15s}.rpd.on{border-color:var(--c1);background:var(--bg)}.rpn{font-size:12px;color:var(--t2);margin-top:4px;word-break:break-all}
 .rpr{display:flex;gap:6px;align-items:flex-start}.rpr input,.rpr textarea{flex:1;min-width:0;box-sizing:border-box;font:inherit;font-size:14px;border:1px solid var(--grid);border-radius:8px;padding:8px 9px;background:var(--bg);color:var(--t1)}
-.rpc{display:flex;flex-direction:column;gap:6px}.rpr textarea{min-height:260px;resize:vertical;line-height:1.5}.rpr button{flex:0 0 auto;border:0;border-radius:8px;padding:8px 8px;font-size:12.5px;font-weight:600;background:var(--bg);color:var(--c1);white-space:nowrap}
+.rpc{display:flex;flex-direction:column;gap:6px}.rpl small{font-weight:400;margin-left:4px}.rpch{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:6px}.rpch button{border:1px dashed var(--c1);background:var(--s);color:var(--c1);border-radius:12px;padding:3px 9px;font-size:12px}
+.rpm{display:flex;justify-content:space-between;align-items:center;padding:7px 2px;border-bottom:1px solid var(--grid);font-size:13px}.rpm span{cursor:pointer;word-break:break-all}.rpm button{border:0;background:none;color:var(--t2);font-size:14px;padding:2px 8px}
+.rpr textarea{min-height:260px;resize:vertical;line-height:1.5}.rpr button{flex:0 0 auto;border:0;border-radius:8px;padding:8px 8px;font-size:12.5px;font-weight:600;background:var(--bg);color:var(--c1);white-space:nowrap}
 .hd{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:2px}.hd b{font-size:14.5px;white-space:nowrap}.hd span{font-size:11.5px;color:var(--t2);text-align:right}.hd.red b{color:var(--neg)}
 .addb{display:flex;gap:8px;margin:0 0 10px}.addb button{flex:1;font-size:14px;font-weight:600;border:1px dashed var(--c1);color:var(--c1);background:var(--s);border-radius:10px;padding:10px}
 .tiles{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;margin-bottom:10px}   /* 카드가 몇 개든 한 줄(2026-12-20 사용자), 좁으면 글자는 잘리지 않고 줄바꿈 */.tile{background:var(--s);border-radius:12px;padding:9px 10px;min-width:0;cursor:pointer}.tile small{font-size:10.5px;color:var(--t2);display:block;line-height:1.3;word-break:keep-all;overflow-wrap:anywhere}.tile b{display:block;font-size:16px;margin-top:2px}.tile .x{font-size:11px;color:var(--t2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
@@ -517,7 +519,7 @@ function moBg(c){var h=hexHue(c);if(!isFinite(h))return '';return isDark()?'back
 // 틀: 종류·마감·품절 조합(rpKey)마다 [저장]한 제목·본문(RP.tp, 그 안의 받는 분·건·품목·종류를 {받는분}·{건}·{품목}·{종류}로 바꿔 둠), 없으면 RPDEF(rpDef). {내년} = 올해+1.
 // 언제 다시 만드나: 파일 고름·첨부 제목 고침·종류·마감·품절 바꿈 → 제목·본문 모두. 제목을 고치면 본문만, 본문을 손으로 고쳤으면(RP.ab와 다름) 그대로 둠.
 // 서버에 안 보내고 이 기기에만(td_rp). 칸을 칠 때는 다시 그리지 않음(커서 그대로).
-var RP={k:'견적서',pre:false,so:false,fn:'',ft:'',ti:'',bd:'',ab:'',tp:{},cur:{}};try{var rp0=JSON.parse(LS.getItem('td_rp')||'null');if(rp0)for(var rk in RP)if(rp0[rk]!=null)RP[rk]=rp0[rk];
+var RP={k:'견적서',pre:false,so:false,fn:'',ft:'',ti:'',bd:'',ab:'',tp:{},cur:{},nm:[]};try{var rp0=JSON.parse(LS.getItem('td_rp')||'null');if(rp0)for(var rk in RP)if(rp0[rk]!=null)RP[rk]=rp0[rk];
   for(var tk in RP.tp)if(/\|마감전/.test(tk)){RP.tp[tk.replace('|마감전','|마감')]=RP.tp[tk];delete RP.tp[tk];}
   if(RP.pre&&RP.so)RP.so=false;}catch(e){}   // '마감전' → '마감'(2026-12-19 사용자)로 저장한 틀도 옮김
 var RPDEF={ti:{'':'{건}에 대한 {종류}','거래명세서|품절':'{품목} 재고 소진에 대한 양해 말씀'},   // 사용자 메일 그대로(2026-12-19): 일반 견적서·일반 거래명세서·거래명세서 마감·SI-0256 견적 품절·SI-0256 주문 품절
@@ -533,7 +535,13 @@ function rpSo(gun){return RP.so&&!!rpX(gun).add;}   // 품절 문구는 RPNAME �
 function rpDef(f,gun){var d=RPDEF[f],k=RP.k,so=rpSo(gun);if(f==='ti')return so&&d[k+'|품절']||d[''];return so&&d[k+'|품절']||RP.pre&&d[k+'|마감']||d[k];}   // 저장한 틀이 없을 때: 종류+품절 > 종류+마감 > 종류
 function rpKey(){return RP.k+(RP.pre?'|마감':'')+(RP.so?'|품절':'');}
 function rpSave(){try{LS.setItem('td_rp',JSON.stringify(RP));}catch(e){}}
-function rpParse(ft){var s=String(ft||'').replace(/_/g,' ').replace(/\s+/g,' ').trim().replace(/^\d{6,8}\s*-\s*/,''),to='',it=s,m=s.match(/^(.*?)\s+-\s+(.*)$/);
+// 품목 표시 규칙(2026-12-21 사용자 "580-2013-00은 Rubber cover로", "본문아래에 이 상품은 이렇게 표시해줘라는 폼"): RP.nm = [[품목, 표시]], 이 기기에만.
+// 파일 이름의 품목이 규칙의 품목과 같으면(앞뒤가 빈칸·쉼표·괄호) 제목·본문에서 표시 이름으로 바꿈. 수량은 그대로('580-2013-00 (2 Ea)' → 'Rubber cover (2 Ea)')
+function rpEsc(x){return String(x).replace(/[.*+?^${}()|[\]\\]/g,'\\$&');}
+function rpMap(g){(RP.nm||[]).forEach(function(r){if(r[0]&&r[1])g=g.replace(new RegExp('(^|[\\s,(])'+rpEsc(r[0])+'(?=$|[\\s,()])','gi'),function(m,a){return a+r[1];});});return g;}
+function rpItems(){var g=rpParse0(RP.ft).gun;return g?g.split(/\s*,\s*/).map(function(x){return x.replace(/\s*\(\d+(\s*\S+)?\)\s*$/,'').trim();}).filter(function(x){return x;}):[];}   // 지금 파일의 품목(수량 뺌, 규칙 바꾸기 전)
+function rpParse(ft){var r=rpParse0(ft);r.gun=rpMap(r.gun);return r;}
+function rpParse0(ft){var s=String(ft||'').replace(/_/g,' ').replace(/\s+/g,' ').trim().replace(/^\d{6,8}\s*-\s*/,''),to='',it=s,m=s.match(/^(.*?)\s+-\s+(.*)$/);
   if(m){var w=m[1].trim().split(' ');to=w.length>=3?w.slice(-2).join(' '):m[1].trim();it=m[2];}
   it=it.replace(/(^|[\s(])(견적서?|거래명세서|명세서)(?=[\s()\-:]|$)/g,'$1').replace(/^[\s\-:]+/,'').replace(/\(\s*\)/g,'').replace(/\s+/g,' ').trim();   // '견적 BLX-312 1 Ea'·'견적(BLX-312) 1 Ea'
   var bal=function(x){x=x.trim().replace(/[\s,\-]+$/,'');var o=(x.match(/\(/g)||[]).length,c=(x.match(/\)/g)||[]).length;if(o>c)x=x.replace(/\((?!.*\()/,'');else if(c>o)x=x.replace(/\)(?!.*\))/,'');x=x.trim();var w=x.match(/^\(([^()]*)\)$/);return w?w[1].trim():x;};   // 짝 안 맞는 괄호·통째 괄호 벗김
@@ -560,7 +568,13 @@ function drawRp(){var kb=function(k){return '<button data-rp="k:'+k+'"'+(RP.k===
     '<div class="rpl">첨부 파일</div><div class="rpd" id="rp_drop"><input type="file" id="rp_file" class="rpf"><div class="rpn">'+(RP.fn?esc(RP.fn):(WIDE?'파일을 여기로 끌어 놓거나 골라요':'파일을 고르면')+' 이름을 아래 칸에 적어요')+'</div></div>'+
     '<div class="rpl">첨부 제목</div><div class="rpr"><input id="rp_ft" value="'+esc(RP.ft)+'" placeholder="첨부 파일 이름"><button data-rp="ps:ft">붙여넣기</button></div>'+
     '<div class="rpl">제목</div><div class="rpr"><input id="rp_ti" value="'+esc(RP.ti)+'" placeholder="제목"><button data-rp="cp:ti">복사</button><button data-rp="ps:ti">붙여넣기</button><button data-rp="sv:ti">저장</button></div>'+
-    '<div class="rpl">본문</div><div class="rpr"><textarea id="rp_bd" placeholder="본문">'+esc(RP.bd)+'</textarea><span class="rpc"><button data-rp="cp:bd">복사</button><button data-rp="sv:bd">저장</button></span></div></div>';}
+    '<div class="rpl">본문</div><div class="rpr"><textarea id="rp_bd" placeholder="본문">'+esc(RP.bd)+'</textarea><span class="rpc"><button data-rp="cp:bd">복사</button><button data-rp="sv:bd">저장</button></span></div>'+rpNmHtml()+'</div>';}
+function rpNmHtml(){var nm=RP.nm||[],have={};nm.forEach(function(r){have[r[0].toLowerCase()]=1;});
+  var ch=rpItems().filter(function(x){return !have[x.toLowerCase()];});
+  return '<div class="rpl">품목 표시 규칙 <small>파일 이름의 품목을 제목·본문에서 이렇게 씀</small></div>'+
+    (ch.length?'<div class="rpch">'+ch.map(function(x){return '<button data-rp="nmpick:'+esc(x)+'">'+esc(x)+'</button>';}).join('')+'</div>':'')+
+    '<div class="rpr"><input id="rp_nc" placeholder="품목 (예 580-2013-00)"><input id="rp_nn" placeholder="표시 (예 Rubber cover)"><button data-rp="nmadd">추가</button></div>'+
+    (nm.length?nm.map(function(r,i){return '<div class="rpm"><span data-rp="nmed:'+i+'">'+esc(r[0])+' → <b>'+esc(r[1])+'</b></span><button data-rp="nmdel:'+i+'" aria-label="지우기">✕</button></div>';}).join(''):'<div class="rpn">아직 규칙이 없어요</div>');}
 function rpCopy(t){var ok=function(){toast('복사했어요');},old=function(){var a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();
     var r=false;try{r=document.execCommand('copy');}catch(e){}a.remove();toast(r?'복사했어요':'복사 못 했어요');};
   if(!t){toast('복사할 내용이 없어요');return;}if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok,old);else old();}
@@ -570,6 +584,12 @@ function rpAct(v){var p=v.split(':');
     RP.k='견적서';RP.pre=RP.so=false;RP.fn=RP.ft=RP.ti=RP.bd=RP.ab='';RP.cur={};rpSave();rpRender();var f=$('rp_file');if(f)f.value='';toast('새 문서');}
   else if(p[0]==='sv'){var k=rpKey(),t=RP.tp[k]||{};t[p[1]]=rpTpl(RP[p[1]],p[1]==='ti');RP.tp[k]=t;if(p[1]==='bd')RP.ab=RP.bd;rpSave();toast(k.split('|').join(' · ')+' '+(p[1]==='ti'?'제목':'본문')+' 틀로 저장했어요');}
   else if(p[0]==='cp')rpCopy(RP[p[1]]);
+  else if(p[0]==='nmpick'||p[0]==='nmed'){var r=p[0]==='nmed'?(RP.nm||[])[+p[1]]:[v.slice(7),''],c=$('rp_nc'),n=$('rp_nn');if(!r)return;if(c)c.value=r[0];if(n){n.value=r[1];n.focus();}}
+  else if(p[0]==='nmadd'||p[0]==='nmdel'){var nm=(RP.nm||[]).slice();
+    if(p[0]==='nmdel'){var d=nm[+p[1]];if(!d||!confirm(d[0]+' → '+d[1]+' 규칙을 지울까요?'))return;nm.splice(+p[1],1);}
+    else{var c2=($('rp_nc')||{}).value||'',n2=($('rp_nn')||{}).value||'';c2=c2.trim();n2=n2.trim();if(!c2||!n2){toast('품목과 표시를 둘 다 적어 주세요');return;}
+      nm=nm.filter(function(r){return r[0].toLowerCase()!==c2.toLowerCase();});nm.push([c2,n2]);}
+    RP.nm=nm;var keep=RP.bd&&RP.bd!==RP.ab?RP.bd:null;if(RP.ft){rpGen(true);if(keep!=null)RP.bd=keep;}rpSave();rpRender();toast(p[0]==='nmadd'?'규칙을 넣었어요':'규칙을 지웠어요');}
   else if(p[0]==='ps'){if(!(navigator.clipboard&&navigator.clipboard.readText)){toast('이 브라우저는 붙여넣기를 못 해요');return;}
     navigator.clipboard.readText().then(function(t){t=String(t||'').replace(/\s*[\r\n]+\s*/g,' ').trim();if(!t){toast('클립보드가 비었어요');return;}
       if(p[1]==='ft'){RP.ft=t.replace(/\.(pdf|hwpx?|xlsx?|docx?|jpe?g|png)$/i,'');RP.fn='';RP.bd='';rpGen(true);}else{RP.ti=t;rpGen(false);}rpSave();rpRender();toast('붙여넣었어요');},function(){toast('클립보드를 못 읽었어요(권한)');});}}
