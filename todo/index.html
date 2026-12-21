@@ -39,7 +39,7 @@ function saveNow(j){if(SAVE.begin)SAVE.begin();if(j.close!==false&&SAVE.close)SA
 <link rel="preconnect" href="https://script.google.com"><link rel="preconnect" href="https://script.googleusercontent.com">
 <script>/* 처음 열기 자료(todoBoot)를 화면 코드(약 150KB)를 읽기 전에 먼저 요청(2026-12-14, 주식점수 LITE_P·순위컷 __GK와 같음).
    TDA.post = 서버 부르기(공통 pgPost: 1.5초 뒤 두 번 더, once면 한 번만). TDA.B = 판 번호(build.py가 넣음) */
-var TDA={B:'f308139a',boot:null,post:function(fn,args,u,k,once){return pgPost(u,k,fn,args,once);}};   // 서버 부르기 = 공통 pgPost(tools/pages/common.js)
+var TDA={B:'f3015857',boot:null,post:function(fn,args,u,k,once){return pgPost(u,k,fn,args,once);}};   // 서버 부르기 = 공통 pgPost(tools/pages/common.js)
 /* 2026-12-18 시트 나누기: 할 일 탭(TDA.TS 함수)은 '할 일' 웹 앱(td_u·td_k), 가계부 부분(todoHh·검색·예정 줄 확정 등)은 가계부 웹 앱(hh_u·hh_k)에 동시에 물음.
    할 일을 먼저 그리고 가계부 부분은 오는 대로 채움, 가계부 쪽이 실패해도 할 일은 열림. td_u가 없으면 열 때 할 일 주소·키를 물음. */
 TDA.TS={tdBoot:1,todoSave:1,todoDel:1,todoDone:1,todoImport:1,todoOps:1,ddSave:1,ddDel:1,ddImport:1,prSave:1,prDel:1,prImport:1,prPregSet:1,loveSet:1,dySave:1,dyDel:1,moSave:1,moDel:1,moOrder:1};
@@ -539,9 +539,10 @@ function rpParse(ft){var s=String(ft||'').replace(/_/g,' ').replace(/\s+/g,' ').
   var bal=function(x){x=x.trim().replace(/[\s,\-]+$/,'');var o=(x.match(/\(/g)||[]).length,c=(x.match(/\)/g)||[]).length;if(o>c)x=x.replace(/\((?!.*\()/,'');else if(c>o)x=x.replace(/\)(?!.*\))/,'');x=x.trim();var w=x.match(/^\(([^()]*)\)$/);return w?w[1].trim():x;};   // 짝 안 맞는 괄호·통째 괄호 벗김
   it=it.replace(/\s*\+\s*택배비[^,+]*/g,'').trim();   // '제품 + 택배비'의 '+ 택배비'는 제목·본문에서 뺌(2026-12-21 사용자)
   var ps=it.split(/\s*,\s*/),QR=/^(.*?)\s*(?:\((\d+)\)|\((\d+)\s*ea\)|(\d+)\s*(?:ea|set|개|대))$/i;
-  if(ps.filter(function(x){return QR.test(x);}).length>=2)return {to:to,gun:ps.map(function(x){var m=x.match(QR);return !m?bal(x):m[3]?bal(m[1])+' ('+m[3]+' Ea)':bal(m[1])+'('+(m[2]||m[4])+')';}).join(', ')};   // 여러 품목: 'OK-0500-901(6), SI-H524(2)'·'OK-0500-902 (1 Ea), SI-V203 (1 Ea)'(사용자 메일 그대로, 'N Ea'는 '(N)'으로)
+  if(ps.filter(function(x){return QR.test(x);}).length>=2)return {to:to,gun:ps.map(function(x){var m=x.match(QR);var n=m&&(m[2]||m[3]||m[4]);return !m?bal(x):+n===1?bal(m[1]):m[3]?bal(m[1])+' ('+m[3]+' Ea)':bal(m[1])+'('+n+')';}).join(', ')};   // 수량 1이면 수량을 빼고 2부터 적음(2026-12-21 사용자)   // 여러 품목: 'OK-0500-901(6), SI-H524(2)'·'OK-0500-902 (1 Ea), SI-V203 (1 Ea)'(사용자 메일 그대로, 'N Ea'는 '(N)'으로)
   var q=it.match(/^(.*?)[\s(]*(\d+)\s*(ea|set|개|대)\s*\)?$/i),gun=bal(it);
-  if(q&&bal(q[1]))gun=bal(q[1])+' ('+q[2]+' '+(/^ea$/i.test(q[3])?'Ea':q[3])+')';
+  if(q&&bal(q[1]))gun=+q[2]===1?bal(q[1]):bal(q[1])+' ('+q[2]+' '+(/^ea$/i.test(q[3])?'Ea':q[3])+')';
+  else{var q1=gun.match(/^(.*?)\s*\(1\)$/);if(q1&&q1[1])gun=q1[1];}   // 'G-560E(1)'처럼 괄호 수량 1도 뺌
   return {to:to,gun:gun};}
 function rpGun(){var m=RP.ti.match(/^(.*?)\s*에 대한\s*\S+$/);return (m?m[1]:RP.ti).trim();}   // 본문은 제목을 보고 만듦
 function rpFill(t,to,gun){var x=rpX(gun);t=(x.add?t.split('{추가}').join(x.add):t.replace(/\s*\{추가\}(\s*)/g,'$1')).split('{서명}').join(RPDEF.sig).split('{건}').join(gun).split('{품목}').join(x.it).split('{종류}').join(RP.k).split('{내년}').join(String(ymdP(TODAY)[0]+1));
