@@ -54,7 +54,8 @@ jobs:
           done
       - name: 세기·올리기
         working-directory: ${{ github.event.repository.name }}
-        env: { GH_TOKEN: '${{ secrets.STATS_TOKEN || github.token }}' }   # 비공개 저장소 Actions 사용 분 읽기(tools/commit_stats.py actions_usage, 못 읽으면 지난 값)
+        env: { GH_TOKEN: '${{ secrets.ACTIONS_TOKEN || secrets.STATS_TOKEN || github.token }}' }   # 비공개 저장소 Actions 사용 분 읽기(tools/commit_stats.py actions_usage, 못 읽으면 지난 값)
+        # ACTIONS_TOKEN(2026-12-21): fine-grained, All repositories, Actions·Contents Read-only — STATS_TOKEN엔 Actions 읽기가 없어 따로 둠
         run: |
           git config user.name 'github-actions[bot]'; git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           for i in 1 2 3; do
