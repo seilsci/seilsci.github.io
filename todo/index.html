@@ -39,10 +39,10 @@ function saveNow(j){if(SAVE.begin)SAVE.begin();if(j.close!==false&&SAVE.close)SA
 <link rel="preconnect" href="https://script.google.com"><link rel="preconnect" href="https://script.googleusercontent.com">
 <script>/* 처음 열기 자료(todoBoot)를 화면 코드(약 150KB)를 읽기 전에 먼저 요청(2026-12-14, 주식점수 LITE_P·순위컷 __GK와 같음).
    TDA.post = 서버 부르기(공통 pgPost: 1.5초 뒤 두 번 더, once면 한 번만). TDA.B = 판 번호(build.py가 넣음) */
-var TDA={B:'812047ee',boot:null,post:function(fn,args,u,k,once){return pgPost(u,k,fn,args,once);}};   // 서버 부르기 = 공통 pgPost(tools/pages/common.js)
+var TDA={B:'2556135d',boot:null,post:function(fn,args,u,k,once){return pgPost(u,k,fn,args,once);}};   // 서버 부르기 = 공통 pgPost(tools/pages/common.js)
 /* 2026-12-18 시트 나누기: 할 일 탭(TDA.TS 함수)은 '할 일' 웹 앱(td_u·td_k), 가계부 부분(todoHh·검색·예정 줄 확정 등)은 가계부 웹 앱(hh_u·hh_k)에 동시에 물음.
    할 일을 먼저 그리고 가계부 부분은 오는 대로 채움, 가계부 쪽이 실패해도 할 일은 열림. td_u가 없으면 열 때 할 일 주소·키를 물음. */
-TDA.TS={tdBoot:1,todoSave:1,todoDel:1,todoDone:1,todoImport:1,todoOps:1,ddSave:1,ddDel:1,ddImport:1,prSave:1,prDel:1,prImport:1,prPregSet:1,loveSet:1,dySave:1,dyDel:1,moSave:1,moDel:1,moOrder:1};
+TDA.TS={tdBoot:1,todoSave:1,todoDel:1,todoDone:1,todoImport:1,todoOps:1,ddSave:1,ddDel:1,ddImport:1,prSave:1,prDel:1,prImport:1,prPregSet:1,loveSet:1,dySave:1,dyDel:1,moSave:1,moDel:1,moOrder:1,rpNmSet:1};
 TDA.boot2=function(u,k,tu,tk){var t=TDA.post('tdBoot',[],tu,tk);
   return {t:t,h:TDA.post('todoHh',[],u,k).catch(function(e){return {ok:false,err:String(e&&e.message||e)};})};};   // 두 서버에 동시에: t = 할 일(먼저 그림), h = 가계부 부분(오는 대로 채움, 2026-12-18)
 (function(){try{var L=localStorage,u=L.getItem('hh_u'),k=L.getItem('hh_k'),tu=L.getItem('td_u'),tk=L.getItem('td_k');if(u&&k&&tu&&tk){TDA.boot=TDA.boot2(u,k,tu,tk);TDA.boot.t.catch(function(){});}}catch(e){}})();
@@ -469,30 +469,7 @@ function drawDy(){var y=CY,m=CM,f=dayOf(y,m,1),L=mlen(y,m),e=dayOf(y,m,L),a=f-wd
   h+='<div class="card" id="dysel"><div class="hd"><b>'+sp[1]+'월 '+sp[2]+'일 ('+WD[wd(DYSEL)]+') 일기</b><span>'+(DYSEL===TODAY?'오늘':DYSEL<TODAY?(TODAY-DYSEL)+'일 전':dl(DYSEL))+'</span></div>'+
     (cur?'<div class="dyt">'+esc(cur.t)+'</div><div class="dyb"><span>'+(cur.u?'고친 때 '+esc(cur.u):'')+'</span><button data-w="dye">수정</button></div>'
        :'<div class="empty">아직 쓴 일기가 없어요</div><div class="addb" style="margin:10px 0 0"><button data-w="dye">✏️ 이 날 일기 쓰기</button></div>')+'</div>';
-  h+='<div class="addb"><button data-w="dyics">📥 캘린더 파일(.ics) 가져오기</button></div><input type="file" id="dy_ics" accept=".ics,text/calendar" style="display:none">';
   return h;}
-// 캘린더 파일(.ics, 네이버 캘린더 내보내기 등) → 일기(2026-12-21 사용자 "일기에 추가해줘 추가날짜도 쓴날짜로"): 이 기기에서 파일을 읽어 dyImport로 시트에 바로(일기 내용은 저장소·채팅을 거치지 않음)
-// 일정 하나 = 제목 / 본문 / 📍 장소. 일기 날짜 = 일정을 만든 때(CREATED, 한국 시각)의 날, 없으면 일정 날. 같은 날 여러 개는 만든 순서로 빈 줄 두고 이음, 고친 때 = 그날 마지막으로 만든 시각.
-// 그날 일기가 이미 있으면 뒤에 붙이고, 같은 글이 이미 들어 있으면 건너뜀(서버 dyImport와 같은 규칙, dyMerge)
-function icsDays(txt){var s=String(txt||'').replace(/\r\n?/g,'\n').replace(/\n[ \t]/g,''),ev=s.split('BEGIN:VEVENT').slice(1),by={};
-  var un=function(v){return String(v||'').replace(/\\n/gi,'\n').replace(/\\([,;\\])/g,'$1').trim();};
-  var kst=function(v){var m=/^(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2})\d{0,2}(Z)?)?/.exec(v||'');if(!m)return null;
-    if(m[6]){var t=new Date(Date.UTC(+m[1],m[2]-1,+m[3],+m[4],+m[5])+324e5).toISOString();return t.slice(0,10)+' '+t.slice(11,16);}
-    return m[1]+'-'+m[2]+'-'+m[3]+' '+(m[4]?m[4]+':'+m[5]:'00:00');};
-  ev.forEach(function(e){e=e.split('END:VEVENT')[0];var P={};e.split('\n').forEach(function(L){var m=/^([A-Z-]+)(?:;[^:]*)?:(.*)$/.exec(L);if(m&&!(m[1] in P))P[m[1]]=m[2];});
-    var at=kst(P.CREATED)||kst(P.DTSTART);if(!at)return;var su=un(P.SUMMARY),de=un(P.DESCRIPTION),lo=un(P.LOCATION),L=[];
-    if(su)L.push(su);if(de&&de!==su)L.push(de);if(lo)L.push('📍 '+lo);if(!L.length)return;
-    var d=at.slice(0,10);(by[d]=by[d]||[]).push({at:at,t:L.join('\n')});});
-  return Object.keys(by).sort().map(function(d){var a=by[d].sort(function(x,y){return x.at<y.at?-1:x.at>y.at?1:0;});return [d,a.map(function(x){return x.t;}).join('\n\n'),a[a.length-1].at];});}
-function dyMerge(rows,list){var m={};(rows||[]).forEach(function(r){m[String(r[0])]=[String(r[0]),String(r[1]==null?'':r[1]),String(r[2]||'')];});
-  list.forEach(function(x){var e=m[x[0]];if(!e){m[x[0]]=x.slice();return;}if(e[1].indexOf(x[1])>=0)return;e[1]=e[1]?e[1]+'\n\n'+x[1]:x[1];if(x[2]>e[2])e[2]=x[2];});
-  return Object.keys(m).sort().map(function(d){return m[d];});}
-function dyIcs(f){var r=new FileReader();r.onerror=function(){toast('파일을 못 읽었어요');};r.onload=function(){var list=icsDays(r.result);
-    if(!list.length){toast('캘린더 파일에서 일정을 못 찾았어요');return;}
-    var old=list.filter(function(x){return DY[x[0]];}).length,y0=list[0][0].slice(0,4),y1=list[list.length-1][0].slice(0,4);
-    if(!confirm(list.length+'일치 일기를 넣을까요? ('+y0+(y1!==y0?'~'+y1:'')+'년'+(old?', 이미 일기가 있는 '+old+'일은 뒤에 붙여요, 같은 글은 건너뜀':'')+')'))return;
-    saveNow({close:false,show:function(){B.dy=dyMerge(B.dy,list);},job:function(){return call('dyImport',[list]).then(function(v){toast('일기 넣음: 새로 '+v.add+'일 · 붙임 '+v.app+'일'+(v.skip?' · 이미 있어 건너뜀 '+v.skip:''));return {fn:function(S){S.dy=dyMerge(S.dy,v.rows||[]);}};});}});};
-  r.readAsText(f,'utf-8');}
 function moId(){return 'm'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
 function moBy(id){for(var i=0;i<MO.length;i++)if(MO[i].id===id)return MO[i];return null;}
 function moIdx(id){for(var i=0;i<MO.length;i++)if(MO[i].id===id)return i;return -1;}
@@ -518,7 +495,7 @@ function moBg(c){var h=hexHue(c);if(!isFinite(h))return '';return isDark()?'back
 //   뒤 = 품목('견적·견적서·거래명세서' 낱말과 짝 안 맞는 괄호는 뺌), 끝의 'N Ea' = 수량 → 건 = '품목 (N Ea)', 제목 = '건에 대한 견적서'.
 // 틀: 종류·마감·품절 조합(rpKey)마다 [저장]한 제목·본문(RP.tp, 그 안의 받는 분·건·품목·종류를 {받는분}·{건}·{품목}·{종류}로 바꿔 둠), 없으면 RPDEF(rpDef). {내년} = 올해+1.
 // 언제 다시 만드나: 파일 고름·첨부 제목 고침·종류·마감·품절 바꿈 → 제목·본문 모두. 제목을 고치면 본문만, 본문을 손으로 고쳤으면(RP.ab와 다름) 그대로 둠.
-// 서버에 안 보내고 이 기기에만(td_rp). 칸을 칠 때는 다시 그리지 않음(커서 그대로).
+// 답장 글·틀은 서버에 안 보내고 이 기기에만(td_rp), 품목 표시 규칙만 시트에(rpNm). 칸을 칠 때는 다시 그리지 않음(커서 그대로).
 var RP={k:'견적서',pre:false,so:false,fn:'',ft:'',ti:'',bd:'',ab:'',tp:{},cur:{},nm:[]};try{var rp0=JSON.parse(LS.getItem('td_rp')||'null');if(rp0)for(var rk in RP)if(rp0[rk]!=null)RP[rk]=rp0[rk];
   for(var tk in RP.tp)if(/\|마감전/.test(tk)){RP.tp[tk.replace('|마감전','|마감')]=RP.tp[tk];delete RP.tp[tk];}
   if(RP.pre&&RP.so)RP.so=false;}catch(e){}   // '마감전' → '마감'(2026-12-19 사용자)로 저장한 틀도 옮김
@@ -535,10 +512,17 @@ function rpSo(gun){return RP.so&&!!rpX(gun).add;}   // 품절 문구는 RPNAME �
 function rpDef(f,gun){var d=RPDEF[f],k=RP.k,so=rpSo(gun);if(f==='ti')return so&&d[k+'|품절']||d[''];return so&&d[k+'|품절']||RP.pre&&d[k+'|마감']||d[k];}   // 저장한 틀이 없을 때: 종류+품절 > 종류+마감 > 종류
 function rpKey(){return RP.k+(RP.pre?'|마감':'')+(RP.so?'|품절':'');}
 function rpSave(){try{LS.setItem('td_rp',JSON.stringify(RP));}catch(e){}}
-// 품목 표시 규칙(2026-12-21 사용자 "580-2013-00은 Rubber cover로", "본문아래에 이 상품은 이렇게 표시해줘라는 폼"): RP.nm = [[품목, 표시]], 이 기기에만.
+// 품목 표시 규칙(2026-12-21 사용자 "580-2013-00은 Rubber cover로", "본문아래에 이 상품은 이렇게 표시해줘라는 폼", "규칙은 PC랑 폰이 같이 쓰게"): [[품목, 표시]]
+// 할 일 시트 '설정' 탭 '답장 규칙'(B.nm, 서버 rpNmSet)을 PC·폰이 같이 씀. RP.nm = 서버에 규칙이 생기기 전 이 기기에만 넣어 둔 것(처음 받을 때 서버가 비어 있으면 올림, rpNmUp)
+function rpNm(){return B&&Array.isArray(B.nm)?B.nm:RP.nm||[];}
+function rpNmRedo(){var keep=RP.bd&&RP.bd!==RP.ab?RP.bd:null;if(RP.ft){rpGen(true);if(keep!=null)RP.bd=keep;}rpSave();if(TAB==='rp')rpRender();}   // 규칙이 바뀌면 제목(과 손대지 않은 본문)을 다시
+function rpNmSet(nm,msg){if(!(B&&Array.isArray(B.nm))){RP.nm=nm;rpNmRedo();toast(msg+'(서버가 옛 판이라 이 기기에만)');return;}
+  var old=B.nm;saveNow({close:false,show:function(){B.nm=nm;rpNmRedo();},job:function(){return call('rpNmSet',[nm]).catch(function(e){B.nm=old;rpNmRedo();throw e;});}});toast(msg);}
+var RPUP=false;function rpNmUp(){if(RPUP||!B||!Array.isArray(B.nm)||B.nm.length||!(RP.nm||[]).length)return;RPUP=true;var nm=RP.nm.slice();   // 이 기기에만 있던 규칙을 시트로 한 번
+  call('rpNmSet',[nm]).then(function(v){B.nm=v&&v.nm||nm;RP.nm=[];rpSave();saveCache();if(TAB==='rp')rpRender();}).catch(function(){RPUP=false;});}
 // 파일 이름의 품목이 규칙의 품목과 같으면(앞뒤가 빈칸·쉼표·괄호) 제목·본문에서 표시 이름으로 바꿈. 수량은 그대로('580-2013-00 (2 Ea)' → 'Rubber cover (2 Ea)')
 function rpEsc(x){return String(x).replace(/[.*+?^${}()|[\]\\]/g,'\\$&');}
-function rpMap(g){(RP.nm||[]).forEach(function(r){if(r[0]&&r[1])g=g.replace(new RegExp('(^|[\\s,(])'+rpEsc(r[0])+'(?=$|[\\s,()])','gi'),function(m,a){return a+r[1];});});return g;}
+function rpMap(g){rpNm().forEach(function(r){if(r[0]&&r[1])g=g.replace(new RegExp('(^|[\\s,(])'+rpEsc(r[0])+'(?=$|[\\s,()])','gi'),function(m,a){return a+r[1];});});return g;}
 function rpItems(){var g=rpParse0(RP.ft).gun;return g?g.split(/\s*,\s*/).map(function(x){return x.replace(/\s*\(\d+(\s*\S+)?\)\s*$/,'').trim();}).filter(function(x){return x;}):[];}   // 지금 파일의 품목(수량 뺌, 규칙 바꾸기 전)
 function rpParse(ft){var r=rpParse0(ft);r.gun=rpMap(r.gun);return r;}
 function rpParse0(ft){var s=String(ft||'').replace(/_/g,' ').replace(/\s+/g,' ').trim().replace(/^\d{6,8}\s*-\s*/,''),to='',it=s,m=s.match(/^(.*?)\s+-\s+(.*)$/);
@@ -563,13 +547,13 @@ function rpGen(all){var tp=RP.tp[rpKey()]||{},p=rpParse(RP.ft);
 function rpTpl(t,isTi){t=t.split(RPDEF.sig).join('{서명}');var p=rpParse(RP.ft),g=isTi?p.gun:rpGun(),r=function(a,b){return a?t.split(a).join(b):t;};   // 저장: 지금 값 → {자리}
   t=r(g,'{건}');if(g){var x=rpX(g);if(x.add)t=r(x.add,'{추가}');t=r(x.it,'{품목}');}t=r(p.to,'{받는분}');if(isTi)t=r(RP.k,'{종류}');return t;}
 function drawRp(){var kb=function(k){return '<button data-rp="k:'+k+'"'+(RP.k===k?' class="on"':'')+'>'+k+'</button>';};
-  return '<div class="card rpcard"><div class="hd"><b>답장</b><span>이 기기에만 저장</span></div>'+
+  return '<div class="card rpcard"><div class="hd"><b>답장</b><span>글·틀은 이 기기에만, 규칙은 같이</span></div>'+
     '<div class="rpk">'+kb('견적서')+kb('거래명세서')+'<label><input type="checkbox" id="rp_pre"'+(RP.pre?' checked':'')+'>마감</label><label><input type="checkbox" id="rp_so"'+(RP.so?' checked':'')+'>품절</label><button class="rpnew" data-rp="new">새 문서</button></div>'+
     '<div class="rpl">첨부 파일</div><div class="rpd" id="rp_drop"><input type="file" id="rp_file" class="rpf"><div class="rpn">'+(RP.fn?esc(RP.fn):(WIDE?'파일을 여기로 끌어 놓거나 골라요':'파일을 고르면')+' 이름을 아래 칸에 적어요')+'</div></div>'+
     '<div class="rpl">첨부 제목</div><div class="rpr"><input id="rp_ft" value="'+esc(RP.ft)+'" placeholder="첨부 파일 이름"><button data-rp="ps:ft">붙여넣기</button></div>'+
     '<div class="rpl">제목</div><div class="rpr"><input id="rp_ti" value="'+esc(RP.ti)+'" placeholder="제목"><button data-rp="cp:ti">복사</button><button data-rp="ps:ti">붙여넣기</button><button data-rp="sv:ti">저장</button></div>'+
     '<div class="rpl">본문</div><div class="rpr"><textarea id="rp_bd" placeholder="본문">'+esc(RP.bd)+'</textarea><span class="rpc"><button data-rp="cp:bd">복사</button><button data-rp="sv:bd">저장</button></span></div>'+rpNmHtml()+'</div>';}
-function rpNmHtml(){var nm=RP.nm||[],have={};nm.forEach(function(r){have[r[0].toLowerCase()]=1;});
+function rpNmHtml(){var nm=rpNm(),have={};nm.forEach(function(r){have[r[0].toLowerCase()]=1;});
   var ch=rpItems().filter(function(x){return !have[x.toLowerCase()];});
   return '<div class="rpl">품목 표시 규칙 <small>파일 이름의 품목을 제목·본문에서 이렇게 씀</small></div>'+
     (ch.length?'<div class="rpch">'+ch.map(function(x){return '<button data-rp="nmpick:'+esc(x)+'">'+esc(x)+'</button>';}).join('')+'</div>':'')+
@@ -584,12 +568,12 @@ function rpAct(v){var p=v.split(':');
     RP.k='견적서';RP.pre=RP.so=false;RP.fn=RP.ft=RP.ti=RP.bd=RP.ab='';RP.cur={};rpSave();rpRender();var f=$('rp_file');if(f)f.value='';toast('새 문서');}
   else if(p[0]==='sv'){var k=rpKey(),t=RP.tp[k]||{};t[p[1]]=rpTpl(RP[p[1]],p[1]==='ti');RP.tp[k]=t;if(p[1]==='bd')RP.ab=RP.bd;rpSave();toast(k.split('|').join(' · ')+' '+(p[1]==='ti'?'제목':'본문')+' 틀로 저장했어요');}
   else if(p[0]==='cp')rpCopy(RP[p[1]]);
-  else if(p[0]==='nmpick'||p[0]==='nmed'){var r=p[0]==='nmed'?(RP.nm||[])[+p[1]]:[v.slice(7),''],c=$('rp_nc'),n=$('rp_nn');if(!r)return;if(c)c.value=r[0];if(n){n.value=r[1];n.focus();}}
-  else if(p[0]==='nmadd'||p[0]==='nmdel'){var nm=(RP.nm||[]).slice();
+  else if(p[0]==='nmpick'||p[0]==='nmed'){var r=p[0]==='nmed'?rpNm()[+p[1]]:[v.slice(7),''],c=$('rp_nc'),n=$('rp_nn');if(!r)return;if(c)c.value=r[0];if(n){n.value=r[1];n.focus();}}
+  else if(p[0]==='nmadd'||p[0]==='nmdel'){var nm=rpNm().slice();
     if(p[0]==='nmdel'){var d=nm[+p[1]];if(!d||!confirm(d[0]+' → '+d[1]+' 규칙을 지울까요?'))return;nm.splice(+p[1],1);}
     else{var c2=($('rp_nc')||{}).value||'',n2=($('rp_nn')||{}).value||'';c2=c2.trim();n2=n2.trim();if(!c2||!n2){toast('품목과 표시를 둘 다 적어 주세요');return;}
       nm=nm.filter(function(r){return r[0].toLowerCase()!==c2.toLowerCase();});nm.push([c2,n2]);}
-    RP.nm=nm;var keep=RP.bd&&RP.bd!==RP.ab?RP.bd:null;if(RP.ft){rpGen(true);if(keep!=null)RP.bd=keep;}rpSave();rpRender();toast(p[0]==='nmadd'?'규칙을 넣었어요':'규칙을 지웠어요');}
+    rpNmSet(nm,p[0]==='nmadd'?'규칙을 넣었어요':'규칙을 지웠어요');}
   else if(p[0]==='ps'){if(!(navigator.clipboard&&navigator.clipboard.readText)){toast('이 브라우저는 붙여넣기를 못 해요');return;}
     navigator.clipboard.readText().then(function(t){t=String(t||'').replace(/\s*[\r\n]+\s*/g,' ').trim();if(!t){toast('클립보드가 비었어요');return;}
       if(p[1]==='ft'){RP.ft=t.replace(/\.(pdf|hwpx?|xlsx?|docx?|jpe?g|png)$/i,'');RP.fn='';RP.bd='';rpGen(true);}else{RP.ti=t;rpGen(false);}rpSave();rpRender();toast('붙여넣었어요');},function(){toast('클립보드를 못 읽었어요(권한)');});}}
@@ -600,7 +584,7 @@ app.addEventListener('change',function(e){var id=e.target.id;   // 칸을 떠날
   else if(id==='rp_ft'){rpGen(true);rpSave();rpRender();}
   else if(id==='rp_ti'){var b0=RP.bd;rpGen(false);rpSave();if(RP.bd!==b0)rpRender();}
   else if(id==='rp_file'){var f=e.target.files&&e.target.files[0];if(f)rpFile(f.name);}
-  else if(id==='dy_ics'){var g=e.target.files&&e.target.files[0];if(g)dyIcs(g);}});
+});
 function rpFile(n){RP.fn=n;RP.ft=n.replace(/\.[^.]+$/,'');RP.bd='';rpGen(true);rpSave();rpRender();}
 // 답장 칸 다시 그리기(2026-12-19 사용자): 서버 자료가 와서 페이지 전체를 다시 그릴 땐(render0) 답장 칸은 그대로 두고 머리만 → 치는 중 커서·스크롤 안 잃음.
 // 종류·파일·붙여넣기처럼 답장 칸 값이 바뀔 때만 이걸로 칸을 새로 그리고, 커서 자리(RP.cur)를 되살림.
@@ -662,7 +646,6 @@ function openWr(o){if($('wq'))return;var ex=o.k==='dy'?DY[o.key]:o.id?moBy(o.id)
 function wAct(v){var i=v.indexOf(':'),k=i<0?v:v.slice(0,i),a=i<0?'':v.slice(i+1);
   if(k==='dyd'){var x=+a,p=ymdP(x);DYSEL=x;CY=p[0];CM=p[1];render();if(!DY[ymd(x)])openWr({k:'dy',key:ymd(x)});else{var c=$('dysel');if(c)c.scrollIntoView({behavior:'smooth',block:'start'});}}   // 빈 날은 바로 쓰기, 쓴 날은 아래에 보여 줌
   else if(k==='dye')openWr({k:'dy',key:ymd(DYSEL)});
-  else if(k==='dyics'){var fi=$('dy_ics');if(fi){fi.value='';fi.click();}}
   else if(k==='mop')openWr({k:'mo',id:a});
   else if(k==='mon')openWr({k:'mo',at:+a||0});
   else if(k==='mol')moMenu(a);
@@ -1369,7 +1352,7 @@ function verCheck(){pgVer({ver:TDA.B,key:'tdBuild',busy:tdInUse});}
 var RLN=0;   // 불러오기 차례: 가계부 부분이 늦게 와도 그 사이 새로 불러왔으면 버림
 function reload(first){if(LOADING||SV)return;LOADING=true;ERR='';render();
   var P=first&&TDA.boot||TDA.boot2(U,K,TU,TK),n=++RLN;TDA.boot=null;
-  P.t.then(unwrap).then(function(v){LOADING=false;LAST=Date.now();TODAY=kstToday();v.hh=HH;v.txv=B&&B.txv;v.build=B&&B.build;apply(v);saveCache();render();if(first&&IMP)showImport();   // 할 일 먼저(가계부 부분은 지난 것으로)
+  P.t.then(unwrap).then(function(v){LOADING=false;LAST=Date.now();TODAY=kstToday();v.hh=HH;v.txv=B&&B.txv;v.build=B&&B.build;var nm0=JSON.stringify(rpNm());apply(v);saveCache();render();rpNmUp();if(TAB==='rp'&&JSON.stringify(rpNm())!==nm0)rpRender();if(first&&IMP)showImport();   // 할 일 먼저(가계부 부분은 지난 것으로)
     return P.h.then(function(h){if(n!==RLN)return;
       if(h&&h.ok){B.hh=h.v.hh;B.txv=h.v.txv;B.build=h.v.build;apply(B);}else ERR='가계부 부분은 못 받았어요(지난 자료): '+errText({message:h&&h.err||'?'});
       saveCache();render();bizFixRun();setTimeout(function(){TXN=0;txSync(!!TXC).then(sqRefresh);},1500);});})
