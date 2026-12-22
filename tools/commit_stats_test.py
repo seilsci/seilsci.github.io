@@ -4,7 +4,7 @@
 쓰는 법: python3 tools/commit_stats_test.py [이름 일부]    통과 기준: 끝 줄 '모두 통과', 종료 코드 0 (약 4초)
 가짜 저장소(임시 폴더의 git)와 가짜 gh만 씀 — 실제 GitHub·data.json은 건드리지 않음. 시각은 NOW로 고정.
 """
-import json, os, re, shutil, stat, subprocess, sys, tempfile, datetime as dt
+import json, os, re, shutil, subprocess, sys, tempfile, datetime as dt
 from concurrent.futures import ThreadPoolExecutor
 
 HERE = os.path.dirname(os.path.abspath(__file__))
