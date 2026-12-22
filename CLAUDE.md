@@ -8,7 +8,7 @@
   - 세는 기준 = 시킨 일만, 아무것도 안 시킨 날은 0(2026-12-18 사용자 "자동으로 쌓이는 커밋은 카운팅하지 않는거야", "규칙으로 앞으로도 자동으로 걸러지게"): Claude 커밋·웹에서 손으로 한 커밋(커미터 GitHub)·2026-11-18 전(Codex·직접)은 셈, 봇·그 밖의 사용자 이름 커밋(PC·API 프로그램)·제목 끝 `(자동)`은 안 셈. 규칙은 `tools/commit_stats.py` 머리. 자동으로 커밋하는 프로그램·예약 작업을 새로 만들면 제목 끝에 `(자동)`(Claude 이름으로 올리는 것은 꼭).
 
 ## 여기서 고치는 파일
-- index.html(첫 화면 = 커밋 기록): 고친 뒤 `python3 tools/page_ver.py index.html`(판 번호 → 열린 화면이 새 판으로) → `node tools/screen_check.js`(화면 오류 0, push 때 precheck 훅이 저절로 돌림) → main.
+- index.html(첫 화면 = 커밋 기록): 고친 뒤 `python3 tools/pages/page_ver.py index.html`(맨 앞 @common 자리에 공통 화면 코드 + 판 번호 → 열린 화면이 새 판으로, common.js·page_ver.py는 household-ledger 원본이라 여기서 안 고침) → `node tools/screen_check.js`(공통 코드·판 번호·화면 오류 0, push 때 precheck 훅이 저절로 돌림) → main.
 - 새 저장소는 화면에 이름 그대로 붙어 범례가 넘침 → index.html `R`에 두 글자 이름·색을 넣음(예: flight-tracker = 항공). 범례·표는 fitLeg·fitTbl이 폭에 맞춰 글자를 줄여 한 줄로(2026-12-19).
 
 ## 방식 (7곳 공통: household-ledger(가계부·할일)·stock-score(주식점수)·galaxy-ko(순위컷)·decoder-helper(디코더)·seilsci-homepage(세일과학 홈페이지)·flight-tracker(항공권)·seilsci.github.io(커밋 기록) — household-ledger에서 고치고 `python3 tools/dev/common_sync.py --apply`)
