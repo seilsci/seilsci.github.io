@@ -124,28 +124,37 @@ def actions_usage(names, old):   # 이번 달(UTC, GitHub 청구 달) 비공개 
         o = subprocess.run(['gh', 'api', path], capture_output=True, text=True, timeout=60)
         if o.returncode: raise RuntimeError(path)
         return json.loads(o.stdout or '{}')
-    def one(n):
-        try:
-            if gh(f'repos/seilsci/{n}').get('private') is not True: return n, None
-            cache, runs = dict(prev['runs'].get(n, {})), []
-            for page in range(1, 31):
-                w = gh(f'repos/seilsci/{n}/actions/runs?per_page=100&page={page}&created=>={month}-01').get('workflow_runs', [])
-                runs += w
-                if len(w) < 100: break
-            for r in runs:
-                if r.get('status') != 'completed': continue
-                for at in range(1, (r.get('run_attempt') or 1) + 1):
-                    key = f"{r['id']}.{at}"
-                    if key in cache: continue
-                    m, day = 0, ''
-                    for j in gh(f"repos/seilsci/{n}/actions/runs/{r['id']}/attempts/{at}/jobs").get('jobs', []):
-                        if not (j.get('runner_name') and j.get('started_at') and j.get('completed_at')): continue   # 러너를 못 받은 작업(한도에 막힘)은 청구 안 됨
-                        m += max(1, -(-int((iso(j['completed_at']) - iso(j['started_at'])).total_seconds()) // 60))
-                        day = day or iso(j['started_at']).astimezone(KST).strftime('%Y-%m-%d')
-                    cache[key] = [day, m]
-            return n, cache
-        except Exception: return n, None
-    with ThreadPoolExecutor(8) as ex: got = dict(ex.map(one, names))
+    # 차례로 물으면 홈페이지 실행 목록(100개씩 여러 쪽)만 9초 → 한꺼번에: ① 비공개인지 + 지난번에 센 저장소의 목록(그때 실행 수만큼의 쪽) ② 나머지 쪽 ③ 새 실행의 작업
+    priv, total, todo, bad = {}, {}, {}, set()   # bad = 하나라도 못 읽었거나 모양이 다른 저장소 → 통째로 지난 값 그대로
+    cache = {n: dict(prev['runs'].get(n, {})) for n in names}
+    def ask(jobs):   # [(저장소, 주소, use, …)]를 한꺼번에 묻고, 답마다 차례로 use(답, 저장소, …)
+        def one(x):
+            try: return gh(x[1])
+            except Exception: return None
+        for x, w in zip(jobs, list(ex.map(one, jobs))):
+            try: x[2](w, x[0], *x[3:])
+            except Exception: bad.add(x[0])
+    def head(w, n): priv[n] = w['private'] is True
+    def some(w, n):   # 실행 목록 한 쪽 → 물을 작업
+        total[n] = int(w['total_count'])
+        for r in w['workflow_runs']:
+            if r['status'] == 'completed':
+                for at in range(1, (r.get('run_attempt') or 1) + 1): todo[n, f"{r['id']}.{at}"] = f"repos/seilsci/{n}/actions/runs/{r['id']}/attempts/{at}/jobs"
+    def add(w, n, key):
+        m, day = 0, ''
+        for j in w.get('jobs', []):
+            if not (j.get('runner_name') and j.get('started_at') and j.get('completed_at')): continue   # 러너를 못 받은 작업(한도에 막힘)은 청구 안 됨
+            m += max(1, -(-int((iso(j['completed_at']) - iso(j['started_at'])).total_seconds()) // 60))
+            day = day or iso(j['started_at']).astimezone(KST).strftime('%Y-%m-%d')
+        cache[n][key] = [day, m]
+    pages = lambda n, a, b: [(n, f'repos/seilsci/{n}/actions/runs?per_page=100&page={k}&created=>={month}-01', some) for k in range(a, min(b, 30) + 1)]
+    with ThreadPoolExecutor(12) as ex:
+        had = {n: len(cache[n]) // 100 + 1 if cache[n] else 0 for n in names}
+        ask([(n, f'repos/seilsci/{n}', head) for n in names] + [p for n in names for p in pages(n, 1, had[n])]); mine = [n for n in names if priv.get(n)]
+        ask([p for n in mine if not had[n] for p in pages(n, 1, 1)])
+        ask([p for n in mine if n not in bad for p in pages(n, max(had[n], 1) + 1, -(-total[n] // 100))])
+        ask([(n, u, add, key) for (n, key), u in todo.items() if n in mine and n not in bad and key not in cache[n]])
+    got = {n: cache[n] if n in mine and n not in bad else None for n in names}
     ok = {n: c for n, c in got.items() if c is not None}
     print(f"Actions 사용 분 새로 읽음: {sorted(ok) or '없음(gh 권한 — 지난 값 그대로)'}")
     if not ok and not prev['runs']: return old if old and old.get('month') == month else None

@@ -157,7 +157,7 @@ def t_file(w):
 
 
 R = 'repos/seilsci/household-ledger'
-def runs(*ids, extra=()): return {'workflow_runs': [dict({'id': i, 'status': 'completed', 'run_attempt': 1}, **dict(extra).get(i, {})) for i in ids]}
+def runs(*ids, extra=(), n=None): return {'total_count': n or len(ids), 'workflow_runs': [dict({'id': i, 'status': 'completed', 'run_attempt': 1}, **dict(extra).get(i, {})) for i in ids]}
 def job(a, b, runner='GitHub Actions 1'): return {'runner_name': runner, 'started_at': a, 'completed_at': b}
 LIST = R + '/actions/runs?per_page=100&page=1&created=>=2026-12-01'
 BILL = 'users/seilsci/settings/billing/usage?year=2026&month=12'
@@ -171,13 +171,14 @@ def t_minutes(w):
     w.repo('household-ledger', [c('2026-12-22 10:00')]); w.gh(api()); a = w.run()['actions']
     eq([a['month'], a['repos'], a['days'], a['runs'], 'billed' in a], ['2026-12', {'household-ledger': 8}, {'2026-12-21': 3, '2026-12-22': 5}, {'household-ledger': {'1.1': ['2026-12-21', 3], '2.1': ['', 0], '2.2': ['2026-12-22', 5]}}, False])
     w.gh(api(**{LIST: runs(1, 4), R + '/actions/runs/4/attempts/1/jobs': {'jobs': [job('2026-12-22T02:00:00Z', '2026-12-22T02:00:00Z')]}})); a = w.run()['actions']; eq([a['repos'], [p for p in w.asked() if 'jobs' in p]], [{'household-ledger': 9}, [R + '/actions/runs/4/attempts/1/jobs']], '두 번째')
-    many = {LIST: runs(*range(100, 200)), LIST.replace('page=1&', 'page=2&'): runs(200), **{f'{R}/actions/runs/{i}/attempts/1/jobs': {'jobs': [job('2026-12-22T02:00:00Z', '2026-12-22T02:01:00Z')]} for i in range(100, 201)}}
+    P2 = LIST.replace('page=1&', 'page=2&'); many = {LIST: runs(*range(100, 200), n=101), P2: runs(200, n=101), **{f'{R}/actions/runs/{i}/attempts/1/jobs': {'jobs': [job('2026-12-22T02:00:00Z', '2026-12-22T02:01:00Z')]} for i in range(100, 201)}}
     w.gh(api(**many)); eq(w.run()['actions']['repos'], {'household-ledger': 9 + 101}, '100개가 넘으면 다음 쪽까지')
+    w.gh(api(**many)); eq([w.run()['actions']['repos'], sorted(p for p in w.asked() if 'jobs' in p or 'page=' in p)], [{'household-ledger': 110}, [LIST, P2]], '세 번째엔 새 것이 없어 목록만')
 
 def t_minutes_fail(w):
     """Actions 분: 못 읽으면(권한·끊김·오류 쪽) 이번 달 지난 값 그대로, 달이 바뀌었으면 뺌"""
     w.repo('household-ledger', [c('2026-12-22 10:00')]); w.gh(api(**{BILL: {'usageItems': []}})); good = w.run()['actions']; good.pop('billed')
-    for what, a in (('권한 없음', {}), ('오류 쪽', {R: '<html>'}), ('목록 오류', {**api(), LIST: '<html>'}), ('작업 목록이 끊김', {**api(), LIST: runs(1, 9)}), ('모양이 다름', {**api(), LIST: {'message': 'x'}, R: []})):
+    for what, a in (('권한 없음', {}), ('오류 쪽', {R: '<html>'}), ('목록 오류', {**api(), LIST: '<html>'}), ('작업 목록이 끊김', {**api(), LIST: runs(1, 9)}), ('다음 쪽이 끊김', {**api(), LIST: runs(*range(100, 200), n=101)}), ('모양이 다름', {**api(), LIST: {'message': 'x'}}), ('실행에 번호 없음', {**api(), LIST: {'total_count': 1, 'workflow_runs': [{'status': 'completed'}]}}), ('시각이 이상함', {**api(), LIST: runs(9), R + '/actions/runs/9/attempts/1/jobs': {'jobs': [job('어제', '오늘')]}}), ('저장소 답이 이상함', {**api(), R: []})):
         w.gh(a); eq(w.run()['actions'], good, what)
     w.gh({}); eq('actions' in w.run(now='2027-01-01 09:00'), False, '새 달(UTC)에 못 읽음'); w.gh(api()); w.run(); w.gh({}); eq(w.run(now='2027-01-01 08:59')['actions']['month'], '2026-12', 'UTC로 아직 12월')
     os.remove(w.d + '/bin/gh'); w.env['PATH'] = w.d + '/bin:' + ':'.join(p for p in w.env['PATH'].split(':')[1:] if not os.path.exists(p + '/gh')); eq(w.run(now='2027-01-01 08:59')['actions']['repos'], {'household-ledger': 8}, 'gh가 없음')
