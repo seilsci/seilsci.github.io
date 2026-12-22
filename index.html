@@ -7,6 +7,7 @@ function pgTry(job,max,stop){var i=0;function one(){i++;return job(i).catch(func
 function pgPill(t,click){var e=document.getElementById('pg-pill');if(!t){if(e)e.remove();return;}
   if(!e){document.body.insertAdjacentHTML('beforeend','<div id="pg-pill" style="position:fixed;top:8px;right:8px;z-index:50;font:12px sans-serif;padding:6px 10px;border-radius:14px;background:rgba(40,40,40,.82);color:#fff"></div>');e=document.getElementById('pg-pill');}
   e.textContent=t;e.style.cursor=click?'pointer':'';e.onclick=click===true?function(){location.reload();}:click||null;}
+function pgTyping(){var a=document.activeElement;return !!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName));}   // 칸에 적는 중(쪽마다의 busy에 넣음)
 function pgSoon(busy,go){if(pgSoon.w)return;var t=function(){if(busy&&busy())return;clearInterval(pgSoon.w);go();};pgSoon.w=setInterval(t,1500);t();}
 function pgFresh(){var u=[location.href];document.querySelectorAll('script[src],link[rel=stylesheet]').forEach(function(e){var s=e.src||e.href;if(s&&s.indexOf(location.origin)===0)u.push(s);});
   Promise.all(u.map(function(x){return fetch(x,{cache:'reload'}).catch(function(){});})).then(function(){location.reload();});}
@@ -162,7 +163,7 @@ function load(){ ckRun(); var old=null; try{ old=JSON.parse(localStorage.getItem
 load();
 // 새 판 확인 = 공통 pgVer(맨 위 @common): 옆의 version.txt가 이 파일의 판(PB, tools/pages/page_ver.py가 넣음)과 다르면 옛 파일(폰이 복원한 탭·브라우저 캐시) → 한 번만 새로 받아 새로고침.
 // 돌아왔을 때 5분 지났으면 자료(data.json)도 새로 받아 다시 그림.
-var PB='cbf4dff8'; var LAST=Date.now();
+var PB='6c527897'; var LAST=Date.now();
 function verCheck(){ pgVer({ver:PB,key:'csBuild'}); }
 function back(){ if(document.visibilityState==='hidden') return; verCheck();
   if(Date.now()-LAST>300000){ LAST=Date.now(); pgPill('↻ 최신 확인 중'); got(fetchJ('data.json')); ckRun(); } }
