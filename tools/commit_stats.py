@@ -5,7 +5,7 @@
   /home/user(이 저장소의 부모) 아래 저장소들의 origin/main 기록을 KST 날짜별로 셈(merge 제외).
   저장소 목록은 정해 두지 않음: 옆 폴더 중 origin이 github.com/seilsci/… 이고 fetch(또는 origin/main)가 되는 것은 다 셈
   → 새 저장소가 생기면 자동으로 새 칸(2026-12-18 사용자 "새 저장소 생기면 자동으로 붙게"). GitHub에서 지운 옛 폴더(company-homepage 등)는 fetch가 안 돼 빠짐.
-  여기 없는 저장소는 기존 data.json 값을 그대로 둠. 이 자료를 올리는 커밋(제목 'commit-stats:')은 아예 안 셈.
+  여기 없거나 못 받은 저장소는 기존 data.json 값을 그대로 둠(지난 자료가 깨져 있으면 --out은 멈춤). 이 자료를 올리는 커밋(제목 'commit-stats:')은 아예 안 셈.
   하루 칸 = [전체, claude, 자동, codex]. 화면 수 = 전체 − 자동 = 사용자가 시킨 일만 → 아무것도 안 시킨 날은 0
   (2026-12-18 사용자 "내가 아무것도 안시키면 그날 커밋이 0이어야해 … 자동으로 쌓이는 커밋은 카운팅하지 않는거야",
    "이번에만 그렇게 하는게 아니라 규칙으로 앞으로도 자동으로 걸러지게"). 커밋마다 kind()가 위에서부터 정함:
@@ -20,7 +20,7 @@
     'seilsci.github.io/flight-tracker', 화면이 항공 칸에 더함). 원래 저장소 칸에선 빠짐(합은 그대로).
   화면은 전체 − 자동만 씀(Claude 비율 카드는 12-18 뺌, 다시 쓰면 claude / (전체 − 자동 − codex)).
 통과 기준: data.json이 만들어지고 days 합 = 저장소별 total, 출력 줄의 '오늘' 수가 git log로 센 것과 같음,
-  Claude 커밋이 없는 날의 화면 수는 웹에서 손으로 한 커밋·CLAUDE_FROM 전 커밋뿐.
+  Claude 커밋이 없는 날의 화면 수는 웹에서 손으로 한 커밋·CLAUDE_FROM 전 커밋뿐. 고친 뒤 시험은 python3 tools/commit_stats_test.py
 """
 import json, os, re, subprocess, sys, datetime as dt
 from collections import defaultdict
@@ -39,14 +39,15 @@ CODEX = {'seilsci-homepage': '2026-06-01'}   # 이 날짜 전 Claude 아닌 커�
 SPLIT = {'household-ledger': {'flight-tracker': re.compile(r'flight', re.I)}, 'seilsci.github.io': {'flight-tracker': re.compile(r'^flight/')}}
 KST = dt.timezone(dt.timedelta(hours=9))
 
-def git(r, *a):
-    return subprocess.run(['git', '-C', r, *a], capture_output=True, text=True).stdout
+def git(r, *a):   # 실패하면 None(읽다가 끊긴 반쪽 글을 쓰지 않게). 커밋 글이 옛 인코딩(CP949)이어도 읽음
+    p = subprocess.run(['git', '-C', r, *a], capture_output=True, encoding='utf-8', errors='replace')
+    return None if p.returncode else p.stdout
 
 def repos():   # 옆 폴더 중 seilsci GitHub 저장소
     out = []
     for n in sorted(os.listdir(BASE)):
         r = os.path.join(BASE, n)
-        if os.path.isdir(os.path.join(r, '.git')) and re.search(r'github\.com[/:]seilsci/', git(r, 'remote', 'get-url', 'origin')): out.append(n)
+        if os.path.isdir(os.path.join(r, '.git')) and re.search(r'github\.com[/:]seilsci/', git(r, 'remote', 'get-url', 'origin') or ''): out.append(n)
     return out
 
 def kind(who, co, cn, s, d):   # 'claude' 시킨 일 · 'person' 사람이 직접 · 'auto' 안 셈 — 규칙은 맨 위 설명 1~5
@@ -57,17 +58,18 @@ def kind(who, co, cn, s, d):   # 'claude' 시킨 일 · 'person' 사람이 직�
     if cn == 'GitHub' or d < CLAUDE_FROM: return 'person'
     return 'auto'
 
-def count(r, fetch):   # 셀 수 없으면(fetch 실패·origin/main 없음) None
+def count(r, fetch):   # 셀 수 없으면(fetch 실패·origin/main 없음·읽다가 끊김) None → 지난 수 그대로
     if fetch:
         try:
             if subprocess.run(['git', '-C', r, 'fetch', '-q', 'origin', 'main'], capture_output=True, timeout=60).returncode: return None
         except subprocess.TimeoutExpired: return None
-    if not git(r, 'rev-parse', '-q', '--verify', 'origin/main').strip(): return None
     ref = 'origin/main'
+    if not git(r, 'rev-parse', '-q', '--verify', ref): return None
     name = os.path.basename(r)
     sp = next((v for k, v in SPLIT.items() if k.lower() == name.lower()), {})
     fmt = '--format=\x1e%at\x1f%an %ae\x1f%(trailers:key=Co-Authored-By,valueonly,separator=;)\x1f%cn\x1f%s\x1d'
     out = git(r, '-c', 'core.quotepath=off', 'log', ref, '--no-merges', fmt, *(['--name-only', '--no-renames'] if sp else []))   # --no-renames: 이름 바뀜 찾기는 파일 내용이 필요(Actions는 내용 없이 받음 → 중간에 멈춰 가계 106으로 잘림, 2026-12-19)
+    if out is None: return None
     new = lambda: defaultdict(lambda: [0, 0, 0, 0])
     days, sub = new(), {k: new() for k in sp}
     cx = CODEX.get(name, '')
@@ -86,18 +88,14 @@ def count(r, fetch):   # 셀 수 없으면(fetch 실패·origin/main 없음) Non
         elif d < cx: tgt[d][3] += 1
     days = dict(sorted(days.items()))
     if sub: days['_sub'] = {n: dict(sorted(v.items())) for n, v in sub.items()}
-    seen = [d for v in [days] + list(days.get('_sub', {}).values()) for d in v if not d.startswith('_')]
-    if git(r, 'rev-parse', '--is-shallow-repository').strip() == 'true' and seen: days['_cut'] = min(seen)   # 얕은 받기: 이 날짜부터만 봄
+    if (git(r, 'rev-parse', '--is-shallow-repository') or '').strip() == 'true': days['_part'] = True   # 얕은 받기: 기록의 일부만 봄
     return days
 
-def shallow_merge(rp, name, days, cut):   # 얕게 받은 저장소(세션은 최근 50개만 받음)는 본 날짜만 바꿈
-    # 2026-12-18: 세션 훅이 얕은 기록으로 세어 누적이 줄었다가(주식 1160→279) Actions(전체 받기)가 다시 늘리길 되풀이함.
-    # cut(받은 기록의 첫 날)보다 앞은 옛 값 그대로, cut 날은 큰 쪽(잘렸을 수 있음), 뒤는 새로 센 값.
-    o = next((v['days'] for k, v in rp.items() if k.lower() == name.lower()), {})
-    m = {d: v for d, v in o.items() if d < cut}
-    m[cut] = max(o.get(cut, [0, 0, 0, 0]), days.get(cut, [0, 0, 0, 0]), key=lambda v: v[0])
-    m.update({d: v for d, v in days.items() if d > cut})
-    return dict(sorted(m.items()))
+def part_merge(rp, name, days):   # 얕게 받은 저장소(세션은 최근 50개만 받음)는 날마다 지난 수와 이번에 센 수 중 큰 쪽(같으면 이번 것)
+    # 2026-12-18: 세션 훅이 얕은 기록으로 세어 누적이 줄었다가(주식 1160→279) Actions(전체 받기)가 다시 늘리길 되풀이함 → 얕은 기록은 모자랄 수만 있음.
+    # 2026-12-22: '보이는 첫 날부터 새 값'이던 것을 바꿈 — 최근 50개가 모두 commit-stats면 누적이 통째로 지워지고, 옛 날짜 커밋이 섞이면 사이 날들이 지워졌음.
+    o, z = next((v['days'] for k, v in rp.items() if k.lower() == name.lower()), {}), [0, 0, 0, 0]
+    return {d: max(days.get(d, z), o.get(d, z), key=lambda v: v[0]) for d in sorted({*o, *days})}
 
 def case_merge(rp, fresh):   # 대소문자만 다른 이름 = 한 저장소(2026-12-18 사용자 "galaxy25-update가 S25인데")
     # Actions는 GitHub 이름(Galaxy25-update)으로, 훅은 세션 폴더 이름(galaxy25-update)으로 세어 두 칸이 됨 → 하나만 남김.
@@ -176,10 +174,19 @@ def billed(now, private):   # GitHub 청구 자료 그대로(사용자 "반올�
     except Exception as e:
         print('청구 자료 못 읽음', e); return None
 
+def last(out):   # 지난 자료. 처음이면 빈 것, 깨졌으면 None
+    try:
+        with open(out, encoding='utf-8') as f: d = json.load(f)
+        return d if all(isinstance(v['days'], dict) for v in d['repos'].values()) else None
+    except FileNotFoundError: return {'repos': {}}
+    except Exception: return None
+
 def main():
     fetch = '--no-fetch' not in sys.argv
-    try: old = json.load(open(OUT))
-    except Exception: old = {'repos': {}}
+    old = last(OUT)
+    if old is None:   # Actions는 전체를 받아 세므로 새로 만들어도 되지만, 훅(--out)은 얕은 기록이라 누적을 잃음
+        if '--out' in sys.argv: sys.exit('멈춤: 지난 자료를 못 읽음(' + OUT + ') — 덮어쓰지 않음')
+        print('지난 자료가 깨져 있어 새로 셈'); old = {'repos': {}}
     data = {'updated': dt.datetime.now(KST).strftime('%Y-%m-%d %H:%M'), 'repos': old.get('repos', {})}
     today = dt.datetime.now(KST).strftime('%Y-%m-%d')
     names = repos()
@@ -187,11 +194,11 @@ def main():
         res = list(ex.map(lambda n: count(os.path.join(BASE, n), fetch), names))
     for name, days in zip(names, res):
         if days is None: print(f"{name:24} 건너뜀(GitHub에서 못 받음)"); continue
-        cut = days.pop('_cut', '')
+        part = days.pop('_part', False)
         for n, sd in days.pop('_sub', {}).items():   # SPLIT 칸('저장소/옮겨 간 저장소')
             key = name + '/' + n
-            data['repos'][key] = {'days': shallow_merge(data['repos'], key, sd, cut) if cut else sd}
-        if cut: days = shallow_merge(data['repos'], name, days, cut)
+            data['repos'][key] = {'days': part_merge(data['repos'], key, sd) if part else sd}
+        if part: days = part_merge(data['repos'], name, days)
         data['repos'][name] = {'days': days}
         t = [sum(v[i] for v in days.values()) for i in range(4)]
         print(f"{name:24} 누적 {t[0]:4}  오늘 {days.get(today, [0])[0]:3}  claude {t[1]:4}  자동 {t[2]:3}  codex {t[3]:3}"
@@ -204,7 +211,7 @@ def main():
         print(f"Actions {act['month']}: {sum(act['repos'].values())}분 / 무료 {act['free']}분", act['repos'])
     os.makedirs(os.path.dirname(OUT) or ".", exist_ok=True)
     s = json.dumps(data, ensure_ascii=False, separators=(',', ':'))
-    with open(OUT, 'w') as f: f.write(s + '\n')
+    with open(OUT, 'w', encoding='utf-8') as f: f.write(s + '\n')
 
 if __name__ == '__main__':
     main()
