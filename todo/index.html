@@ -27,7 +27,7 @@ document.addEventListener('visibilitychange',function(){if(document.visibilitySt
 <link rel="preconnect" href="https://script.google.com"><link rel="preconnect" href="https://script.googleusercontent.com">
 <script>/* 처음 열기 자료(tdBoot)를 화면 코드(약 150KB)를 읽기 전에 먼저 요청(2026-12-14, 주식점수 LITE_P·순위컷 __GK와 같음).
    TDA.post = 서버 부르기(공통 pgPost: 1.5초 뒤 두 번 더, once면 한 번만). TDA.B = 판 번호(build.py가 넣음) */
-var TDA={B:'0ceaf95f',boot:null,post:function(fn,args,u,k,once,ka){return pgPost(u,k,fn,args,once,null,ka);}};   // 서버 부르기 = 공통 pgPost(tools/pages/common.js)
+var TDA={B:'87dc1138',boot:null,post:function(fn,args,u,k,once,ka){return pgPost(u,k,fn,args,once,null,ka);}};   // 서버 부르기 = 공통 pgPost(tools/pages/common.js)
 /* 2026-12-18 시트 나누기: 할 일 탭(TDA.TS 함수)은 '할 일' 웹 앱(td_u·td_k), 가계부 부분(todoHh·검색·예정 줄 확정 등)은 가계부 웹 앱(hh_u·hh_k)에 동시에 물음.
    할 일을 먼저 그리고 가계부 부분은 오는 대로 채움, 가계부 쪽이 실패해도 할 일은 열림. td_u가 없으면 열 때 할 일 주소·키를 물음. */
 TDA.TS={tdBoot:1,todoSave:1,todoDel:1,todoDone:1,todoImport:1,todoOps:1,ddSave:1,ddDel:1,ddImport:1,prSave:1,prDel:1,prImport:1,prPregSet:1,loveSet:1,dySave:1,dyDel:1,moSave:1,moDel:1,moOrder:1,rpNmSet:1,nvList:2,nvSave:2,nvDel:2};   // 2 = 처음 열기 자료(tdBoot)에 없는 것(네이버 메모)
@@ -446,7 +446,7 @@ function moEdit(id,text){var m=moBy(id);if(!m){wfPut('mo:'+id,text);toast(LOSTW)
 function moDelete(id){var list=MO.filter(function(q){return q.id!==id;});moSet(list,function(){return call('moDel',[id]);});}
 function moSwap(i,j){if(i<0||j<0||i>=MO.length||j>=MO.length||i===j)return;var list=MO.slice(),t=list[i];list[i]=list[j];list[j]=t;
   var ids=list.map(function(m){return m.id;});moSet(list,function(){return call('moOrder',[ids]);});}
-var NV={rows:null,v:'',at:0,busy:false,err:'',dirs:[],open:{},on:{},to:{}};
+var NV={rows:null,v:'',at:0,busy:false,err:'',dirs:[],open:{},on:{},to:{},h:0};
 function nvBy(id){var r=null;(NV.rows||[]).some(function(x){if(x[0]===id)r=x;return r;});return r;}
 function nvNow(id){while(NV.to[id]&&!nvBy(id))id=NV.to[id];return id;}
 function nvSwap(rows,id,to){var hit=false;return rows.map(function(r){if(hit||r[0]!==id)return r;hit=true;return to;}).filter(function(r){return r;});}   // 그 줄만 바꿈(to가 없으면 뺌). 똑같은 줄이 둘이면 서버처럼 앞의 것
@@ -474,7 +474,7 @@ function nvItem(r){var id=r[0],on=NV.on[id];
   return '<button class="nvi'+(on?' on':'')+'" data-w="nvo:'+id+'" aria-expanded="'+!!on+'"><span class="mt">'+(esc(r[2])||'<span class="em">(첫 줄 없음)</span>')+'</span><span class="nd">'+esc(r[4].slice(0,10))+'</span></button>'+
     (on?'<div class="nvt"><div class="dyt">'+(esc(r[3])||'<span class="em">(내용 없음)</span>')+'</div><div class="dyb"><span>쓴 날 '+esc(r[4])+(r[5]&&r[5]!==r[4]?'<br>고친 날 '+esc(r[5]):'')+'</span><button class="del" data-w="nvd:'+id+'">지우기</button><button data-w="nve:'+id+'">수정</button></div></div>':'');}
 function nvBody(){var R=NV.rows,by={},h=NV.err?'<div class="err">'+(R?'새로 불러오지 못했어요(지난 자료를 보여 줘요): ':'불러오지 못했어요: ')+esc(NV.err)+'<button data-w="nvr">다시</button></div>':'';
-  if(!R)return h||'<div class="empty">불러오는 중…</div>';
+  if(!R)return h||'<div class="empty" style="min-height:'+NV.h+'px">불러오는 중…</div>';   // 새로 연 화면: 목록이 올 때까지 전에 펼쳐 둔 만큼 비워 둠(보던 자리로 바로 가고, 목록이 와도 안 밀림)
   NV.dirs=[];R.forEach(function(r){var d='/'+r[1];if(!by[d]){by[d]=[];NV.dirs.push(d);}by[d].push(r);});
   return h+(NV.dirs.map(function(d,i){var on=NV.open[d];return '<button class="nvf'+(on?' on':'')+'" data-w="nvf:'+i+'" aria-expanded="'+!!on+'"><b>'+esc(d.slice(1)||'(폴더 없음)')+'</b><span>'+by[d].length+'</span></button>'+(on?by[d].sort(nvNew).map(nvItem).join(''):'');}).join('')||'<div class="empty">네이버 메모가 없어요</div>');}
 function nvHead(){return '네이버 메모'+(NV.rows?' '+NV.rows.length:'');}
@@ -1067,10 +1067,10 @@ function pregSet(){var S0=prStat(),on=S0.preg!=null,old=String(B.preg||''),v=on?
 function prCycSet(){pgAsk('예상에 쓸 주기(일). 비우면 자동(최근 6번 평균)',PRCYC||'',function(v){v=Math.round(v||0);
   if(v&&(v<15||v>60)){toast('15~60일로 적어 주세요');return;}PRCYC=v;if(v)LS.setItem('pr_cyc',String(v));else LS.removeItem('pr_cyc');render();toast(v?v+'일 주기로 예상해요':'자동(최근 6번 평균)으로 예상해요');});}
 var SCR={},PSCR={};   // 탭마다 내려 본 위치·메모 칸 안 스크롤 위치(다시 그려도 그대로, 2026-12-13 사용자)
-try{(function(v){SCR=v.s||{};PSCR=v.p||{};})(JSON.parse(sessionStorage.getItem('td_scr')||'{}'));}catch(e){}
+try{(function(v){SCR=v.s||{};PSCR=v.p||{};if(v.n){NV.open=v.n[0];NV.on=v.n[1];NV.h=v.n[2];}})(JSON.parse(sessionStorage.getItem('td_scr')||'{}'));}catch(e){}   // n = 네이버 메모에서 펼친 것
 try{history.scrollRestoration='manual';}catch(e){}   // 브라우저가 자료 오기 전 짧은 화면에 맞춰 위치를 버리지 않게(되돌리기는 아래 render가)
 function scrSave(){if(!B||!render.r)return;SCR[TAB]=window.scrollY;app.querySelectorAll('.mop[data-w]').forEach(function(d){PSCR[d.dataset.w]=d.scrollTop;});
-  try{sessionStorage.setItem('td_scr',JSON.stringify({s:SCR,p:PSCR}));}catch(e){}}
+  var b=$('nv_b');if(b&&NV.rows)NV.h=b.offsetHeight;try{sessionStorage.setItem('td_scr',JSON.stringify({s:SCR,p:PSCR,n:[NV.open,NV.on,NV.h]}));}catch(e){}}
 window.addEventListener('scroll',function(){clearTimeout(scrSave.t);scrSave.t=setTimeout(scrSave,250);},true);   // 창·메모 칸 스크롤 모두(capture)
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')scrSave();});window.addEventListener('pagehide',scrSave);
 function render(){var y0=window.scrollY;app.querySelectorAll('.mop[data-w]').forEach(function(d){PSCR[d.dataset.w]=d.scrollTop;});
