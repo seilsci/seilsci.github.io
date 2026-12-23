@@ -126,7 +126,7 @@ details.grp .tx{font-size:12.5px}
 .msg{font-size:12.5px;margin-top:8px;min-height:16px}.msg.err{color:var(--neg)}.msg.ok{color:#1a7f5a}
 .ri{display:grid;grid-template-columns:1fr auto;gap:1px 8px;padding:8px 2px;border-bottom:1px solid var(--grid);cursor:pointer}.ri:hover{background:var(--bg)}.ri .a{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}.ri small{font-size:11px;color:var(--t3)}.ri.plan{opacity:.55}.ri.sel{background:var(--bg);box-shadow:inset 3px 0 0 var(--c1)}
 .chk{display:flex;align-items:center;gap:6px;font-size:13px;margin-top:10px}.chk input{width:18px;height:18px}
-.tx[data-r],.acc[data-a],.kv[data-k]{cursor:pointer}.tx[data-r]:hover,.acc[data-a]:hover,.kv[data-k]:hover{background:var(--bg)}.tx.plan{opacity:.55}
+.tx[data-r],.acc[data-a],.kv[data-k],.kv[data-gd]{cursor:pointer}.tx[data-r]:hover,.acc[data-a]:hover,.kv[data-k]:hover,.kv[data-gd]:hover{background:var(--bg)}.tx.plan{opacity:.55}
 .addb{display:flex;gap:8px;margin:0 0 10px}.addb span{flex:1;display:flex;gap:8px;min-width:0}.addb span button{padding-left:2px;padding-right:2px;white-space:nowrap}.addb button{flex:1;font-size:14px;font-weight:600;border:1px dashed var(--c1);color:var(--c1);background:var(--s);border-radius:10px;padding:10px}
 .rec{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;text-align:center}.rec div{background:var(--bg);border-radius:8px;padding:7px 4px;font-size:11px;color:var(--t2)}.rec b{display:block;font-size:15px;color:var(--t1);margin-top:2px;font-variant-numeric:tabular-nums}
 .rec .good{background:#e3f4ec}.rec .good b{color:#1a7f5a}.rec .bad{background:#fdeee4}.rec .bad b{color:#c2531a}
@@ -170,7 +170,7 @@ details.grp .tx{font-size:12.5px}
 <div class="modal" id="modal"><div class="sheet"><div class="sh-h"><button class="x" id="mx">✕</button><b id="mt"></b><div class="sh-sum" id="ms"></div><div class="chips" id="mc"></div></div><div class="sh-b" id="mb"></div></div></div>
 <script>
 (function(){
-  var ls=window.localStorage,U=ls.getItem('hh_u'),K=ls.getItem('hh_k'),HB='93912abd';
+  var ls=window.localStorage,U=ls.getItem('hh_u'),K=ls.getItem('hh_k'),HB='2239a051';
   // 알림 글 + 단추: btn 1 = '주소·키 다시 입력'(키가 틀림), 2 = 앞에 '다시 불러오기'도(연결 실패는 대개 잠깐이라 주소·키는 그대로 두고 다시, 2026-12-14)
   function msg(t,btn){var bs='font-size:15px;padding:8px 14px;margin:0 8px 8px 0';
     document.body.insertAdjacentHTML('afterbegin','<div style="font:14px sans-serif;padding:16px;max-width:520px;margin:0 auto">'+t+(btn?'<p>'+(btn>1?'<button id="hhRl" style="'+bs+'">다시 불러오기</button>':'')+'<button id="hhRe" style="'+bs+'">주소·키 다시 입력</button></p>':'')+'</div>');
@@ -493,8 +493,12 @@ function loadTx(el,from,to,fn){el.querySelector('.body').innerHTML='<div class="
   var k=from+to,ym=mOpts[tIdx];if(TXC[k]){fn(TXC[k]);scrFree(el);return;}var og=oldGet(from,to);if(og){TXC[k]=og;fn(og);scrFree(el);return;}
   run('homeTxns',[from,to,D.made+'#'+TXV],function(str){TXC[k]=orderTx(JSON.parse(str));if(mOpts[tIdx]===ym){fn(TXC[k]);scrFree(el);}},function(e){el.querySelector('.body').innerHTML='<div class="card"><div class="note">불러오기 실패: '+esc(e.message||e)+'</div></div>';scrFree(el);});}
 function maOf(ym){var o={};D.ma.forEach(function(r){if(r[0]===ym)o[r[1]]=(o[r[1]]||0)+r[2];});return o;}
-function goodsCard(){var g=D.goods;if(!g||!g.rows.length)return '';   // 집재산 목록(시트 '집재산' 탭, 2026-12-23 사용자): 보기만, 총자산 합계엔 안 들어감
-  return '<div class="card"><details class="grp" data-g="goods" open><summary style="padding:2px 0 6px"><span class="tt">'+esc(g.title)+' · '+g.rows.length+'개</span><span class="a"></span></summary>'+g.rows.map(function(r){return '<div class="kv"><span>'+esc(r[0])+'</span><span class="a">'+won(r[1])+'</span></div>';}).join('')+'</details></div>';}
+// 집재산리스트(시트 '집재산' 탭, 2026-12-23 사용자): D.goodsBy = {달: [[항목, 금액], …]}. 제 줄이 없는 달은 가장 가까운 앞 달 목록, 앞 달도 없으면 빈 목록. 이번 달만 고칠 수 있고 총자산 합계엔 안 들어감
+function goodsOf(ym){var y=Object.keys(D.goodsBy).filter(function(k){return k<=ym;}).sort().pop();return y?D.goodsBy[y]:[];}
+function goodsCard(ym){if(!D.goodsBy)return '';var g=goodsOf(ym),now=ym===D.now;
+  return '<div class="card"><details class="grp" data-g="goods" open><summary style="padding:2px 0 6px"><span class="tt">'+Number(ym.slice(5))+'월 집재산리스트 · '+g.length+'개</span><span class="a"></span></summary>'+
+    g.map(function(r){return '<div class="kv"'+(now?' data-gd="'+esc(r[0])+'"':'')+'><span>'+esc(r[0])+'</span><span class="a">'+won(r[1])+'</span></div>';}).join('')+(g.length?'':'<div class="note">아직 없어요</div>')+
+    (now?'<div class="addb" style="margin:10px 0 0"><button id="addGd">＋ 집재산 추가</button></div>':'')+'</details></div>';}
 function sumO(o){var t=0;for(var k in o)t+=o[k];return t;}
 function prevYm(ym,n){var y=Number(ym.slice(0,4)),m=Number(ym.slice(5))-(n||1);while(m<1){m+=12;y--;}return y+'-'+(m<10?'0':'')+m;}
 
@@ -600,7 +604,7 @@ function drawP1(){var el=document.getElementById('p1'),ym=mOpts[tIdx],pym=prevYm
       for(var mm=1;mm<=Number(ym.slice(5));mm++){var y2=ym.slice(0,5)+(mm<10?'0':'')+mm,v2=sumO(maOf(y2)),p2=sumO(maOf(prevYm(y2)));if(!v2)continue;
         h+='<div class="kv mrow"><span>'+mm+'월<span class="ms"> 자산</span> <span style="color:var(--t3)">('+(p2?won(v2-p2):'-')+')</span></span><span class="a">'+won(v2)+'</span></div>';}}
     if(!ks.length&&hasP)h+='<div class="addb" style="margin:10px 0 0"><button id="copyAs">지난달 값으로 시작</button></div>';
-    h+='</div>'+(ym===D.now?goodsCard():'');
+    h+='</div>'+goodsCard(ym);
     // 수입 목록
     // 진행 중인 달(2026-12-14 사용자): 수입·사용 내역을 묶음 없이 한 목록(최신 날짜 위), 카드 전체를 접고 펴기. 지난 달은 그대로
     var now1=ym===D.now,newest=function(arr){return arr.slice().sort(function(a,b){if(a[0]!==b[0])return a[0]<b[0]?1:-1;var ka=a.pend?1e12:a[10],kb=b.pend?1e12:b[10];return kb-ka;});},
@@ -637,6 +641,7 @@ function drawP1(){var el=document.getElementById('p1'),ym=mOpts[tIdx],pym=prevYm
       openCardPay(ym,0,{pay:1,i12:Number(b.dataset.pd)||0,sal:plan.filter(function(t){var x=String(t[2]).trim();return t[1]==='수입'&&(x==='급여'||x==='상여');})});};});
     el.querySelectorAll('.fixBtn').forEach(function(b){b.onclick=function(){openFix();};});
     el.querySelectorAll('.kv[data-k]').forEach(function(d){d.onclick=function(){openAsset(ym,d.dataset.k);};});
+    el.querySelectorAll('.kv[data-gd]').forEach(function(d){d.onclick=function(){openGoods(ym,d.dataset.gd);};});var gd=el.querySelector('#addGd');if(gd)gd.onclick=function(){openGoods(ym,'');};
     var cp=el.querySelector('#copyAs');if(cp)cp.onclick=function(){var pm=prevYm(ym),src=D.ma.filter(function(r){return r[0]===pm;}),orig=D.ma.filter(function(r){return r[0]===ym;});
       saveNow({close:false,show:function(){setMa(ym,src.map(function(r){var c=r.slice();c[0]=ym;return c;}));drawP1();},key:'ma'+ym,fn:'homeAssetCopy',args:[ym],undo:function(){setMa(ym,orig);drawP1();},ok:function(r,last){if(last){setMa(ym,r);drawP1();}}});};
   });
@@ -1214,19 +1219,31 @@ function openGuri(){var a=maOf(D.now),s=a['구리수철']||0,h=a['구리이화']
       ok:function(r){if(r&&r.ma)for(var my in r.ma)setMa(my,r.ma[my]);var ts=(r&&r.tuples)||[];
         if(ts.length)patchTxs(ts.map(adjT));else if(DRAW[PAGE])DRAW[PAGE]();toast('구리 '+m[1]+' 저장했어요');}});};
 }
-function openAsset(ym,item){if(item==='구리수철'||item==='구리이화'){openGuri();return;}var a=maOf(ym),v=a[item];
-  openPop(Number(ym.slice(5))+'월 자산 고치기');document.getElementById('ms').textContent='월말 자산 탭 · '+ym+' · 부채(대출)는 − 금액';
-  document.getElementById('mb').innerHTML='<div class="fm"><label>항목</label><input id="aItem" value="'+esc(item)+'"><label>금액</label><input class="amt" id="aVal" inputmode="numeric" value="'+Number(v).toLocaleString()+'">'+
-    '<div class="btns"><button class="b-cancel" id="bCancel">닫기</button><button class="b-del" id="bDel">삭제</button><button class="b-save" id="bSave">저장</button></div><div class="msg" id="fMsg"></div></div>';
+// 항목·금액 창(월말 자산·집재산이 같이 씀): item이 ''이면 새 항목이라 [삭제]가 없음. go(이름, 금액) = 저장, 금액 null = 지우기. bad(이름) = 저장 전에 볼 것(막을 글)
+function itemPop(title,sub,item,val,ask,go,bad){
+  openPop(title);document.getElementById('ms').textContent=sub;
+  document.getElementById('mb').innerHTML='<div class="fm"><label>항목</label><input id="aItem" value="'+esc(item)+'"><label>금액</label><input class="amt" id="aVal" inputmode="numeric" value="'+(item?Number(val).toLocaleString():'')+'">'+
+    '<div class="btns"><button class="b-cancel" id="bCancel">닫기</button>'+(item?'<button class="b-del" id="bDel">삭제</button>':'')+'<button class="b-save" id="bSave">저장</button></div><div class="msg" id="fMsg"></div></div>';
   commaIn(document.getElementById('aVal'));document.getElementById('bCancel').onclick=closePop;
+  document.getElementById('bSave').onclick=function(){var it=document.getElementById('aItem').value.trim(),v=pgAmt(document.getElementById('aVal').value),no=bad&&bad(it);
+    if(!it||!isFinite(v)){msg('항목과 금액을 적어 주세요.');return;}if(no){msg(no);return;}go(it,v);};
+  if(item)document.getElementById('bDel').onclick=function(){if(!confirm(ask))return;go(item,null);};
+  setTimeout(function(){document.getElementById(item?'aVal':'aItem').focus();},50);
+}
+function openAsset(ym,item){if(item==='구리수철'||item==='구리이화'){openGuri();return;}
   var orig=D.ma.filter(function(r){return r[0]===ym;}),go=function(it,val){
     var rows=orig.filter(function(r){return r[1]!==item;}).map(function(r){return r.slice();});
     if(val!==null){var base=null;orig.forEach(function(r){if(r[1]===item)base=r;});var c=base?base.slice():[ym,it,0];c[0]=ym;c[1]=it;c[2]=val;rows.push(c);}
     saveNow({show:function(){setMa(ym,rows);redraw();},key:'ma'+ym,fn:'homeAssetSave',args:[ym,it,val,val===null?'':item],undo:function(){setMa(ym,orig);if(DRAW[PAGE])DRAW[PAGE]();},ok:function(r,last){if(last){setMa(ym,r);if(DRAW[PAGE])DRAW[PAGE]();}}});};
-  document.getElementById('bSave').onclick=function(){var it=document.getElementById('aItem').value.trim(),val=pgAmt(document.getElementById('aVal').value);
-    if(!it||!isFinite(val)){msg('항목과 금액을 적어 주세요.');return;}go(it,val);};
-  document.getElementById('bDel').onclick=function(){if(!confirm(ym+' '+item+' 항목을 지울까요?'))return;go(item,null);};
-  setTimeout(function(){document.getElementById('aVal').focus();},50);
+  itemPop(Number(ym.slice(5))+'월 자산 고치기','월말 자산 탭 · '+ym+' · 부채(대출)는 − 금액',item,maOf(ym)[item],ym+' '+item+' 항목을 지울까요?',go);
+}
+// 집재산 한 항목 추가(item '')·고치기·지우기 — 이번 달만. 저장하면 그달 목록이 따로 생겨 지난 달 목록은 그대로
+function openGoods(ym,item){var was=D.goodsBy,list=goodsOf(ym),cur=null;list.forEach(function(r){if(!cur&&r[0]===item)cur=r;});
+  var put=function(rows){D.goodsBy=Object.assign({},D.goodsBy);D.goodsBy[ym]=rows;redraw();},go=function(it,val){
+    var rows=list.filter(function(r){return r!==cur||val!==null;}).map(function(r){return r===cur?[it,val]:r;});if(!cur)rows.push([it,val]);
+    saveNow({show:function(){put(rows);},key:'gd'+ym,fn:'homeGoodsSave',args:[ym,it,val,val===null?'':item],undo:function(){D.goodsBy=was;redraw();},ok:function(r,last){if(last)put(r);}});};
+  itemPop(Number(ym.slice(5))+'월 집재산 '+(item?'고치기':'추가'),'집재산 탭 · '+ym+' · 총자산에는 안 들어가요',item,cur&&cur[1],ym+' '+item+' 항목을 지울까요?',go,
+    function(it){return it!==item&&list.some(function(r){return r[0]===it;})?'같은 이름의 항목이 이미 있어요.':'';});
 }
 
 // 통장 (자산·부채 탭 한 줄)
