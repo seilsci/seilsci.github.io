@@ -27,11 +27,11 @@ document.addEventListener('visibilitychange',function(){if(document.visibilitySt
 <link rel="preconnect" href="https://script.google.com"><link rel="preconnect" href="https://script.googleusercontent.com">
 <script>/* 처음 열기 자료(tdBoot)를 화면 코드(약 150KB)를 읽기 전에 먼저 요청(2026-12-14, 주식점수 LITE_P·순위컷 __GK와 같음).
    TDA.post = 서버 부르기(공통 pgPost: 1.5초 뒤 두 번 더, once면 한 번만). TDA.B = 판 번호(build.py가 넣음) */
-var TDA={B:'d84a6087',boot:null,post:function(fn,args,u,k,once,ka){return pgPost(u,k,fn,args,once,null,ka);}};   // 서버 부르기 = 공통 pgPost(tools/pages/common.js)
+var TDA={B:'0ceaf95f',boot:null,post:function(fn,args,u,k,once,ka){return pgPost(u,k,fn,args,once,null,ka);}};   // 서버 부르기 = 공통 pgPost(tools/pages/common.js)
 /* 2026-12-18 시트 나누기: 할 일 탭(TDA.TS 함수)은 '할 일' 웹 앱(td_u·td_k), 가계부 부분(todoHh·검색·예정 줄 확정 등)은 가계부 웹 앱(hh_u·hh_k)에 동시에 물음.
    할 일을 먼저 그리고 가계부 부분은 오는 대로 채움, 가계부 쪽이 실패해도 할 일은 열림. td_u가 없으면 열 때 할 일 주소·키를 물음. */
-TDA.TS={tdBoot:1,todoSave:1,todoDel:1,todoDone:1,todoImport:1,todoOps:1,ddSave:1,ddDel:1,ddImport:1,prSave:1,prDel:1,prImport:1,prPregSet:1,loveSet:1,dySave:1,dyDel:1,moSave:1,moDel:1,moOrder:1,rpNmSet:1};
-TDA.boot2=function(u,k,tu,tk){var t=TDA.post('tdBoot',[],tu,tk);
+TDA.TS={tdBoot:1,todoSave:1,todoDel:1,todoDone:1,todoImport:1,todoOps:1,ddSave:1,ddDel:1,ddImport:1,prSave:1,prDel:1,prImport:1,prPregSet:1,loveSet:1,dySave:1,dyDel:1,moSave:1,moDel:1,moOrder:1,rpNmSet:1,nvList:2,nvSave:2,nvDel:2};   // 2 = 처음 열기 자료(tdBoot)에 없는 것(네이버 메모)
+TDA.boot2=function(u,k,tu,tk,sg){var t=TDA.post('tdBoot',sg?[0,sg]:[],tu,tk);   // sg = 화면 자료의 지문: 주면 저장본 말고 시트를 읽어 견줌(같으면 {same:1})
   return {t:t,h:TDA.post('todoHh',[],u,k).catch(function(e){return {ok:false,err:String(e&&e.message||e)};})};};   // 두 서버에 동시에: t = 할 일(먼저 그림), h = 가계부 부분(오는 대로 채움, 2026-12-18)
 (function(){try{var L=localStorage,u=L.getItem('hh_u'),k=L.getItem('hh_k'),tu=L.getItem('td_u'),tk=L.getItem('td_k');if(u&&k&&tu&&tk){TDA.boot=TDA.boot2(u,k,tu,tk);TDA.boot.t.catch(function(){});}}catch(e){}})();
 </script>
@@ -165,6 +165,11 @@ details.fold summary{list-style:none;font-size:12px;color:var(--t2);padding:8px 
 .mol .mt{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px;color:var(--t1)}
 .mol .mg{font-size:10.5px;color:var(--c1);background:var(--sel);border-radius:8px;padding:1px 6px;flex:0 0 auto}
 .mol button{border:0;background:var(--bg);color:var(--t2);border-radius:8px;width:34px;height:30px;font-size:15px;flex:0 0 auto;padding:0}.mol button:disabled{opacity:.3}
+/* 네이버 메모(2026-12-22 사용자): 폴더(개수) → 첫 줄·쓴 날 → 전체 내용. 찾기는 위쪽 검색(🔍)에서 */
+.nvf,.nvi{display:flex;align-items:center;gap:8px;width:100%;border:0;border-top:1px solid var(--grid);background:none;color:var(--t1);text-align:left;font-size:14px;padding:11px 2px}
+.nvf::before{content:'';flex:0 0 auto;width:6px;height:6px;margin:0 3px 0 2px;border:solid var(--t3);border-width:0 2px 2px 0;transform:rotate(-45deg)}.nvf.on::before{transform:rotate(45deg)}.nvf b{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.nvf span{font-size:12px;color:var(--t2);background:var(--bg);border-radius:10px;padding:2px 9px}
+.nvi{padding:10px 2px 10px 20px}.nvi.on{font-weight:600}.nvi .mt{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.nvi .nd{flex:0 0 auto;font-size:11.5px;font-weight:400;color:var(--t3)}
+.nvt{background:var(--bg);border-radius:10px;padding:4px 12px 10px;margin:0 0 8px 20px}.nvt .dyb button{background:var(--s);padding:8px 14px}.nvt .dyb .del{color:var(--neg)}.nvi .em,.nvt .em{color:var(--t3)}
 #moq{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.35);display:flex;align-items:flex-end;justify-content:center}#moq .mqb{background:var(--s);border-radius:18px 18px 0 0;width:100%;max-width:560px;padding:12px 14px calc(10px + env(safe-area-inset-bottom));box-sizing:border-box}
 #moq b{display:block;font-size:15px;padding:10px 12px;border-radius:10px;margin-bottom:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#moq button{display:block;width:100%;text-align:left;border:0;border-top:1px solid var(--grid);background:none;font-size:15px;color:var(--t1);padding:13px 8px}#moq button:disabled{color:var(--t3)}#moq button[data-v=D]{color:var(--neg)}#moq button[data-v=X]{color:var(--t2);text-align:center}
 #wq{position:fixed;inset:0;z-index:85;background:var(--s);color:var(--t1);display:flex;flex-direction:column}
@@ -436,11 +441,45 @@ function moIdx(id){for(var i=0;i<MO.length;i++)if(MO[i].id===id)return i;return 
 function moSet(list,job){saveNow({close:false,show:function(){B.mo=list.map(function(m,i){return [m.id,m.text,m.color,i,m.u||''];});},job:job});}
 function moAdd(text,color,at){var id=moId(),list=MO.slice();at=Math.max(0,Math.min(at||0,list.length));list.splice(at,0,{id:id,text:text,color:color,u:nowKst()});
   var ids=list.map(function(m){return m.id;});wfPut('mo:'+id,text);moSet(list,function(){return call('moSave',[{id:id,text:text,color:color},ids]).then(function(r){wfDrop('mo:'+id,text);return r;});});}
-function moEdit(id,text){var m=moBy(id);if(!m)return;var c=m.color,list=MO.map(function(q){return q.id===id?{id:q.id,text:text,color:q.color,u:nowKst()}:q;});
+function moEdit(id,text){var m=moBy(id);if(!m){wfPut('mo:'+id,text);toast(LOSTW);return;}var c=m.color,list=MO.map(function(q){return q.id===id?{id:q.id,text:text,color:q.color,u:nowKst()}:q;});
   wfPut('mo:'+id,text);moSet(list,function(){return call('moSave',[{id:id,text:text,color:c}]).then(function(r){wfDrop('mo:'+id,text);return r;});});}
 function moDelete(id){var list=MO.filter(function(q){return q.id!==id;});moSet(list,function(){return call('moDel',[id]);});}
 function moSwap(i,j){if(i<0||j<0||i>=MO.length||j>=MO.length||i===j)return;var list=MO.slice(),t=list[i];list[i]=list[j];list[j]=t;
   var ids=list.map(function(m){return m.id;});moSet(list,function(){return call('moOrder',[ids]);});}
+var NV={rows:null,v:'',at:0,busy:false,err:'',dirs:[],open:{},on:{},to:{}};
+function nvBy(id){var r=null;(NV.rows||[]).some(function(x){if(x[0]===id)r=x;return r;});return r;}
+function nvNow(id){while(NV.to[id]&&!nvBy(id))id=NV.to[id];return id;}
+function nvSwap(rows,id,to){var hit=false;return rows.map(function(r){if(hit||r[0]!==id)return r;hit=true;return to;}).filter(function(r){return r;});}   // 그 줄만 바꿈(to가 없으면 뺌). 똑같은 줄이 둘이면 서버처럼 앞의 것
+function nvTo(a,b){if(a===b)return;var r=nvBy(a),t=wfAll()['nv:'+a];delete NV.to[b];NV.to[a]=b;if(r)NV.rows=nvSwap(NV.rows,a,[b].concat(r.slice(1)));
+  if(NV.on[a]){delete NV.on[a];NV.on[b]=1;}if(t!==undefined){wfPut('nv:'+b,t);wfDrop('nv:'+a);}}
+function nvKeep(rows){idbPut({nv:{v:NV.v,rows:rows}}).catch(function(){});}
+function nvCall(fn,arg,done){return call(fn,[arg]).then(function(r){return {fn:function(S){S.nv=done(r,S.nv);NV.v=r.v0===NV.v?r.v:'';nvKeep(S.nv);}};},   // 고친 뒤 목록의 지문을 이어받아 다시 안 받음(그 사이 다른 데서도 고쳤으면 비워 다음에 받음)
+  function(e){NV.at=0;calm(nvOpen);throw e;});}   // 못 했으면 되돌린 뒤 목록을 새로 봄
+function nvEdit(id,text){id=nvNow(id);var r=nvBy(id);wfPut('nv:'+id,text);if(!r){toast(LOSTW);return;}
+  saveNow({close:false,show:function(){NV.rows=nvSwap(NV.rows,id,[id,r[1],firstLine(nvBare(text)).slice(0,60),text,r[4],nowKst()]);},
+    job:function(){var a=nvNow(id);return nvCall('nvSave',{id:a,text:text},function(v,rows){wfDrop('nv:'+a,text);nvTo(a,v.row[0]);return nvSwap(rows,a,v.row);});}});}
+function nvDelete(id){id=nvNow(id);if(!nvBy(id))return;delete NV.on[id];
+  saveNow({close:false,show:function(){NV.rows=nvSwap(NV.rows,id,null);},job:function(){var a=nvNow(id);return nvCall('nvDel',a,function(v,rows){return nvSwap(rows,a,null);});}});}
+function nvOpen(){if(!NV.rows||Date.now()-NV.at>1e4)nvSync();}   // 메모 탭·검색을 열 때(10초 안에 다시 연 것은 건너뜀)
+function nvSync(){if(NV.busy)return;NV.busy=true;var show=function(){nvRender();sqRefresh();};
+  (NV.rows?Promise.resolve():idbGet(['nv']).then(function(o){if(o.nv&&Array.isArray(o.nv.rows)){NV.v=o.nv.v;NV.rows=o.nv.rows;if(SV)SV.nv=NV.rows;show();}}).catch(function(){}))
+  .then(function(){var n=NW.n;return call('nvList',[NV.v]).then(function(r){return new Promise(calm).then(function(){NV.busy=false;   // 저장 중이면 끝난 뒤에
+      if(NW.n!==n)return nvSync();   // 받는 사이 고쳤으면 그 전 목록이라 버리고 다시
+      var e0=NV.err;NV.at=Date.now();NV.err='';if(!r.same){NV.v=r.v;NV.rows=r.rows;nvKeep(r.rows);nvTidy();}if(!r.same||e0)show();});});})
+  .catch(function(e){NV.busy=false;NV.err=errText(e);show();});}
+function nvTidy(){var w=wfAll();for(var k in w)if(k.slice(0,3)==='nv:'&&!nvBy(k.slice(3))&&NV.rows.some(function(r){return r[3]===w[k];}))wfDrop(k);}   // 답만 못 받고 시트에는 적힌 글이면 임시로 둔 것을 치움
+function nvBare(s){return String(s).replace(/[\u200b-\u200f\ufeff]/g,'');}   // 옮겨 온 글에 섞인 눈에 안 보이는 글자를 뺌(찾기·첫 줄용)
+function nvNew(a,b){return a[4]<b[4]?1:a[4]>b[4]?-1:0;}   // 쓴 날 최신부터
+function nvItem(r){var id=r[0],on=NV.on[id];
+  return '<button class="nvi'+(on?' on':'')+'" data-w="nvo:'+id+'" aria-expanded="'+!!on+'"><span class="mt">'+(esc(r[2])||'<span class="em">(첫 줄 없음)</span>')+'</span><span class="nd">'+esc(r[4].slice(0,10))+'</span></button>'+
+    (on?'<div class="nvt"><div class="dyt">'+(esc(r[3])||'<span class="em">(내용 없음)</span>')+'</div><div class="dyb"><span>쓴 날 '+esc(r[4])+(r[5]&&r[5]!==r[4]?'<br>고친 날 '+esc(r[5]):'')+'</span><button class="del" data-w="nvd:'+id+'">지우기</button><button data-w="nve:'+id+'">수정</button></div></div>':'');}
+function nvBody(){var R=NV.rows,by={},h=NV.err?'<div class="err">'+(R?'새로 불러오지 못했어요(지난 자료를 보여 줘요): ':'불러오지 못했어요: ')+esc(NV.err)+'<button data-w="nvr">다시</button></div>':'';
+  if(!R)return h||'<div class="empty">불러오는 중…</div>';
+  NV.dirs=[];R.forEach(function(r){var d='/'+r[1];if(!by[d]){by[d]=[];NV.dirs.push(d);}by[d].push(r);});
+  return h+(NV.dirs.map(function(d,i){var on=NV.open[d];return '<button class="nvf'+(on?' on':'')+'" data-w="nvf:'+i+'" aria-expanded="'+!!on+'"><b>'+esc(d.slice(1)||'(폴더 없음)')+'</b><span>'+by[d].length+'</span></button>'+(on?by[d].sort(nvNew).map(nvItem).join(''):'');}).join('')||'<div class="empty">네이버 메모가 없어요</div>');}
+function nvHead(){return '네이버 메모'+(NV.rows?' '+NV.rows.length:'');}
+function nvCard(){return '<div class="card" id="nvc"><div class="hd"><b id="nv_n">'+nvHead()+'</b><span>누르면 펼침 · 찾기는 위의 🔍</span></div><div id="nv_b">'+nvBody()+'</div></div>';}
+function nvRender(){var b=$('nv_b');if(b){$('nv_n').textContent=nvHead();b.innerHTML=nvBody();}}
 function hslHex(h,s,l){s/=100;l/=100;var a=s*Math.min(l,1-l),f=function(n){var k=(n+h/30)%12,c=l-a*Math.max(-1,Math.min(k-3,Math.min(9-k,1)));return ('0'+Math.round(c*255).toString(16)).slice(-2);};return '#'+f(0)+f(8)+f(4);}
 function hexHue(x){var m=/^#?([0-9a-f]{6})$/i.exec(x||'');if(!m)return NaN;var n=parseInt(m[1],16),r=(n>>16&255)/255,g=(n>>8&255)/255,b=(n&255)/255,mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn;if(!d)return 0;
   var h=mx===r?((g-b)/d)%6:mx===g?(b-r)/d+2:(r-g)/d+4;h*=60;return h<0?h+360:h;}
@@ -599,13 +638,15 @@ function moMenu(id){var i=moIdx(id),m=MO[i];if(!m)return;var n=MO.length,two=MOC
 function wfAll(){try{return JSON.parse(LS.getItem('td_wf')||'{}')||{};}catch(e){return {};}}
 function wfPut(k,t){var w=wfAll();w[k]=t;try{LS.setItem('td_wf',JSON.stringify(w));}catch(e){}}
 function wfDrop(k,t){var w=wfAll();if(t!==undefined&&w[k]!==t)return;delete w[k];try{LS.setItem('td_wf',JSON.stringify(w));}catch(e){}}   // t = 이 글일 때만(그 뒤에 또 저장한 글은 둠)
-function wrKey(o){return o.k+':'+(o.k==='dy'?o.key:o.id||'new');}
-function wfNew(){var w=wfAll();for(var k in w)if(k.slice(0,3)==='mo:'&&!moBy(k.slice(3)))return k;return '';}   // 아직 못 적힌 새 메모(답만 못 받고 적힌 것은 목록에 있어 빠짐)
-function openWr(o){if($('wq'))return;var wf=o.k==='mo'&&!o.id&&wfNew()||wrKey(o),ex=o.k==='dy'?DY[o.key]:o.id?moBy(o.id):null,cur=ex?(o.k==='dy'?ex.t:ex.text):'',color=o.k==='mo'?(ex?ex.color:moPick()):'',txt=cur,note='',dr=null;
+function wrKey(o){return o.k+':'+(o.k==='dy'?o.key:o.k==='nv'?nvNow(o.id):o.id||'new');}
+var LOSTW='그 사이 이 메모가 다른 곳에서 바뀌거나 지워졌어요. 쓴 글은 새 메모 창에 남겨 뒀어요';
+function wfNew(){var w=wfAll(),k,id;for(k in w){id=k.slice(3);   // 아직 못 적힌 글: 목록에 없는 메모(새 메모, 쓰는 사이 지워진 것), 그 사이 시트에서 줄이 바뀌어 못 고친 네이버 메모. 답만 못 받고 적힌 것은 목록에 있어 빠짐(네이버 메모는 nvTidy)
+  if(k.slice(0,3)==='mo:'?!moBy(id):k.slice(0,3)==='nv:'&&NV.rows&&!nvBy(id))return k;}return '';}
+function openWr(o){if($('wq'))return;var wf=o.k==='mo'&&!o.id&&wfNew()||wrKey(o),nv=o.k==='nv',ex=o.k==='dy'?DY[o.key]:nv?nvBy(nvNow(o.id)):o.id?moBy(o.id):null,cur=!ex?'':o.k==='dy'?ex.t:nv?ex[3]||ex[2]:ex.text,color=o.k==='mo'?(ex?ex.color:moPick()):'',txt=cur,note='',dr=null;if(nv&&!ex)return;
   try{dr=JSON.parse(LS.getItem('td_wr')||'null');}catch(e){}
   if(!dr||dr.key!==wrKey(o))dr={text:wfAll()[wf]};
   if(typeof dr.text==='string'&&dr.text!==cur){txt=dr.text;note='저장 안 한 글을 불러왔어요';}
-  var dx=o.k==='dy'?parseD(o.key):null,p=dx!=null?ymdP(dx):null,title=o.k==='dy'?p[0]+'년 '+p[1]+'월 '+p[2]+'일 ('+WD[wd(dx)]+')':ex?'메모 고치기':'새 메모';
+  var dx=o.k==='dy'?parseD(o.key):null,p=dx!=null?ymdP(dx):null,title=o.k==='dy'?p[0]+'년 '+p[1]+'월 '+p[2]+'일 ('+WD[wd(dx)]+')':nv?'네이버 메모 고치기':ex?'메모 고치기':'새 메모';
   var w=document.createElement('div');w.id='wq';if(o.k==='mo')w.setAttribute('style',moBg(color));
   w.innerHTML='<div class="wh"><button data-v="x">취소</button><b>'+esc(title)+'</b><button data-v="ok" class="y">저장</button></div>'+
     '<textarea id="wq_t" placeholder="'+(o.k==='dy'?'이 날 있었던 일을 적어 보세요':'메모를 적어 주세요 (첫 줄이 목록에 보여요)')+'"></textarea>'+
@@ -616,11 +657,11 @@ function openWr(o){if($('wq'))return;var wf=o.k==='mo'&&!o.id&&wfNew()||wrKey(o)
   var close=function(){clearTimeout(tm);wfDrop(wf);try{LS.removeItem('td_wr');}catch(e){}w.remove();if(sqOn())sqDraw();else document.body.style.overflow='';};
   w.addEventListener('click',function(e){e.stopPropagation();var b=e.target.closest('button');if(!b)return;var v=b.dataset.v,t=ta.value.replace(/\s+$/,''),c0=cur.replace(/\s+$/,'');
     if(v==='x'){if(t!==c0&&!confirm('저장하지 않고 닫을까요?'))return;close();return;}
-    if(v==='del'){if(!confirm(o.k==='dy'?'이 날 일기를 지울까요?':'이 메모를 지울까요?'))return;close();if(o.k==='dy')dyPut(o.key,'');else moDelete(o.id);return;}
+    if(v==='del'){if(!confirm(o.k==='dy'?'이 날 일기를 지울까요?':'이 메모를 지울까요?'))return;close();if(o.k==='dy')dyPut(o.key,'');else(nv?nvDelete:moDelete)(o.id);return;}
     if(v!=='ok')return;
     if(o.k==='dy'){if(!t.trim()&&ex&&!confirm('글을 모두 지웠어요. 이 날 일기를 지울까요?'))return;close();if(t!==c0)dyPut(o.key,t);return;}
-    if(!t.trim()){if(ex){if(!confirm('빈 메모예요. 지울까요?'))return;close();moDelete(o.id);}else close();return;}
-    close();if(ex){if(t!==c0)moEdit(o.id,t);}else moAdd(t,color,o.at||0);});}
+    if(!t.trim()){if(ex){if(!confirm('빈 메모예요. 지울까요?'))return;close();(nv?nvDelete:moDelete)(o.id);}else close();return;}
+    close();if(ex){if(t!==c0)(nv?nvEdit:moEdit)(o.id,t);}else moAdd(t,color,o.at||0);});}
 function wAct(v){var i=v.indexOf(':'),k=i<0?v:v.slice(0,i),a=i<0?'':v.slice(i+1);
   if(k==='dyd'){var x=+a,p=ymdP(x);DYSEL=x;CY=p[0];CM=p[1];render();if(!DY[ymd(x)])openWr({k:'dy',key:ymd(x)});else{var c=$('dysel');if(c)c.scrollIntoView({behavior:'smooth',block:'start'});}}   // 빈 날은 바로 쓰기, 쓴 날은 아래에 보여 줌
   else if(k==='dye')openWr({k:'dy',key:ymd(DYSEL)});
@@ -629,6 +670,11 @@ function wAct(v){var i=v.indexOf(':'),k=i<0?v:v.slice(0,i),a=i<0?'':v.slice(i+1)
   else if(k==='mol')moMenu(a);
   else if(k==='mou')moSwap(moIdx(a),moIdx(a)-1);
   else if(k==='mod')moSwap(moIdx(a),moIdx(a)+1);
+  else if(k==='nvf'){var d=NV.dirs[+a];NV.open[d]=!NV.open[d];nvRender();}
+  else if(k==='nvo'){a=nvNow(a);if(NV.on[a])delete NV.on[a];else NV.on[a]=1;nvRender();}
+  else if(k==='nve')openWr({k:'nv',id:a});
+  else if(k==='nvd'){var r=nvBy(nvNow(a));if(r&&confirm('이 메모를 지울까요?\n'+(r[2]||'(첫 줄 없음)')))nvDelete(a);}
+  else if(k==='nvr')nvSync();
   else if(k==='moc'){MOCOL=MOCOL==='1'?'2':'1';try{LS.setItem('mo_col',MOCOL);}catch(e){}render();}}
 var SQ={q:'',tx:null,txq:'',tm:0,seq:0,lim:200,shown:[]};
 var TXI=null,TXC=null,TXM=null,TXS=0,TXW=null,TXN=0,TXLP=null;
@@ -670,10 +716,11 @@ function openSearch(){var w=$('sq');if(!w){w=document.createElement('div');w.id=
     w.innerHTML='<div class="sb"><input id="sq_i" type="search" placeholder="할 일·일기·메모·가계부 거래 검색 (띄어쓰기 = 그리고)" autocomplete="off"><button data-sq="x">닫기</button></div><div class="sr" id="sq_r"></div>';
     $('sq_i').addEventListener('input',function(){sqRun(this.value);});
     w.addEventListener('click',function(e){var b=e.target.closest('[data-sq]');if(!b)return;e.stopPropagation();var v=b.dataset.sq;
-      if(v==='x'){w.style.display='none';document.body.style.overflow='';return;}
+      if(v==='x'){sqHide();return;}
       if(v==='more'){SQ.lim+=500;if(TXI&&TXI.full)sqDraw();else{SQ.txq='';sqServer(SQ.q);}return;}
       sqOpen(v);});}
-  w.style.display='block';document.body.style.overflow='hidden';var i=$('sq_i');i.value=SQ.q;if(!TXC)txLoad();else txSync(true).then(sqRefresh);sqDraw();setTimeout(function(){i.focus();},50);}
+  w.style.display='block';document.body.style.overflow='hidden';var i=$('sq_i');i.value=SQ.q;if(!TXC)txLoad();else txSync(true).then(sqRefresh);nvOpen();sqDraw();setTimeout(function(){i.focus();},50);}
+function sqHide(){$('sq').style.display='none';document.body.style.overflow='';}
 function sqWords(q){return String(q||'').toLowerCase().split(/\s+/).filter(function(x){return x;});}
 function sqHit(ws,parts){var h=parts.join(' ').toLowerCase();return ws.every(function(w){return h.indexOf(w)>=0;});}
 function sqMark(s,ws){s=esc(s);ws.forEach(function(w){var e=esc(w).replace(/[.*+?^${}()|[\]\\]/g,'\\$&');if(e)s=s.replace(new RegExp('('+e+')','ig'),'<mark>$1</mark>');});return s;}
@@ -686,13 +733,15 @@ function sqItem(id,tt,sub,rt,rb,ng){return '<div class="si" data-sq="'+id+'"><di
 function sqSnip(t,ws){t=String(t||'').replace(/\s*\n\s*/g,' · ');var lo=t.toLowerCase(),at=-1;ws.forEach(function(w){var i=lo.indexOf(w);if(i>=0&&(at<0||i<at))at=i;});var s=Math.max(0,at-24),e=Math.min(t.length,s+110);return (s>0?'…':'')+t.slice(s,e)+(e<t.length?'…':'');}
 function sqD(x){return x==null?'':String(ymdP(x)[0]).slice(2)+'.'+md(x);}
 function sqDraw(){var r=$('sq_r');if(!r)return;var ws=sqWords(SQ.q),h='';
-  if(!ws.length){r.innerHTML='<div class="em">찾을 말을 적어 주세요.<br>할 일·일기·메모·디데이·생리 기록·가계부(예정 줄·고정·통장·대출)와<br>가계부 거래 전체(옛날 것까지)를 찾아요.</div>';return;}
+  if(!ws.length){r.innerHTML='<div class="em">찾을 말을 적어 주세요.<br>할 일·일기·메모·네이버 메모·디데이·생리 기록·가계부(예정 줄·고정·통장·대출)와<br>가계부 거래 전체(옛날 것까지)를 찾아요.</div>';return;}
   var T=TODAY,g=function(title,arr){if(arr.length)h+='<div class="sg">'+title+' '+arr.length+'</div>'+arr.join('');};
   g('할 일',TD.filter(function(t){return sqHit(ws,[t.title,t.memo,t.date,t.rep,t.val,Object.keys(t.done).join(' ')]);}).map(function(t){
     var ds=Object.keys(t.done).filter(function(k){return t.done[k];}).sort(),nx=nextUndone(t,T);
     return sqItem('td:'+t.row,sqMark(t.title,ws),esc(ruleText(t))+(ds.length?' · 체크 '+ds.length+'번, 마지막 '+esc(ds[ds.length-1]):'')+(t.memo?'<br>'+sqMark(t.memo.replace(/\n/g,' · '),ws):''),nx!=null?sqD(nx):'끝남');}));
   g('일기',Object.keys(DY).sort().reverse().filter(function(d){return sqHit(ws,[d,DY[d].t]);}).map(function(d){var x=parseD(d);return sqItem('dy:'+d,esc(d)+' ('+WD[wd(x)]+')',sqMark(sqSnip(DY[d].t,ws),ws),'');}));
   g('메모',MO.filter(function(m){return sqHit(ws,[m.text]);}).map(function(m){return sqItem('mo:'+m.id,sqMark(firstLine(m.text)||'(빈 메모)',ws),sqMark(sqSnip(m.text,ws),ws),'');}));
+  if(NV.rows)g('네이버 메모',NV.rows.filter(function(r){return sqHit(ws,[nvBare(r[2]),nvBare(r[3])]);}).sort(nvNew).map(function(r){return sqItem('nv:'+r[0],sqMark(nvBare(r[2]),ws)||'(첫 줄 없음)',[esc(r[1]),sqMark(sqSnip(nvBare(r[3]),ws),ws)].filter(String).join(' · '),esc(r[4].slice(0,10)));}));
+  else h+='<div class="sg">네이버 메모</div><div class="em">'+(NV.err?'못 찾았어요: '+esc(NV.err):'불러오는 중…')+'</div>';
   g('디데이',DD.filter(function(d){return sqHit(ws,[d.title,d.memo,d.date,d.end]);}).map(function(d){
     return sqItem('dd:'+d.row,sqMark(d.title,ws),esc(d.date+(d.end?' ~ '+d.end:'')+(d.rep?' · '+d.rep:''))+(d.memo?'<br>'+sqMark(d.memo.replace(/\n/g,' · '),ws):''),'');}));
   g('생리 기록',PR.filter(function(p){return sqHit(ws,[p.start,p.end,p.memo]);}).map(function(p){return sqItem('pr:'+p.row,esc(p.start+' ~ '+p.end),p.memo?sqMark(p.memo,ws):'','');}));
@@ -711,8 +760,9 @@ function sqDraw(){var r=$('sq_r');if(!r)return;var ws=sqWords(SQ.q),h='';
     if(X.n>X.rows.length)h+='<a class="more" data-sq="more">더 보기 (+500건)</a>';}
   r.innerHTML=h||'<div class="em">찾은 게 없어요</div>';}
 function sqOpen(v){var p=v.split(':'),k=p[0],i=+p[1];
-  if(k==='dy'){var dx=parseD(p[1]);if(dx==null)return;$('sq').style.display='none';document.body.style.overflow='';DYSEL=dx;var dq=ymdP(dx);CY=dq[0];CM=dq[1];setTab('dy');var dc=$('dysel');if(dc)dc.scrollIntoView({block:'start'});return;}
+  if(k==='dy'){var dx=parseD(p[1]);if(dx==null)return;sqHide();DYSEL=dx;var dq=ymdP(dx);CY=dq[0];CM=dq[1];setTab('dy');var dc=$('dysel');if(dc)dc.scrollIntoView({block:'start'});return;}
   if(k==='mo'){openWr({k:'mo',id:p[1]});return;}
+  if(k==='nv'){var nr=nvBy(nvNow(p[1]));if(!nr)return;sqHide();NV.open['/'+nr[1]]=NV.on[nr[0]]=1;setTab('mo');app.querySelector('[data-w="nvo:'+nr[0]+'"]').scrollIntoView({block:'start'});return;}   // 메모 탭에서 그 메모를 펼쳐 보임
   if(k==='td'){var t=TD.filter(function(z){return z.row===i;})[0];if(t)openTd(t);return;}
   if(k==='dd'){var d=DD.filter(function(z){return z.row===i;})[0];if(d)openDd(d);return;}
   if(k==='pr'){var q=PR.filter(function(z){return z.row===i;})[0];if(q)openPr(q);return;}
@@ -750,10 +800,10 @@ var BFX=0;function bizFixRun(){var L=HH.bizfix;if(!Array.isArray(L)||BFX||SV)ret
   L.forEach(function(r){var x=parseD(r[1]);if(x==null)return;var y=payDay(r[3],x,r[2]);if(y!==x)ch.push([r[0],r[1],r[3],r[4],ymd(y)]);});
   call('bizFixApply',[ch]).then(function(v){if(v&&v.n)toast('가계부 지난 고정 거래 '+v.n+'건을 영업일로 옮겼어요');HH.bizfix=null;BFX=0;if(v&&v.n)reload();}).catch(function(){BFX=0;});}
 function saveCache(){try{LS.setItem('td_boot',JSON.stringify(B));}catch(e){}}
-var RD={tdBoot:1,todoHh:1,txChunks:1,txSearch:1};   // 읽기만 하는 함수(2026-12-14): 연결이 끊기면 다시 받아도 안전. 나머지(쓰기)는 한 번만
+var RD={tdBoot:1,todoHh:1,txChunks:1,txSearch:1,nvList:1};   // 읽기만 하는 함수(2026-12-14): 연결이 끊기면 다시 받아도 안전. 나머지(쓰기)는 한 번만
 function unwrap(j){if(j&&j.ok)return j.v;var e=new Error(j&&j.err||'?');e.srv=1;throw e;}   // srv = 서버가 거절함(답을 못 받은 것과 가림)
-var WROTE={},NW={t:0,h:0};   // 저장한 서버(t = 할 일, h = 가계부) · 저장을 보내고 끝날 때마다 +1(받는 사이에 저장이 있었는지 reload가 봄)
-function call(fn,args){var t=TU&&TDA.TS[fn],s=t?'t':'h',w=!RD[fn],n=function(){if(w)NW[s]++;};n();
+var WROTE={},NW={t:0,h:0,n:0};   // 저장한 자료(t = 할 일, h = 가계부, n = 네이버 메모) · 저장을 보내고 끝날 때마다 +1(받는 사이에 저장이 있었는지 reload가 봄)
+function call(fn,args){var t=TU&&TDA.TS[fn],s=t===2?'n':t?'t':'h',w=!RD[fn],n=function(){if(!w)return;NW[s]++;if(s==='t'&&B)B.sg='';};n();   // sg를 비움: 화면이 시트와 다르게 갈 수 있으니 다음엔 '같음'으로 넘기지 않고 통째로 받음
   return TDA.post(fn,args,t?TU:U,t?TK:K,w).then(unwrap).then(function(v){n();if(w)WROTE[s]=1;return v;},function(e){n();throw e;});}
 function tdRest(){pgRest(function(ka){var w=WROTE,no=function(){};WROTE={};if(w.t)TDA.post('tdBoot',[1],TU,TK,false,ka).catch(no);if(w.h)TDA.post('todoHh',[],U,K,false,ka).catch(no);});}
 function errText(e){var m=String(e&&e.message||e),t=/\((\d)번 시도\)/.exec(m);return m==='badkey'?'키가 맞지 않아요':/Failed to fetch|NetworkError|Load failed/i.test(m)?'연결하지 못했어요'+(t?' ('+t[1]+'번 시도)':''):m;}
@@ -939,12 +989,12 @@ function prPop(x){var rec=prAt(x),q=null;PR.forEach(function(p){if(p.s<=x)q=p;})
     '<button data-pa="l"'+(LV[x]?' class="on"':'')+'><span>♥</span>사랑일</button>'+
     '<button data-pa="x"><span>✕</span>닫기</button></div>';}
 var PQ=[],PQrun=false,SV=null,PQK=['td','dd','pr','lv','dy','mo'],TMPID=0;   // 아직 저장 안 된 새 줄은 임시 줄 번호(음수)
-function svBegin(){if(!SV){SV={bills:HH.bills,plan:HH.plan.slice(),pdone:HH.pdone.slice()};PQK.forEach(function(k){SV[k]=(B[k]||[]).slice();});}}
+function svBegin(){if(!SV){SV={bills:HH.bills,plan:HH.plan.slice(),pdone:HH.pdone.slice(),nv:NV.rows};PQK.forEach(function(k){SV[k]=(B[k]||[]).slice();});}}
 function svFind(st){var r=null;(SV.pr||[]).forEach(function(x){if(String(x[0])===st)r=x;});return r;}
 function svRow(k,chk){var r=null;if(!chk)return null;(SV[k]||[]).forEach(function(x){if(String(x[0])===String(chk[0])&&String(x[1])===String(chk[1]))r=x;});return r;}
 function svRn(k,chk){var r=svRow(k,chk);if(!r)throw new Error('그 사이 시트가 바뀌었어요. 새로 불러온 뒤 다시 해 주세요.');return +r[k==='td'?10:k==='dd'?6:3];}
-function pqShow(src){setTd(src.td);setDd(src.dd);setPr(src.pr);setLv(src.lv);setDy(src.dy);setMo(src.mo);HH.bills=src.bills||{};if(src.plan)HH.plan=src.plan;if(src.pdone)HH.pdone=src.pdone;if(B.hh){B.hh.bills=HH.bills;B.hh.plan=HH.plan;B.hh.pdone=HH.pdone;}}
-function pqCur(){var o={bills:HH.bills,plan:HH.plan,pdone:HH.pdone};PQK.forEach(function(k){o[k]=B[k];});return o;}
+function pqShow(src){setTd(src.td);setDd(src.dd);setPr(src.pr);setLv(src.lv);setDy(src.dy);setMo(src.mo);if(src.nv)NV.rows=src.nv;HH.bills=src.bills||{};if(src.plan)HH.plan=src.plan;if(src.pdone)HH.pdone=src.pdone;if(B.hh){B.hh.bills=HH.bills;B.hh.plan=HH.plan;B.hh.pdone=HH.pdone;}}
+function pqCur(){var o={bills:HH.bills,plan:HH.plan,pdone:HH.pdone,nv:NV.rows};PQK.forEach(function(k){o[k]=B[k];});return o;}
 function pqPush(job){PQ.push(job);PPOP=false;pqShow(pqCur());saveCache();render();pqRun();}   // 잘 된 저장은 알리지 않음(실패만 토스트)
 window.SAVE={begin:svBegin,close:function(){closeForm();},queue:function(j){pqPush(j.job);},say:toast};   // 화면 코드가 (function(){…})() 안이라 var로는 공통 saveNow(head)가 못 봄 → 전역(window)에(2026-12-20 'SAVE is not defined' 고침)
 function pqRun(){if(PQrun||!PQ.length)return;PQrun=true;var job=PQ.shift();
@@ -1033,9 +1083,9 @@ function render0(){if(TAB==='rp'){var rc=app.querySelector('.rpcard');   // 답�
     if(rc){var t=document.createElement('div');t.innerHTML=head();while(app.firstChild&&app.firstChild!==rc)app.removeChild(app.firstChild);while(t.firstChild)app.insertBefore(t.firstChild,rc);return;}
     app.innerHTML=head()+drawRp();rpRestore(!RPDRAWN);RPDRAWN=true;return;}
   if(!B){app.innerHTML=head()+'<div class="card empty">'+(LOADING?'불러오는 중…':'자료가 없어요')+'</div>';return;}
-  app.innerHTML=head()+(TAB==='cal'?drawCal():TAB==='dd'?drawDD():TAB==='pr'?drawPr():TAB==='all'?drawAll():TAB==='dy'?drawDy():TAB==='mo'?drawMo():drawToday());
+  app.innerHTML=head()+(TAB==='cal'?drawCal():TAB==='dd'?drawDD():TAB==='pr'?drawPr():TAB==='all'?drawAll():TAB==='dy'?drawDy():TAB==='mo'?drawMo()+nvCard():drawToday());
   var yy=app.querySelector('.ympk .yy'),yb=yy&&yy.querySelector('button.on');if(yb){var c=yy.getBoundingClientRect(),r=yb.getBoundingClientRect();yy.scrollLeft+=(r.left+r.width/2)-(c.left+c.width/2);}}
-function setTab(t){SCR[TAB]=window.scrollY;if(TAB==='rp'){rpCur();rpSave();}TAB=t;try{sessionStorage.setItem('td_tab',t);if(t==='rp')LS.setItem('td_last','rp');else LS.removeItem('td_last');}catch(e){}render();window.scrollTo(0,SCR[t]||0);}
+function setTab(t){SCR[TAB]=window.scrollY;if(TAB==='rp'){rpCur();rpSave();}TAB=t;try{sessionStorage.setItem('td_tab',t);if(t==='rp')LS.setItem('td_last','rp');else LS.removeItem('td_last');}catch(e){}render();window.scrollTo(0,SCR[t]||0);if(t==='mo')nvOpen();}
 function toggle(row,date){var t=TD.filter(function(z){return z.row===row;})[0];if(!t)return;
   var on=!t.done[date],chk=t.chk.slice();svBegin();
   var mark=function(rows){return rows.map(function(r){if(String(r[0])!==String(chk[0])||String(r[1])!==String(chk[1]))return r;var set={};String(r[9]||'').split(/[,\s]+/).forEach(function(x){if(/^\d{4}-\d{2}-\d{2}$/.test(x))set[x]=1;});
@@ -1293,12 +1343,14 @@ function verCheck(){pgVer({ver:TDA.B,key:'tdBuild',busy:tdInUse});}
 var RLN=0,RLAFTER=false;   // 불러오기 차례: 가계부 부분이 늦게 와도 그 사이 새로 불러왔으면 버림
 function sameIn(v,b){for(var k in v)if(JSON.stringify(v[k])!==JSON.stringify(b[k]))return false;return true;}   // v의 칸이 모두 b와 같은가
 function spin(on){LOADING=on;var b=app.querySelector('button.rf[data-act="reload"]');if(b)b.classList.toggle('spin',on);}   // 받는 중 표시(↻)만 바꿈
-function reload(first){if(LOADING||SV)return;var e0=ERR;ERR='';if(first||e0||!B){LOADING=true;render();}else spin(true);
-  var P=first&&TDA.boot||TDA.boot2(U,K,TU,TK),n=++RLN,w={t:NW.t,h:NW.h};TDA.boot=null;
+function tdGot(v){LAST=Date.now();var day=kstToday(),nm0;if(v.same){if(day!==TODAY){TODAY=day;render();}return;}
+  if(B)B.sg=v.sg;if(B&&day===TODAY&&sameIn(v,B))return;
+  TODAY=day;v.hh=HH;v.txv=B&&B.txv;v.build=B&&B.build;nm0=JSON.stringify(rpNm());apply(v);saveCache();render();if(TAB==='rp'&&JSON.stringify(rpNm())!==nm0)rpRender();}
+function tdLook(){var n=RLN,w=NW.t;call('tdBoot',[0,B.sg||'-']).then(function(v){if(n!==RLN)return;if(SV||pqSaving()||NW.t!==w){RLAFTER=RLAFTER||1;pqAfter();return;}delete v.fresh;tdGot(v);}).catch(function(){});}
+function reload(first){if(LOADING||SV)return;var e0=ERR;ERR='';if(first||e0||!B){LOADING=true;render();}else spin(true);if(!first&&TAB==='mo')nvSync();
+  var P=first&&TDA.boot||TDA.boot2(U,K,TU,TK,first?'':B&&B.sg||'-'),n=++RLN,w={t:NW.t,h:NW.h};TDA.boot=null;
   P.t.then(unwrap).then(function(v){spin(false);if(SV||pqSaving()||NW.t!==w.t){RLAFTER=first?2:1;pqAfter();return;}   // 받는 사이 체크·저장을 했으면(이미 끝났어도) 이 자료(그 전 시트)는 버리고 저장이 끝난 뒤 다시(옛 자료가 덮어 줄이 올라갔다 내려가던 것, 2026-12-21 사용자 "남은일을 체크하면 바로 안내려가고 머뭇머뭇")
-    LAST=Date.now();var day=kstToday();
-    if(!B||day!==TODAY||!sameIn(v,B)){TODAY=day;v.hh=HH;v.txv=B&&B.txv;v.build=B&&B.build;var nm0=JSON.stringify(rpNm());apply(v);saveCache();render();if(TAB==='rp'&&JSON.stringify(rpNm())!==nm0)rpRender();}
-    rpNmUp();if(first&&IMP)showImport();   // 할 일 먼저(가계부 부분은 지난 것으로)
+    var now=v.fresh;delete v.fresh;tdGot(v);rpNmUp();if(first&&IMP)showImport();if(first&&!now)tdLook();   // 할 일 먼저(가계부 부분은 지난 것으로). fresh = 방금 시트에서 읽은 답
     return P.h.then(function(h){return new Promise(calm).then(function(){return h;});}).then(function(h){if(n!==RLN)return;   // 저장 중이면 끝난 뒤(지금 그리면 저장이 끝날 때 옛 것으로 되돌아감)
       if(NW.h!==w.h){RLAFTER=RLAFTER||1;pqAfter();return;}   // 받는 사이 가계부에 적었으면 버리고 다시
       if(!(h&&h.ok)){ERR='가계부 부분은 못 받았어요(지난 자료): '+errText({message:h&&h.err||'?'});render();}
@@ -1316,9 +1368,9 @@ function loadStock(){fetch(STK+'?lite=1').then(function(r){return r.json();}).th
   if(!TU||!TK){TU=(prompt('할 일 웹 앱 주소(…/exec) — 할 일 시트의 웹 앱')||'').trim();TK=TU?(prompt('할 일 키')||'').trim():'';
     if(!TU||!TK||!/^https:\/\/script\.google\.com\/.+\/exec$/.test(TU)){TU=TK='';app.innerHTML='<div class="card">할 일 웹 앱 주소(https://script.google.com/…/exec)와 키가 필요해요. 새로 고침하면 다시 물어봐요.</div>';return;}
     LS.setItem('td_u',TU);LS.setItem('td_k',TK);}
-  try{var c=JSON.parse(LS.getItem('td_boot')||'null');if(c&&c.td)apply(c);}catch(e){B=null;}
+  try{var c=JSON.parse(LS.getItem('td_boot')||'null');if(c&&c.td){apply(c);B.sg='';}}catch(e){B=null;}   // 기기에 둔 것은 저장 도중에 닫힌 것일 수 있어 지문을 안 믿음
   try{STKD=JSON.parse(LS.getItem('td_stk')||'null');}catch(e){}
-  reload(true);loadStock();verCheck();})();
+  reload(true);if(TAB==='mo')nvOpen();loadStock();verCheck();})();
 })();
 </script>
 <!-- 가계부·할 일 공통 끝 부분(tools/pages/common-end.html): build.py가 두 페이지 끝의 common-end 자리 표시에 그대로 넣음. ▲▼ 단추(맨 위로·맨 아래로) -->
