@@ -9,7 +9,7 @@ const DATA = { updated: '2026-12-22 08:00', repos: {
   'household-ledger/flight-tracker': { days: { ...day('2026-12-20', 3, 3, 0, 0), ...day('2026-12-22', 1, 1, 0, 0) } }, 'flight-tracker': { days: day('2026-12-22', 1, 1, 0, 0) },
   'Galaxy25-update': { days: day('2026-10-20', 2, 2, 0, 0) }, 'galaxy25-update': { days: day('2026-10-20', 1, 1, 0, 0) }, 'zz-new': { days: day('2026-12-21', 0, 0, 0, 0) } },
   actions: { month: '2026-12', free: 2000, budget: 3, usd_per_min: 0.006, repos: { a: 900, b: 500 }, days: { '2026-12-16': 70, '2026-12-22': 70, '2026-12-01': 1260 }, runs: {} } };
-const J = JSON.stringify, open = async (W, o) => openPage({}, Object.assign({ url: W.url, block: true, now: NOW, flow: true, quick: true }, o));
+const J = JSON.stringify, open = async (W, o) => openPage({}, Object.assign({ url: W.url, now: NOW, flow: true, quick: true }, o));
 const kpi = p => p.evaluate(() => [...document.querySelectorAll('#kpi div')].map(e => e.innerText.replace(/\s+/g, ' '))), act = p => p.evaluate(() => getComputedStyle(document.getElementById('act')).display === 'none' ? '' : [...document.querySelectorAll('#act div')].map(e => e.innerText.replace(/\s+/g, ' ')).join(' · '));
 const upd = p => p.evaluate(() => document.getElementById('upd').textContent), pill = p => p.evaluate(() => (document.getElementById('pg-pill') || {}).textContent || ''), drawn = p => wait(p, () => document.querySelector('#chart svg'), null, 9000);
 const GOOD = ['누적 24', '오늘 7', '어제 5'];
@@ -27,7 +27,7 @@ runAll([
     await step('숫자: Actions 줄(다 쓰기 전·유료·멈춤·달이 바뀜·자료 없음)', async () => {
       eq(await A({ days: { '2026-12-22': 700 } }), '무료 600분 · 7일 평균 100분 · 무료 끝 12-28', '이 속도면 무료가 끝나는 날'); eq(await A({ billed: { min: 2100, usd: 0.6 } }), '유료 $0.60/3 · 7일 평균 100분 · 멈춤 12-26', '청구 자료·한도까지'); eq(await A({ days: { '2026-12-22': 70 } }), '유료 $0.60/3 · 7일 평균 10분 · 말일 $1.14', '유료 말일');
       eq(await A({ billed: null, days: {}, repos: {} }), '무료 2,000분 · 7일 평균 0분 · 말일 0분', '하나도 안 씀'); eq(await A({ month: '2026-11', repos: { a: 100 } }), '무료 1,900분 · 7일 평균 0분 · 말일 100분', '지난달 자료'); eq(await p.evaluate(() => { D.actions = null; actDraw(); }).then(() => act(p)), '', '자료 없음'); });
-    await P.b.close(); W.close();
+    await P.close(); W.close();
   },
   async log => {   // 처음인데 못 받음
     const W = await web(ROOT, { 'data.json': 503 }), P = await open(W), { p } = P, step = stepOf(log, P);
@@ -35,7 +35,7 @@ runAll([
       await step('처음 열 때 ' + what + ' → 까닭과 다시 불러오기, 누르면 그려짐', async () => {
         W.bad['data.json'] = bad; await p.evaluate(() => localStorage.clear()); await p.goto(W.url); if (!await wait(p, () => document.querySelector('.err button'), null, 9000)) return '단추가 없음: ' + await upd(p); const t = await upd(p); if (!t.startsWith('자료를 못 받음(') || !t.includes(why)) return t;
         W.bad['data.json'] = J(DATA); await p.click('.err button'); if (!await drawn(p)) return '눌러도 안 그려짐: ' + await upd(p); eq(await kpi(p), GOOD, '위 칸'); });
-    await P.b.close(); W.close();
+    await P.close(); W.close();
   },
   async log => {   // 지난 자료가 있음
     const W = await web(ROOT, { 'data.json': J(DATA) }), P = await open(W), { p } = P, step = stepOf(log, P), more = JSON.parse(J(DATA)); more.repos['stock-score'].days['2026-12-22'] = [9, 8, 1, 0]; more.updated = '2026-12-22 08:28'; await drawn(p);
@@ -43,13 +43,13 @@ runAll([
       W.bad['data.json'] = J(more); await p.click('#pg-pill'); if (!await wait(p, () => !document.getElementById('pg-pill'))) return '띠가 안 사라짐: ' + await pill(p); eq(await kpi(p), ['누적 29', '오늘 12', '어제 5'], '새 자료'); eq((await upd(p)).slice(-20), '2026-12-22 08:28 KST', '시각'); });
     await step('깨진 자료가 와도 지난 자료 그대로, 다시 열어도 멀쩡', async () => { for (const t of ['null', '{"repos":{"a":{}}}', '{"repos":[]}', '[]', '"x"']) { W.bad['data.json'] = t; await p.reload(); await drawn(p); if (!await wait(p, () => /못 받음/.test((document.getElementById('pg-pill') || {}).textContent), null, 9000)) return t + ' 띠: ' + await pill(p); eq(await kpi(p), ['누적 29', '오늘 12', '어제 5'], t); } W.bad['data.json'] = J(more); });
     await step('기기에 남은 자료가 깨졌으면 새로 받아 그림', async () => { for (const t of ['{', 'null', '{}', '{"repos":{"a":{}}}', '{"repos":{"a":null}}', '{"repos":{"a":{"days":{"x":[1]}}},"updated":1}']) { await p.evaluate(s => localStorage.setItem('cs_data', s), t); await p.reload(); if (!await wait(p, () => /누적\s*29/.test(document.getElementById('kpi').innerText))) return t + ': ' + await kpi(p) + ' / ' + await upd(p); } });
-    await step('5분 지나 돌아오면 새로 받음, 그 전이면 그대로', async () => { W.bad['data.json'] = J(DATA); await p.clock.setSystemTime(new Date(+new Date(NOW) + 2 * 6e4)); await p.evaluate(() => dispatchEvent(new Event('focus'))); await p.waitForTimeout(300); eq((await kpi(p))[0], '누적 29', '2분 뒤'); await p.clock.setSystemTime(new Date(+new Date(NOW) + 9 * 6e4)); await p.evaluate(() => dispatchEvent(new Event('focus'))); if (!await wait(p, () => /누적\s*24/.test(document.getElementById('kpi').innerText))) return '9분 뒤에도 그대로'; });
-    await P.b.close(); W.close();
+    await step('5분 지나 돌아오면 새로 받음, 그 전이면 그대로', async () => { W.bad['data.json'] = J(DATA); await p.clock.setSystemTime(new Date(+new Date(NOW) + 2 * 6e4)); await p.evaluate(() => dispatchEvent(new Event('focus'))); await P.idle(); eq((await kpi(p))[0], '누적 29', '2분 뒤'); await p.clock.setSystemTime(new Date(+new Date(NOW) + 9 * 6e4)); await p.evaluate(() => dispatchEvent(new Event('focus'))); if (!await wait(p, () => /누적\s*24/.test(document.getElementById('kpi').innerText))) return '9분 뒤에도 그대로'; });
+    await P.close(); W.close();
   },
   async log => {   // 저장이 막힌 브라우저 · GitHub API(마지막 확인 시각)
-    const W = await web(ROOT, { 'data.json': J(DATA) }), P = await open(W, { block: false, init: () => { ['localStorage', 'sessionStorage'].forEach(k => Object.defineProperty(window, k, { get() { throw new DOMException('막힘', 'SecurityError'); } })); } }), { p } = P, step = stepOf(log, P); let say = null; await p.route(/^https:/, r => say === null ? r.abort() : r.fulfill({ status: 200, headers: { 'access-control-allow-origin': '*' }, body: say }));
+    const W = await web(ROOT, { 'data.json': J(DATA) }), P = await open(W, { init: () => { ['localStorage', 'sessionStorage'].forEach(k => Object.defineProperty(window, k, { get() { throw new DOMException('막힘', 'SecurityError'); } })); } }), { p } = P, step = stepOf(log, P); let say = null; await p.route(/^https:/, r => say === null ? r.abort() : r.fulfill({ status: 200, headers: { 'access-control-allow-origin': '*' }, body: say }));
     await step('저장이 막힌 브라우저에서도 그려짐', async () => { await p.reload(); await drawn(p); eq(await kpi(p), GOOD, '위 칸'); });
-    await step('마지막 확인 시각: 더 늦은 실행이 있으면 그 시각, 이상한 답이면 자료 시각 그대로', async () => { for (const [t, w] of [['{"workflow_runs":[{"updated_at":"2026-12-21T23:28:40Z"}]}', '08:28'], ['{"workflow_runs":[{"updated_at":"2026-12-21T22:00:00Z"}]}', '08:00'], ['{"workflow_runs":[]}', '08:00'], ['{"workflow_runs":[{"updated_at":"어제"}]}', '08:00'], ['<html>', '08:00'], ['null', '08:00']]) { say = t; await p.reload(); await drawn(p); await p.waitForTimeout(250); eq((await upd(p)).slice(-9), w + ' KST', t); } });
-    await P.b.close(); W.close();
+    await step('마지막 확인 시각: 더 늦은 실행이 있으면 그 시각, 이상한 답이면 자료 시각 그대로', async () => { for (const [t, w] of [['{"workflow_runs":[{"updated_at":"2026-12-21T23:28:40Z"}]}', '08:28'], ['{"workflow_runs":[{"updated_at":"2026-12-21T22:00:00Z"}]}', '08:00'], ['{"workflow_runs":[]}', '08:00'], ['{"workflow_runs":[{"updated_at":"어제"}]}', '08:00'], ['<html>', '08:00'], ['null', '08:00']]) { say = t; await p.reload(); await drawn(p); await P.idle(); eq((await upd(p)).slice(-9), w + ' KST', t); } });
+    await P.close(); W.close();
   }
 ]);
