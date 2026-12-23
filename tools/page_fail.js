@@ -20,8 +20,17 @@ runAll([
     await step('숫자: 누적·오늘·어제(자동 커밋 빼고, 옮겨 간 항공권은 항공에, 대소문자만 다른 이름은 한 칸)', async () => { await drawn(p); eq(await kpi(p), GOOD, '위 칸'); eq(await upd(p), '시작 2026-01-05 · 갱신 2026-12-22 08:00 KST', '시각');
       eq(await p.evaluate(() => [...document.querySelectorAll('#tb thead tr')].slice(0, 3).map(r => [...r.children].map(c => c.textContent))), [['날짜', '주식', '항공', '가계', 'S25', '커밋', '디코', '세일', '순위', '업무', 'VBA', 'zz-new', '합'], ['누적', '15', '5', '2', '2', '0', '0', '0', '0', '0', '0', '0', '24'], ['30일', '8', '5', '2', '', '', '', '', '', '', '', '', '15']], '표 위 세 줄');
       eq(await p.evaluate(() => [...document.querySelectorAll('#tb tbody tr')].map(r => r.firstChild.textContent + '=' + r.lastChild.textContent)), ['12-22=7', '12-21=5', '12-20=3'], '날짜 줄'); });
-    await step('숫자: 막대를 누르면 그날, 전체를 누르면 처음부터', async () => { await p.evaluate(() => document.querySelector('[data-d="2026-12-22"]').dispatchEvent(new MouseEvent('click', { bubbles: true }))); eq(await p.evaluate(() => document.getElementById('tip').textContent), '2026-12-22 · 7개 — 주식 3, 항공 2, 가계 2', '아래 글');
-      await p.click('[data-r="0"]'); eq(await p.evaluate(() => [document.querySelectorAll('[data-d]').length, [...document.querySelectorAll('#tb tbody tr')].map(r => r.firstChild.textContent).join()]), [352, '12-22,12-21,12-20,10-20,01-05'], '전체'); await p.click('[data-r="90"]'); eq(await p.evaluate(() => document.querySelectorAll('[data-d]').length), 90, '90일'); });
+    // 막대 고르기(공통 pgChart, 2026-12-23 사용자 "마우스 올리면 회색 표시 그날 정보 아래 표시"). over = 오늘에서 back일 앞 막대 위로(n = 보이는 날 수)
+    const pick = () => p.evaluate(() => { const g = document.querySelector('#chart svg')._pgc, b = g.b; return { n: g.o.n, tip: document.getElementById('tip').textContent, x: b.style.display === 'none' ? null : Math.round(+b.getAttribute('x')) }; }), D21 = '2026-12-21 · 5개 — 주식 5';
+    const over = async (back, n, touch) => { const b = await (await p.$('#chart svg')).boundingBox(), x = b.x + 26 + (b.width - 26) * (n - back - .5) / n, y = b.y + b.height / 2; if (touch) await p.dispatchEvent('#chart svg', 'pointerdown', { pointerType: 'touch', clientX: x, clientY: y, bubbles: true }); else await p.mouse.move(x, y); return pick(); };
+    const left = async (back, n) => { const w = await p.evaluate(() => document.querySelector('#chart svg').viewBox.baseVal.width), u = (w - 26) / n, bw = Math.max(8, u); return Math.round(Math.max(26, Math.min(w - bw, 26 + (n - back - .5) * u - bw / 2))); };
+    await step('막대에 올리면 회색 띠와 그날 저장소별 수, 손가락은 누르면', async () => {
+      eq(await pick(), { n: 30, tip: '막대에 마우스를 올리거나 누르면 그날 저장소별 수', x: null }, '고르기 전'); eq(await over(0, 30), { n: 30, tip: '2026-12-22 · 7개 — 주식 3, 항공 2, 가계 2', x: await left(0, 30) }, '오늘'); eq(await over(1, 30, true), { n: 30, tip: D21, x: await left(1, 30) }, '손가락으로 어제');
+    });
+    await step('기간을 바꿔도, 새 자료로 다시 그려도 고른 날은 그대로 · 전체는 처음부터', async () => {
+      await p.click('[data-r="90"]'); eq(await pick(), { n: 90, tip: D21, x: await left(1, 90) }, '90일'); await p.click('[data-r="0"]'); eq(await pick(), { n: 352, tip: D21, x: await left(1, 352) }, '전체'); eq(await p.evaluate(() => [...document.querySelectorAll('#tb tbody tr')].map(r => r.firstChild.textContent).join()), '12-22,12-21,12-20,10-20,01-05', '전체의 날짜 줄');
+      const more = JSON.parse(J(DATA)); more.repos['stock-score'].days['2026-12-21'] = [6, 6, 0, 0]; await p.evaluate(d => show(d), more); eq((await pick()).tip, '2026-12-21 · 6개 — 주식 6', '새 자료'); await p.evaluate(d => show(d), DATA); await p.click('[data-r="90"]');
+    });
     await step('숫자: Actions 줄(남은 무료·7일 평균·말일)', async () => eq(await act(p), '무료 600분 · 7일 평균 20분 · 말일 1,580분', 'Actions'));
     const A = (o, n) => p.evaluate(([o, n]) => { Object.assign(D.actions, o); actDraw(); return 0; }, [o, n]).then(() => act(p));
     await step('숫자: Actions 줄(다 쓰기 전·유료·멈춤·달이 바뀜·자료 없음)', async () => {

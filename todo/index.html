@@ -27,7 +27,7 @@ document.addEventListener('visibilitychange',function(){if(document.visibilitySt
 <link rel="preconnect" href="https://script.google.com"><link rel="preconnect" href="https://script.googleusercontent.com">
 <script>/* 처음 열기 자료(tdBoot)를 화면 코드(약 150KB)를 읽기 전에 먼저 요청(2026-12-14, 주식점수 LITE_P·순위컷 __GK와 같음).
    TDA.post = 서버 부르기(공통 pgPost: 1.5초 뒤 두 번 더, once면 한 번만). TDA.B = 판 번호(build.py가 넣음) */
-var TDA={B:'33ef8d18',boot:null,post:function(fn,args,u,k,once,ka){return pgPost(u,k,fn,args,once,null,ka);}};   // 서버 부르기 = 공통 pgPost(tools/pages/common.js)
+var TDA={B:'d84a6087',boot:null,post:function(fn,args,u,k,once,ka){return pgPost(u,k,fn,args,once,null,ka);}};   // 서버 부르기 = 공통 pgPost(tools/pages/common.js)
 /* 2026-12-18 시트 나누기: 할 일 탭(TDA.TS 함수)은 '할 일' 웹 앱(td_u·td_k), 가계부 부분(todoHh·검색·예정 줄 확정 등)은 가계부 웹 앱(hh_u·hh_k)에 동시에 물음.
    할 일을 먼저 그리고 가계부 부분은 오는 대로 채움, 가계부 쪽이 실패해도 할 일은 열림. td_u가 없으면 열 때 할 일 주소·키를 물음. */
 TDA.TS={tdBoot:1,todoSave:1,todoDel:1,todoDone:1,todoImport:1,todoOps:1,ddSave:1,ddDel:1,ddImport:1,prSave:1,prDel:1,prImport:1,prPregSet:1,loveSet:1,dySave:1,dyDel:1,moSave:1,moDel:1,moOrder:1,rpNmSet:1};
@@ -454,15 +454,17 @@ var RP={k:'거래명세서',pre:false,so:false,fn:'',ft:'',ti:'',at:null,bd:'',a
   if(RP.pre&&RP.so)RP.so=false;}catch(e){}   // '마감전' → '마감'(2026-12-19 사용자)로 저장한 틀도 옮김
 var RPDEF={ti:{'':'{건}에 대한 {종류}','거래명세서|품절':'{품목} 재고 소진에 대한 양해 말씀'},   // 사용자 메일 그대로(2026-12-19): 일반 견적서·일반 거래명세서·거래명세서 마감·SI-0256 견적 품절·SI-0256 주문 품절
   sig:'세일과학 문 수 철 과장 드림\n\nE-Mail: info@seilsci.com or seilmoon@naver.com\nPHONE: 02-529-7033 - 4\nF A X: 02-529-7032',   // 사용자 메일 서명 그대로(2026-12-21 사용자 "기본문구가 팩스 번호까지")
-  bd:{'견적서':'{받는분},\n\n견적 문의해주셔서 감사드립니다.\n문의하신 {건}에 대한 견적서를 첨부와 같이 보내드립니다.\n구매가 성사되길 빕니다. 그때 연락 주시면 감사하겠습니다.\n감사합니다.\n\n{서명}',
+  bd:{'견적서':'{받는분},\n\n견적 문의해주셔서 감사드립니다.\n문의하신 {건}에 대한 견적서를 첨부와 같이 보내드립니다.\n구매가 성사되길 빕니다. 그때 연락 주시면 감사하겠습니다.\n감사합니다.\n\n{추가}\n\n{서명}',
       '거래명세서':'{받는분},\n\n주문해주셔서 감사드립니다.\n주문하신 {건}에 대한 거래명세서를 첨부와 같이 보내드립니다.\n송금해주시면, 로젠택배(택배비 선불)로 발송해드리겠습니다.\n* 오늘 출고를 원하시면, 오후 2시 30분 까지 송금을 부탁드립니다.\n감사합니다.\n\n{서명}',
       '거래명세서|마감':'{받는분},\n\n주문해주셔서 감사드립니다.\n주문하신 {건}에 대한 거래명세서를 첨부와 같이 보내드립니다.\n송금해주시면, 로젠택배(택배비 선불)로 발송해드리겠습니다.\n* 오늘 출고를 원하시면, 지금 바로 송금을 부탁드립니다. 택배 마감 시간입니다.\n감사합니다.\n\n{서명}',
       '견적서|품절':'{받는분},\n\n견적 문의해주셔서 감사드립니다.\n문의하신 {건}에 대한 견적서를 첨부와 같이 보내드립니다.\n* {내년}년 1월 중순 통관 예정입니다. 택배비는 세일과학에서 부담해드립니다.\n구매가 성사되길 빕니다. 그때 연락 주시면 감사하겠습니다.\n감사합니다.\n\n{추가}\n\n{서명}',
       '거래명세서|품절':'{받는분},\n\n주문해주셔서 감사드립니다.\n죄송하지만, 갑작스런 년말 수요 폭증으로 재고가 모두 소진되었습니다.\n내년도 ({내년}년) 1월 중순 통관 예정입니다.\n통관되면, 바로 거래명세서를 보내드리겠습니다.\n이점, 양지해주시길 부탁드립니다.\n감사합니다.\n\n{서명}'}};
-var RPNAME=[[/SI-?0256|G-?560E/i,'Vortex Genie 2','* 시중에 SI-0246A (혹은 SI-0246)는 우회하여 병행 수입된 제품입니다. 한국의 전기 상황에 맞지 않습니다.\n물론, 작동은 되는데, 계속 사용하다 보면, 열이 많이 나는 관계로 수명이 짧아질 수 있습니다.\n또한, 220V 용 돼지코 플러그를 별도 구입하여 연결해야만 사용할 수 있습니다.\n한국의 전기 상황, 220V/60Hz에 맞는 모터가 장착되어 있는 제품은 Scientific Industries, Inc.의 한국 독점 대리점인 저희 세일과학에서 수입하는 제품 밖에 없습니다. 저희 세일과학은 저희가 수입하는 기기 만을 A/S, 기술 서비스를 해드립니다.\n병행수입된 제품은 A/S를 해드리지 않습니다. 이점 참고하시기 바랍니다.\n\n* 추가 설명:  본 Vortex Genie Mixer는 Scientific Industries, Inc.에서 세계 최초로 창안하여 전 세계 실험실에 없어서는 안될 기기로 자리 매김하였습니다.  그 제품을 저희 세일과학이 약 40여간 시장 개척을 하여, 국내에서도 마켓쉐어가 50%를 상회는 입장에 있는데, 그 점을 이용하여, 병행 수입하여 저희 세일과학 보다 약간 싸게 공급하는 상황이 벌어지고 있습니다.\nAccessories 공급이나 A/S는 뒷전이고 오로지 기기만 공급하고 빠지는 현황입니다.\n\n저희 세일과학이 년 1,800여대 이상 꾸준히 공급해오고 있습니다만, 그 친구들 (병행 수입자)이 얼마나 수입하는지는 알 수 없습니다. 이점 유의하시기 바랍니다.']];   // [모델 번호, 품절 제목의 {품목}, 견적 품절 본문의 {추가}(병행수입 안내)]
+var RPNAME=[[/SI-?0256|G-?560E/i,'Vortex Genie 2','* 시중에 SI-0246A (혹은 SI-0246)는 우회하여 병행 수입된 제품입니다. 한국의 전기 상황에 맞지 않습니다.\n물론, 작동은 되는데, 계속 사용하다 보면, 열이 많이 나는 관계로 수명이 짧아질 수 있습니다.\n또한, 220V 용 돼지코 플러그를 별도 구입하여 연결해야만 사용할 수 있습니다.\n한국의 전기 상황, 220V/60Hz에 맞는 모터가 장착되어 있는 제품은 Scientific Industries, Inc.의 한국 독점 대리점인 저희 세일과학에서 수입하는 제품 밖에 없습니다. 저희 세일과학은 저희가 수입하는 기기 만을 A/S, 기술 서비스를 해드립니다.\n병행수입된 제품은 A/S를 해드리지 않습니다. 이점 참고하시기 바랍니다.\n\n* 추가 설명:  본 Vortex Genie Mixer는 Scientific Industries, Inc.에서 세계 최초로 창안하여 전 세계 실험실에 없어서는 안될 기기로 자리 매김하였습니다.  그 제품을 저희 세일과학이 약 40여간 시장 개척을 하여, 국내에서도 마켓쉐어가 50%를 상회는 입장에 있는데, 그 점을 이용하여, 병행 수입하여 저희 세일과학 보다 약간 싸게 공급하는 상황이 벌어지고 있습니다.\nAccessories 공급이나 A/S는 뒷전이고 오로지 기기만 공급하고 빠지는 현황입니다.\n\n저희 세일과학이 년 1,800여대 이상 꾸준히 공급해오고 있습니다만, 그 친구들 (병행 수입자)이 얼마나 수입하는지는 알 수 없습니다. 이점 유의하시기 바랍니다.']];   // [모델 번호, 품절 제목의 {품목}, 견적서 본문의 {추가}(병행수입 안내, 품절을 안 눌러도 늘 — 2026-12-23 사용자 "SI-0256만 전용 견적서 규격이 있는데 지워졌더라고")]. 이 제품만 수량 1도 '(1 Ea)'로 적음(rpParse0)
 function rpX(gun){var it=String(gun).replace(/\s*\(\d+\s*\S+\)\s*$/,'').trim();for(var i=0;i<RPNAME.length;i++)if(RPNAME[i][0].test(it))return {it:RPNAME[i][1],add:RPNAME[i][2]};return {it:it,add:''};}
-function rpSo(gun){return RP.so&&!!rpX(gun).add;}   // 품절 문구는 RPNAME 제품(SI-0256)만, 나머지는 품절을 체크해도 일반 문구(2026-12-19 사용자)
+function rpSo(gun){return RP.so&&!!rpX(gun).add;}   // 품절 문구(견적서는 통관 예정 줄이 더 있는 것)는 RPNAME 제품(SI-0256)만, 나머지는 품절을 체크해도 일반 문구(2026-12-19 사용자)
 function rpDef(f,gun){var d=RPDEF[f],k=RP.k,so=rpSo(gun);if(f==='ti')return so&&d[k+'|품절']||d[''];return so&&d[k+'|품절']||RP.pre&&d[k+'|마감']||d[k];}   // 저장한 틀이 없을 때: 종류+품절 > 종류+마감 > 종류
+function rpAdd(t){if(/\{추가\}|병행\s*수입/.test(t))return t;var L=t.split('\n'),i=L.length;for(var j=L.length-1;j>=0;j--)if(/\{서명\}|드림\s*$|^\s*E-?Mail/i.test(L[j])){i=j;if(!/E-?Mail/i.test(L[j]))break;}
+  return L.slice(0,i).join('\n').replace(/\s+$/,'')+'\n\n{추가}'+(i<L.length?'\n\n'+L.slice(i).join('\n'):'');}
 function rpKey(){return RP.k+(RP.pre?'|마감':'')+(RP.so?'|품절':'');}
 function rpSave(){try{LS.setItem('td_rp',JSON.stringify(RP));}catch(e){}}
 function rpNm(){return B&&Array.isArray(B.nm)?B.nm:RP.nm||[];}
@@ -482,19 +484,22 @@ function rpParse0(ft){var s=rpName(ft),to='',it=s,m=s.match(/^(.*?)\s+-\s+(.*)$/
   it=it.replace(/(^|[^가-힣])재?견적서?(?![가-힣])/g,'$1').replace(/(^|[\s(])(거래명세서|명세서)(?=[\s()\-:]|$)/g,'$1').replace(/^[\s\-:,]+/,'').replace(/\(\s*\)/g,'').replace(/\s+/g,' ').trim();   // '견적 BLX-312 1 Ea'·'견적(BLX-312) 1 Ea'·'견적OK-0500'
   var bal=function(x){x=x.trim().replace(/[\s,\-]+$/,'');var o=(x.match(/\(/g)||[]).length,c=(x.match(/\)/g)||[]).length;if(o>c)x=x.replace(/\((?!.*\()/,'');else if(c>o)x=x.replace(/\)(?!.*\))/,'');x=x.trim();var w=x.match(/^\(([^()]*)\)$/);return w?w[1].trim():x;};   // 짝 안 맞는 괄호·통째 괄호 벗김
   it=it.replace(/\s*\+\s*택배비[^,+]*/g,'').trim();   // '제품 + 택배비'의 '+ 택배비'는 제목·본문에서 뺌(2026-12-21 사용자)
+  var one=function(n,x){return +n===1&&!RPNAME.some(function(r){return r[0].test(x);});};   // 수량 1이면 수량을 빼고 2부터 적음(2026-12-21 사용자). SI-0256만 1도 적음(2026-12-23 사용자 "SI-0256은 (1 Ea)를 빼지 말아주고")
   var ps=it.split(/\s*,\s*/),QR=/^(.*?)\s*(?:\((\d+)\)|\((\d+)\s*ea\)|(\d+)\s*(?:ea|set|개|대))$/i;
-  if(ps.filter(function(x){return QR.test(x);}).length>=2)return {to:to,gun:ps.map(function(x){var m=x.match(QR);var n=m&&(m[2]||m[3]||m[4]);return !m?bal(x):+n===1?bal(m[1]):m[3]?bal(m[1])+' ('+m[3]+' Ea)':bal(m[1])+'('+n+')';}).join(', ')};   // 수량 1이면 수량을 빼고 2부터 적음(2026-12-21 사용자)   // 여러 품목: 'OK-0500-901(6), SI-H524(2)'·'OK-0500-902 (1 Ea), SI-V203 (1 Ea)'(사용자 메일 그대로, 'N Ea'는 '(N)'으로)
+  if(ps.filter(function(x){return QR.test(x);}).length>=2)return {to:to,gun:ps.map(function(x){var m=x.match(QR);var n=m&&(m[2]||m[3]||m[4]);return !m?bal(x):one(n,m[1])?bal(m[1]):m[3]?bal(m[1])+' ('+m[3]+' Ea)':bal(m[1])+'('+n+')';}).join(', ')};   // 여러 품목: 'OK-0500-901(6), SI-H524(2)'·'OK-0500-902 (1 Ea), SI-V203 (1 Ea)'(사용자 메일 그대로, 'N Ea'는 '(N)'으로)
   var q=it.match(/^(.*?)[\s(]*(\d+)\s*(ea|set|개|대)\s*\)?$/i),gun=bal(it);
-  if(q&&bal(q[1]))gun=+q[2]===1?bal(q[1]):bal(q[1])+' ('+q[2]+' '+(/^ea$/i.test(q[3])?'Ea':q[3])+')';
-  else{var q1=gun.match(/^(.*?)\s*\(1\)$/);if(q1&&q1[1])gun=q1[1];}   // 'G-560E(1)'처럼 괄호 수량 1도 뺌
+  if(q&&bal(q[1]))gun=one(q[2],q[1])?bal(q[1]):bal(q[1])+' ('+q[2]+' '+(/^ea$/i.test(q[3])?'Ea':q[3])+')';
+  else{var q1=gun.match(/^(.*?)\s*\(1\)$/);if(q1&&q1[1]&&one(1,q1[1]))gun=q1[1];}   // 'G-560E(1)'처럼 괄호 수량 1도 뺌
   return {to:to,gun:gun};}
 function rpGun(){var m=RP.ti.match(/^(.*?)\s*에 대한\s*\S+$/);return m?m[1].trim():rpParse(RP.ft).gun||RP.ti.trim();}   // 제목을 손으로 고치면 본문은 제목을 보고 만듦
-function rpFill(t,to,gun){var x=rpX(gun);t=(x.add?t.split('{추가}').join(x.add):t.replace(/\s*\{추가\}(\s*)/g,'$1')).split('{서명}').join(RPDEF.sig).split('{건}').join(gun).split('{품목}').join(x.it).split('{종류}').join(RP.k).split('{내년}').join(String(ymdP(TODAY)[0]+1));
+function rpYear(){var d=ymdP(TODAY);return d[0]+(d[1]>6?1:0);}
+function rpFill(t,to,gun){var x=rpX(gun);t=(x.add?t.split('{추가}').join(x.add):t.replace(/\s*\{추가\}(\s*)/g,'$1')).split('{서명}').join(RPDEF.sig).split('{건}').join(gun).split('{품목}').join(x.it).split('{종류}').join(RP.k).split('{내년}').join(String(rpYear())).split('내년도 ('+ymdP(TODAY)[0]+'년)').join('올해 ('+ymdP(TODAY)[0]+'년)');
   return to?t.split('{받는분}').join(to):t.replace(/^\{받는분\},?\s*\n+/,'').split('{받는분}').join('');}
 function rpGen(all){RP.k=rpKind();var tp=RP.tp[rpKey()]||{},p=rpParse(RP.ft);
   if(all){if(!p.gun){if(RP.ft.trim())RP.ti=RP.at=RP.bd=RP.ab='';return;}RP.ti=RP.at=rpFill(tp.ti||rpDef('ti',p.gun),p.to,p.gun);}   // 파일 이름에 품목이 없으면 앞 문서 글을 남기지 않고 비움
   if(!all&&RP.bd&&RP.bd!==RP.ab)return;   // 손으로 고친 본문은 그대로
   var g=all?p.gun:rpGun();if(!g)return;var so=rpSo(p.gun),tb=tp.bd&&!/\{서명\}|F\s*A\s*X/i.test(tp.bd)?tp.bd.replace(/\s+$/,'')+'\n\n{서명}':tp.bd;   // 서명 없이 저장해 둔 틀엔 서명을 붙임
+  if(tb&&RP.k==='견적서'&&rpX(p.gun).add)tb=rpAdd(tb);
   RP.bd=RP.ab=rpFill(tb||rpDef('bd',p.gun),p.to,so&&RP.k==='거래명세서'?p.gun:g);}
 var RPGEN=/^(?:[\s,·]|(?:요청|문의|주문|의뢰|말씀)(?:하신|해\s*주신|주신)?|세일과학|견적서?|거래명세서|제품|상품|품목|물품|장비|기기|부품|소모품|건|내용|아래|첨부|해당|이번)*$/;
 function rpClean(t,isTi){var re=isTi?/^((?:\[[^\]]*\]\s*|.*?(?:하신|주신)\s+)?)(.*?)(\s*(?:재고 소진)?에 대한)/:/^((?:\[[^\]]*\]\s*|.*?(?:하신|주신)\s+)?)(.*?)(\s*에 대한\s*(?:\{종류\}|견적|거래명세서|명세서))/;
@@ -526,7 +531,7 @@ function rpNmHtml(){var nm=rpNm(),have={};nm.forEach(function(r){have[r[0].toLow
     '<div class="rpr"><input id="rp_nc" placeholder="품목 (예 580-2013-00)"><input id="rp_nn" placeholder="표시 (예 Rubber cover)"><button data-rp="nmadd">추가</button></div>'+
     (nm.length?nm.map(function(r,i){return '<div class="rpm"><span data-rp="nmed:'+i+'">'+esc(r[0])+' → <b>'+esc(r[1])+'</b></span><button data-rp="nmdel:'+i+'" aria-label="지우기">✕</button></div>';}).join(''):'<div class="rpn">아직 규칙이 없어요</div>');}
 function rpHtml(t){var f='font-family:\'맑은 고딕\',\'Malgun Gothic\',sans-serif';
-  return '<div style="'+f+'"><span style="'+f+'">'+esc(t).replace(/^ | (?= )/gm,'&nbsp;').replace(/\r?\n/g,'<br>')+'</span></div>';}
+  return '<div style="'+f+'"><span style="'+f+'">'+esc(t).replace(/^\* \d{4}년 1월 중순 통관 예정.*$/gm,'<b>$&</b>').replace(/SI-0246A \(혹은 SI-0246\)/g,'<b><u>$&</u></b>').replace(/^ | (?= )/gm,'&nbsp;').replace(/\r?\n/g,'<br>')+'</span></div>';}
 function rpCopy(t,html){if(!t){toast('복사할 내용이 없어요');return;}
   var c=navigator.clipboard,ok=function(){toast('복사했어요');},old=function(){var a=document.createElement('textarea'),r=false,on=function(e){if(!html)return;e.preventDefault();e.clipboardData.setData('text/html',html);e.clipboardData.setData('text/plain',t);};
       a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();document.addEventListener('copy',on);
@@ -813,7 +818,7 @@ function itemRow(o,opt){opt=opt||{};var left,tt,sub,cls='it',at='',r=o.ref;
     sub=srcTag('hh')+esc('고정 '+r[0]+(r[4]?' · '+r[4]:''))+' · 예정 줄은 그달 1일에 생겨요';}
   if(opt.past&&o.k!=='td'){left='<div class="ck on">✔</div>';if(!/ done/.test(cls))cls+=' done';}   // 끝난 일·지난 일의 디데이·카드값 등(체크 칸 없는 것)은 지났으면 끝낸 것으로(2026-12-21 사용자 "문천우 디데이도 지났으면 체크해줘 아래 카드값도")
   return '<div class="'+cls+'"'+at+'>'+left+'<div><div class="tt">'+tt+'</div><small>'+sub+'</small></div><div class="rt">'+rtOf(o,opt)+'</div></div>';}
-function planGroup(list,label){return '<details class="fold"><summary>'+esc(label)+' ▾</summary>'+list.map(function(r){return itemRow({x:plDay(r),k:'plan',src:'hh',ref:r});}).join('')+'<a class="more" href="../household/">가계부에서 확정하기 ›</a></details>';}
+function planGroup(list,label){return '<div class="subh">'+esc(label)+'</div>'+list.map(function(r){return itemRow({x:plDay(r),k:'plan',src:'hh',ref:r});}).join('')+'<a class="more" href="../household/">가계부에서 확정하기 ›</a>';}
 function head(){var p=ymdP(TODAY),tz=B&&B.tz&&B.tz!=='KST'?B.tz:'KST';
   return '<div class="top"><h1>할 일</h1><div class="r"><span>'+p[1]+'월 '+p[2]+'일 ('+WD[wd(TODAY)]+') · '+esc(tz)+'</span><a class="lk" href="../household/">📒 가계부</a><a class="lk" href="/stock-score/journal.html">📈 매매일지</a><button class="rf" data-act="srch" aria-label="검색">🔍</button><button class="rf'+(LOADING?' spin':'')+'" data-act="reload" aria-label="새로 불러오기">↻</button>'+
     '</div></div>'+
@@ -833,8 +838,7 @@ function drawToday(){var T=TODAY,P=ymdP(T),y=P[0],m=P[1],M0=dayOf(y,m,1),M1=dayO
   h+='<div class="addb"><button data-act="addtd">＋ 할 일 추가</button><button data-act="adddd">＋ 디데이 추가</button></div>';
   var dc='<div class="card"><div class="hd"><b>가까운 디데이</b><span>디데이 '+DD.filter(function(d){return !d.bad;}).length+'개</span></div>'+
     (up.length?up.slice(0,4).map(ddUpRow).join('')+'<a class="more" data-tab="dd">디데이 전체 ›</a>':'<div class="empty">다가오는 디데이가 없어요</div>')+'</div>';
-  if(WIDE){var mc=monthCard(y,m,M0,M1,1);h+='<div class="ddg"><div class="ddc">'+mc[0]+dc+'</div><div class="ddc">'+mc[1]+'</div></div>';}   // PC 2단(2026-12-14 사용자): 왼쪽 이번 달(끝난 일)·가까운 디데이, 오른쪽 남은 일
-  else h+=monthCard(y,m,M0,M1)+dc;   // 폰은 한 카드 그대로
+  var mc=monthCard(y,m,M0,M1,WIDE);h+=WIDE?'<div class="ddg"><div class="ddc">'+mc[0]+'</div><div class="ddc">'+mc[1]+dc+'</div></div>':mc[0]+dc+mc[1];
   return h;}
 function monthCard(y,m,M0,M1,sp){var T=TODAY,rows=[],sums=[],tot=0,dn=0;
   TD.forEach(function(t){var L=occList(t,M0,M1);if(!L.length)return;var c=0;L.forEach(function(x){tot++;if(t.done[ymd(x)]){dn++;c++;}});
@@ -850,20 +854,18 @@ function monthCard(y,m,M0,M1,sp){var T=TODAY,rows=[],sums=[],tot=0,dn=0;
   var cur=M0<=T&&T<=M1,lead=[];if(cur){TD.forEach(function(t){if(!t.lead)return;occList(t,M1+1,T+t.lead).forEach(function(x){if(!t.done[ymd(x)])lead.push({x:x,k:'td',src:t.src,ref:t,done:false});});});mkItems(Math.max(T+1,M1+1),T+3,false).forEach(function(o){if(o.ref.rate)lead.push(o);});lead.sort(byX);}   // 미리 보이는 다음 달 일
   up=miss.concat(up,lead);
   var oldPlan=cur?HH.plan.filter(function(r){var x=plDay(r);return x!=null&&x<T;}):[],hol=cur?holOf(T):null;
-  var plans=HH.plan.filter(function(r){var x=plDay(r);return x!=null&&x>=T&&x<=M1;}),bill=false;   // 카드값 적기 줄은 뺌(카드값 = 지난달 신한+농협 사용 합)
+  var plans=HH.plan.filter(function(r){var x=plDay(r);return x!=null&&x>=T&&x<=M1;});   // 카드값 적기 줄은 뺌(카드값 = 지난달 신한+농협 사용 합)
   var h='<div class="card"><div class="hd"><b>'+m+'월 할 일</b><span>'+(tot?dn+'개 끝 / '+tot+'개':'')+'</span></div>'+(tot?'<div class="pg"><i style="width:'+Math.round(dn/tot*100)+'%"></i></div>':'');
   h+=sums.map(function(o){var t=o.t;return '<div class="it" data-ed="'+t.row+'"><div class="dot '+t.src+'"><i></i></div><div><div class="tt">'+esc(t.title)+(t.time?'<span class="tm">'+esc(t.time)+'</span>':'')+'</div><small>'+srcTag(t.src)+esc(ruleText(t))+' · 이번 달 '+o.c+'/'+o.n+'번 함</small></div><div class="rt">'+(o.nx!=null?md(o.nx)+'<b>'+(o.nx===T?'오늘':'D-'+(o.nx-T))+'</b>':'')+'</div></div>';}).join('');
-  var pastH=past.length?'<div class="subh">끝난 일·지난 일 '+past.length+'</div>'+past.map(function(o){return itemRow(o,{past:1});}).join(''):'';   // 폰(1단): 남은 일을 위에, 끝난 일·지난 일은 아래로(2026-12-14 사용자)
-  if(sp)h+=pastH;else if(past.length&&(up.length||plans.length||oldPlan.length))h+='<div class="subh">남은 일</div>';
+  var pastH=past.map(function(o){return itemRow(o,{past:1});}).join('');
+  if(!sp)h+='<div class="subh">남은 일</div>';else if(past.length)h+='<div class="subh">끝난 일·지난 일 '+past.length+'</div>'+pastH;
   var hA=h;if(sp)h='<div class="card"><div class="hd"><b>남은 일</b><span>'+(up.length?up.length+'개':'')+'</span></div>';   // PC: 남은 일은 오른쪽 카드로   // 항상 펼쳐서 맨 위에(2026-12-13 사용자)
   if(cur)h+=(hol?'<div class="holn">오늘 '+esc(hol[0])+(hol[1]?' · 증시 휴장':' · 공휴일(증시 휴장)')+'</div>':'')+fLines(T);
   h+=up.map(function(o){return itemRow(o);}).join('');
-  var folds=(oldPlan.length?planGroup(oldPlan,'가계부에서 확정 안 한 지난 예정 줄 '+oldPlan.length+'개'):'')+(plans.length?planGroup(plans,'가계부 예정 줄 '+plans.length+'개 · 확정하면 사라져요'):'')+
-    (mks.length?'<details class="fold"><summary>'+m+'월 증시 휴장 (한국·미국·일본·프랑스) '+mks.length+' ▾</summary>'+mks.map(function(o){return itemRow(o);}).join('')+'</details>':'');   // 접는 세 줄은 끝난 일 아래로(2026-12-18 사용자)
-  if(sp)hA+=folds;
-  if(sp?!up.length:!sums.length&&!up.length&&!bill&&!plans.length&&!oldPlan.length&&!past.length&&!mks.length)h+='<div class="empty">이번 달 남은 일이 없어요</div>';
-  if(!sp)h+=pastH+folds;
-  return sp?[hA+'</div>',h+'</div>']:h+'</div>';}
+  if(!up.length&&(sp||!sums.length))h+='<div class="empty">이번 달 남은 일이 없어요</div>';
+  h+=(oldPlan.length?planGroup(oldPlan,'가계부에서 확정 안 한 지난 예정 줄 '+oldPlan.length+'개'):'')+(plans.length?planGroup(plans,'가계부 예정 줄 '+plans.length+'개 · 확정하면 사라져요'):'')+
+    (mks.length?'<div class="subh">'+m+'월 증시 휴장 (한국·미국·일본·프랑스) '+mks.length+'</div>'+mks.map(function(o){return itemRow(o);}).join(''):'');
+  return sp?[hA+'</div>',h+'</div>']:[h+'</div>',past.length?'<div class="card"><div class="hd"><b>끝난 일·지난 일</b><span>'+past.length+'개</span></div>'+pastH+'</div>':''];}
 function ddUpRow(e){var d=e.d,tag=d.yr?'<span class="tg'+(d.lu?' lu':'')+'">'+(d.lu?'음력 매년':'매년')+'</span>':'';if(d.vac)tag+='<span class="tg">휴가</span>';
   var base=d.lu?'음력 '+d.y+'.'+pad(d.m)+'.'+pad(d.d):fullD(d.base);
   return '<div class="ddr up" data-dd="'+d.row+'"><div><b>'+esc(d.title)+tag+'</b><small>'+base+(d.yr&&e.x!==d.base?' → '+(d.lu?'양력 ':'')+fullD(e.x)+(e.n?' · '+e.n+'번째':''):'')+'</small></div><div class="v'+(e.x===TODAY?' today':'')+'">'+dl(e.x)+'</div></div>';}
@@ -1022,7 +1024,7 @@ function scrSave(){if(!B||!render.r)return;SCR[TAB]=window.scrollY;app.querySele
 window.addEventListener('scroll',function(){clearTimeout(scrSave.t);scrSave.t=setTimeout(scrSave,250);},true);   // 창·메모 칸 스크롤 모두(capture)
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')scrSave();});window.addEventListener('pagehide',scrSave);
 function render(){var y0=window.scrollY;app.querySelectorAll('.mop[data-w]').forEach(function(d){PSCR[d.dataset.w]=d.scrollTop;});
-  var dk=function(d){var u=d.querySelector('summary');return TAB+'|'+(u?u.textContent.replace(/[\d,]+/g,'#'):'');},dopen={};app.querySelectorAll('details').forEach(function(d){dopen[dk(d)]=d.open;});   // 접어 둔 칸(예정 줄·휴장 등)을 열어 뒀으면 다시 그려도 그대로(2026-12-16 사용자)
+  var dk=function(d){var u=d.querySelector('summary');return TAB+'|'+(u?u.textContent.replace(/[\d,]+/g,'#'):'');},dopen={};app.querySelectorAll('details').forEach(function(d){dopen[dk(d)]=d.open;});   // 접어 둔 칸(생리 탭 예전 기록)을 열어 뒀으면 다시 그려도 그대로(2026-12-16 사용자)
   render0();app.querySelectorAll('details').forEach(function(d){var k=dk(d);if(dopen[k]!==undefined)d.open=dopen[k];});
   app.querySelectorAll('.mop[data-w]').forEach(function(d){if(PSCR[d.dataset.w])d.scrollTop=PSCR[d.dataset.w];});if(window.scrollY!==y0)window.scrollTo(0,y0);
   if(B&&!render.r){render.r=1;if(SCR[TAB])window.scrollTo(0,SCR[TAB]);}}   // 페이지를 새로 연 뒤 자료를 처음 그릴 때 이 탭에서 보던 자리로(td_scr)

@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ko">
 <head>
-<meta charset="utf-8"><script>/*@common err,try,pill,ver,fit,num — 공통 화면 코드(원본 household-ledger tools/pages/common.js). 여기서 고치지 않음: page_ver.py·build.py가 채움 */
+<meta charset="utf-8"><script>/*@common err,try,pill,ver,fit,num,chart — 공통 화면 코드(원본 household-ledger tools/pages/common.js). 여기서 고치지 않음: page_ver.py·build.py가 채움 */
 /* 화면 오류 상자: 화면 코드가 고장 났거나 화면 파일을 못 받았을 때만 맨 위에 원인을 보여 줌 */window.addEventListener("error",function(ev){var g=ev.target,f=g&&g.tagName==="SCRIPT"&&!g.onerror&&g.src.indexOf(location.origin+"/")===0?g.src.split("?")[0].split("/").pop():"",m=f||String(ev.message||"");if(!m||m==="Script error.")return;var t=f?"화면 파일을 못 받았어요: "+f:"화면 오류: "+m+(ev.lineno?" (줄 "+ev.lineno+")":"");function show(){if(document.getElementById("scrErr"))return;var d=document.createElement("div");d.id="scrErr";d.style.cssText="position:relative;z-index:99999;font:13px/1.5 sans-serif;padding:10px 14px;margin:8px;border-radius:10px;background:#fde8e8;color:#b42318;word-break:break-all";d.appendChild(document.createTextNode(t));d.appendChild(document.createElement("br"));d.appendChild(document.createTextNode((f?"새로고침해 보고, 그래도 같으면 ":"")+"이 글을 캡처해서 보내 주세요."));document.body.insertBefore(d,document.body.firstChild);}if(document.body)show();else document.addEventListener("DOMContentLoaded",show);},true);
 function pgTry(job,max,stop){var i=0;function one(){i++;return job(i).catch(function(e){if(i>=(max||3)||stop&&stop(e))throw e;return new Promise(function(z){setTimeout(z,1500);}).then(one);});}return one();}
 function pgPill(t,click){var e=document.getElementById('pg-pill');if(!t){if(e)e.remove();return;}
@@ -18,6 +18,30 @@ function pgVer(o){if(location.protocol==='file:'||!/^[0-9a-f]{8}$/.test(o.ver)||
     if(o.before)o.before();pgSoon(o.busy,pgFresh);}).catch(function(){});}
 function pgFit(e,step,min,over,each){var f=parseFloat(getComputedStyle(e).fontSize);while(f>min&&(over?over():e.scrollWidth>e.clientWidth)){f-=step;e.style.fontSize=f+'px';if(each)each(f);}return f;}
 function pgNum(n){n=+n;return Number.isInteger(n)?String(n).replace(/\B(?=(\d{3})+(?!\d))/g,','):n.toLocaleString()}
+function pgChart(el,o){var q=el._pgc,cv=el.tagName==='CANVAS',keep=q&&o.key!==undefined&&o.key===q.o.key?q.i:-1;
+  if(!q){q=el._pgc={i:-1};el.style.cursor='pointer';el.style.touchAction='pan-y';el.style.webkitTapHighlightColor='transparent';
+    q.b=cv?document.createElement('div'):document.createElementNS('http://www.w3.org/2000/svg','rect');q.b.setAttribute('class','pgband');
+    q.b.style.cssText=(cv?'position:absolute;background:#808080;opacity:.16':'fill:#808080;fill-opacity:.16')+';pointer-events:none;display:none';
+    var near=function(e){var p=q.o,r,x,k=0;if(!p.n||(p.skip&&p.skip(e)))return -1;
+      if(cv)x=e.clientX-el.getBoundingClientRect().left;else{r=el.getScreenCTM();if(!r)return -1;x=(e.clientX-r.e)/r.a;}
+      for(var i=1;i<p.n;i++)if(Math.abs(p.x(i)-x)<Math.abs(p.x(k)-x))k=i;return k;};
+    q.set=function(i){var p=q.o,b=q.b,x,w;q.i=i;
+      if(i<0){b.style.display='none';q.box.innerHTML=p.hint||'';if(p.leave)q.box.style.display='none';return;}
+      if(p.leave){var y=el.getBoundingClientRect().top;if(pgChart.on&&pgChart.on!==q)pgChart.on.set(-1);pgChart.on=q;q.box.style.display='block';y=el.getBoundingClientRect().top-y;if(y)scrollBy(0,y);}   // 위 그래프의 상자가 닫혀도 이 그래프가 손 밑에서 밀려나지 않게
+      w=Math.min(p.right-p.left,Math.max(cv?1:8,p.w||(p.n>1?Math.abs(p.x(p.n-1)-p.x(0))/(p.n-1):0)));x=Math.max(p.left,Math.min(p.right-w,p.x(i)-w/2));
+      if(cv){b.style.left=el.offsetLeft+x+'px';b.style.top=el.offsetTop+p.top+'px';b.style.width=w+'px';b.style.height=p.bottom-p.top+'px';}
+      else{b.setAttribute('x',x);b.setAttribute('y',p.top);b.setAttribute('width',w);b.setAttribute('height',p.bottom-p.top);b.setAttribute('rx',2);}
+      b.style.display='';q.box.innerHTML=p.html(i);};
+    var go=function(e){var i=near(e);if(i>=0&&i!==q.i)q.set(i);};
+    el.addEventListener('pointermove',go);
+    el.addEventListener('pointerdown',function(e){var was=q.i;go(e);q.go=e.pointerType!=='touch'||was===q.i;});
+    el.addEventListener('pointerleave',function(e){if(q.o.leave&&e.pointerType==='mouse'){q.b.style.display='none';q.i=-1;}});
+    el.addEventListener('click',function(){if(q.o.open&&q.go&&q.i>=0)q.o.open(q.i);});}
+  q.o=o;q.box=o.box||(q.box&&q.box.isConnected?q.box:document.createElement('div'));
+  if(!o.box&&!q.box.isConnected){q.box.className='cinfo';el.insertAdjacentElement('afterend',q.box);}
+  if(!q.b.isConnected){if(cv)el.insertAdjacentElement('afterend',q.b);else el.insertBefore(q.b,el.firstChild);}
+  if(keep<0||keep>=o.n)keep=o.at>=0&&o.at<o.n?o.at:-1;q.set(keep);
+  if(!pgChart.out){pgChart.out=1;document.addEventListener('pointerdown',function(e){var c=pgChart.on;if(c&&e.pointerType!=='touch'&&!(e.target._pgc===c||c.box.contains(e.target)||(e.target.closest&&e.target.closest('svg')&&e.target.closest('svg')._pgc===c))){c.set(-1);pgChart.on=null;}});}}
 /*@common-end*/</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow,noarchive,nosnippet">
@@ -57,7 +81,7 @@ thead{position:sticky;top:0;background:var(--card)}tr.tot td{font-weight:700;col
 <div class="hd"><h1>커밋 기록</h1><div class="sub" id="upd">불러오는 중…</div></div>
 <div class="kpi" id="kpi"></div>
 <div class="kpi" id="act" title="비공개 저장소 GitHub Actions 사용(이번 달, 30분마다 셈)"></div>
-<div class="card"><div class="rng" id="rng"></div><div id="chart"></div><div class="leg" id="leg"></div><div id="tip">막대를 누르면 그날 저장소별 수</div></div>
+<div class="card"><div class="rng" id="rng"></div><div id="chart"></div><div class="leg" id="leg"></div><div id="tip"></div></div>
 <div class="card tw"><table id="tb"></table></div>
 </div>
 <script>
@@ -79,7 +103,7 @@ function caseMerge(){ var nm={}, g={}; R.forEach(function(r){ nm[r[0].toLowerCas
   Object.keys(g).forEach(function(l){ var ks=g[l], keep=nm[l]||ks[0]; if(ks.length<2&&ks[0]===keep) return;
     var sum=function(k){ var d=D.repos[k].days,n=0; for(var x in d) n+=net(d[x]); return n; }, best=ks[0];
     ks.forEach(function(k){ if(sum(k)>sum(best)) best=k; }); var v=D.repos[best]; ks.forEach(function(k){ delete D.repos[k]; }); D.repos[keep]=v; }); }
-var D,RNG=30;
+var D,RNG=30,PICK='';   // PICK = 그래프에서 고른 날(다시 그려도 그대로)
 function kst(off){ var t=new Date(Date.now()+9*36e5-off*864e5); return t.toISOString().slice(0,10); }
 function addDay(s,n){ var t=new Date(s+'T00:00:00Z'); t.setUTCDate(t.getUTCDate()+n); return t.toISOString().slice(0,10); }
 // 자동 커밋(봇·PC 시험 결과, 하루 칸 [전체,claude,자동,codex]의 셋째)은 뺌 — 2026-12-18 사용자 "내가 아무것도 안 하는 날은 0이 나오게"
@@ -113,11 +137,11 @@ function draw(){ actDraw();
   for(var g=0;g<=4;g++){ var v=Math.round(max*g/4),y=H-B-(H-B-6)*g/4; s+='<line x1="'+L+'" x2="'+W+'" y1="'+y+'" y2="'+y+'" stroke="var(--line)"/><text x="'+(L-4)+'" y="'+(y+3)+'" text-anchor="end">'+v+'</text>'; }
   days.forEach(function(d,i){ var y=H-B,x=L+i*bw;
     R.forEach(function(r){ var n=day(r[0],d)[0]; if(!n) return; var h=(H-B-6)*n/max; y-=h; s+='<rect x="'+(x+bw*.1)+'" y="'+y+'" width="'+Math.max(bw*.8,1)+'" height="'+h+'" fill="'+r[2]+'"/>'; });
-    s+='<rect data-d="'+d+'" x="'+x+'" y="0" width="'+bw+'" height="'+(H-B)+'" fill="transparent"/>';
     var step=Math.ceil(days.length/Math.max(3,Math.floor(W/60))); if(i%step==0) s+='<text x="'+(x+bw/2)+'" y="'+(H-4)+'" text-anchor="middle">'+d.slice(5)+'</text>'; });
   c.innerHTML='<svg viewBox="0 0 '+W+' '+H+'">'+s+'</svg>';
-  c.onclick=function(e){ var d=e.target.getAttribute('data-d'); if(!d) return;
-    document.getElementById('tip').textContent=d+' · '+tot(d)+'개 — '+R.filter(function(r){ return day(r[0],d)[0]; }).map(function(r){ return r[1]+' '+day(r[0],d)[0]; }).join(', '); };
+  // 그날 저장소별 수(2026-12-23 사용자 "마우스 올리면 회색 표시 그날 정보 아래 표시"): 공통 pgChart. 자료를 새로 받거나 기간을 바꿔 다시 그려도 고른 날은 그대로(PICK)
+  pgChart(c.firstChild,{n:days.length,x:function(i){ return L+(i+.5)*bw; },w:bw,left:L,right:W,top:0,bottom:H-B,box:document.getElementById('tip'),at:days.indexOf(PICK),hint:'막대에 마우스를 올리거나 누르면 그날 저장소별 수',
+    html:function(i){ var d=PICK=days[i]; return d+' · '+tot(d)+'개 — '+R.filter(function(r){ return day(r[0],d)[0]; }).map(function(r){ return r[1]+' '+day(r[0],d)[0]; }).join(', '); }});
   document.getElementById('leg').innerHTML=R.map(function(r){ return '<span><i style="background:'+r[2]+'"></i>'+r[1]+'</span>'; }).join('');
   fitLeg();
   // 표: 가로 = 사이트, 세로 = 날짜(최근이 위, 커밋 없는 날은 뺌), 맨 위 줄 = 이 기간 합
@@ -164,7 +188,7 @@ function load(){ ckRun(); var old=null; try{ old=JSON.parse(localStorage.getItem
 load();
 // 새 판 확인 = 공통 pgVer(맨 위 @common): 옆의 version.txt가 이 파일의 판(PB, tools/pages/page_ver.py가 넣음)과 다르면 옛 파일(폰이 복원한 탭·브라우저 캐시) → 한 번만 새로 받아 새로고침.
 // 돌아왔을 때 5분 지났으면 자료(data.json)도 새로 받아 다시 그림.
-var PB='45f3ee46'; var LAST=Date.now();
+var PB='b5bb929d'; var LAST=Date.now();
 function verCheck(){ pgVer({ver:PB,key:'csBuild'}); }
 function back(){ if(document.visibilityState==='hidden') return; verCheck();
   if(Date.now()-LAST>300000){ LAST=Date.now(); pgPill('↻ 최신 확인 중'); got(fetchJ('data.json')); ckRun(); } }
