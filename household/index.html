@@ -174,7 +174,7 @@ details.grp .tx{font-size:12.5px}
 <div class="modal" id="modal"><div class="sheet"><div class="sh-h"><button class="x" id="mx">✕</button><b id="mt"></b><div class="sh-sum" id="ms"></div><div class="chips" id="mc"></div></div><div class="sh-b" id="mb"></div></div></div>
 <script>
 (function(){
-  var ls=window.localStorage,U=ls.getItem('hh_u'),K=ls.getItem('hh_k'),HB='16664934';
+  var ls=window.localStorage,U=ls.getItem('hh_u'),K=ls.getItem('hh_k'),HB='9f3dba16';
   function msg(t,btn){var bs='font-size:15px;padding:8px 14px;margin:0 8px 8px 0';
     document.body.insertAdjacentHTML('afterbegin','<div style="font:14px sans-serif;padding:16px;max-width:520px;margin:0 auto">'+t+(btn?'<p>'+(btn>1?'<button id="hhRl" style="'+bs+'">다시 불러오기</button>':'')+'<button id="hhRe" style="'+bs+'">주소·키 다시 입력</button></p>':'')+'</div>');
     var b=document.getElementById('hhRe');if(b)b.onclick=function(){ls.removeItem('hh_u');ls.removeItem('hh_k');location.reload();};
@@ -187,7 +187,7 @@ details.grp .tx{font-size:12.5px}
   window.HHAPI={u:U,k:K};
   var T0=performance.now(),T1=0,SZ=0,old=null;
   try{old=JSON.parse(ls.getItem('hh_boot')||'null');}catch(e){old=null;}
-  var sig=function(v){var o={};for(var k in v)if(k!=='made'&&k!=='stockDue')o[k]=v[k];return JSON.stringify(o);};
+  var sig=function(v){if(v.sg)return v.sg;var o={};for(var k in v)if(k!=='made'&&k!=='stockDue')o[k]=v[k];return JSON.stringify(o);};   // 지문은 서버가 준 것(sg). 없으면(서버를 앞 판으로 되돌렸을 때) 자료 전체
   var oldSig=old?sig(old):'';   // 그리기 전에 지문을 떠 둠(화면 코드가 받은 자료를 고쳐 쓰므로 그린 뒤엔 늘 달라 보였음, 2026-12-13)
   var f=function(x){return (x/1000).toFixed(1)+'초';};
   function stamp(t){window.HHT=t;var st=document.querySelector('.stamp'),e=document.getElementById('hhT');if(!st)return;if(e)e.textContent=t;else st.insertAdjacentHTML('beforeend','<br><span id="hhT" style="font-size:11px">'+t+'</span>');}
@@ -195,34 +195,36 @@ details.grp .tx{font-size:12.5px}
   function inUse(){var m=document.querySelector('.modal');return busy()||(window.HHW||0)!==KEPT||!!(window.PEND&&window.PEND.length)||!!(m&&getComputedStyle(m).display!=='none')||pgTyping();}
   function reloadSoon(go){if(pgSoon.w)return;pgPill('');pgSoon(inUse,go||function(){location.reload();});}   // 끝난 뒤 바로 = 공통 pgSoon
   function busy(){try{return !!(window.BQrun||window.BQ&&window.BQ.length||window.PEND&&window.PEND.some(function(x){return x.state==='wait';}));}catch(e){return true;}}   // 시트에 저장 중
-  function boot(rest,ka){return pgPost(U,K,'homeBoot',rest?[1]:[],false,function(t){T1=performance.now();SZ=t.length;},ka);}
+  function boot(a,ka){return pgPost(U,K,'homeBoot',a,false,function(t){T1=performance.now();SZ=t.length;},ka);}
   function keep(v,w){KEPT=w;try{ls.setItem('hh_boot',JSON.stringify(v));}catch(e){try{ls.removeItem('hh_boot');}catch(z){}}}
   var Tr=0,LAST=0,INFL=1,NEXT=0,BASE=oldSig,HW0=0,NEWP=false,KEPT=0;
   if(old){run(old);Tr=performance.now();var Ts=function(){stamp('지난 자료로 '+f(Tr)+'에 띄움 · 최신 확인 중…');};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){Tr=performance.now();Ts();},{once:true});else Ts();pgPill('↻ 최신 확인 중');}
   else document.body.insertAdjacentHTML('afterbegin','<div id="hhLoad" style="font:14px sans-serif;padding:16px;text-align:center;color:#666">불러오는 중…</div>');
-  function next(){if(NEXT){NEXT=0;again(1,1);}}
-  boot().then(function(j){INFL=0;setTimeout(next,0);
+  function next(){var n=NEXT;NEXT=0;if(n>1||n&&(window.HHW||0)!==KEPT)again(n);}
+  function renew(){var ss=sessionStorage,a=[];try{a=JSON.parse(ss.getItem('hh_rt')||'[]').filter(function(t){return Date.now()-t<3e5;});}catch(e){}
+    pgPill('');if(a.length>=3)return false;NEWP=true;reloadSoon(function(){ss.setItem('hh_rt',JSON.stringify(a.concat(Date.now())));location.reload();});return true;}
+  function calm(){pgPill('');try{sessionStorage.removeItem('hh_rt');}catch(e){}}
+  function look(n){if(window.HHSTK&&n<25)setTimeout(function(){look(n+1);},200);else again(1);}
+  boot([]).then(function(j){INFL=0;setTimeout(next,0);
     var l=document.getElementById('hhLoad');if(l)l.remove();
     if(!j||!j.ok){var bad=!!j&&j.err==='badkey';pgPill('');if(old){stamp('지난 자료 · 최신 자료를 못 받음: '+String(j&&j.err||'?'));if(bad)msg('키가 맞지 않아요.',1);return;}msg('불러오지 못했어요: '+String(j&&j.err||'?').replace(/</g,'&lt;'),bad?1:2);return;}
     LAST=Date.now();
-    var sv=j.ms||0,why=' · 서버 계산 '+f(sv)+' · 오가는 시간 '+f(T1-T0-sv)+' · 자료 '+Math.round(SZ/1024)+'KB',s=sig(j.v);
-    var same=!!old&&oldSig===s;
+    var sv=j.ms||0,why=' · 서버 계산 '+f(sv)+' · 오가는 시간 '+f(T1-T0-sv)+' · 자료 '+Math.round(SZ/1024)+'KB',s=sig(j.v),now=j.v.fresh;   // now = 서버가 방금 시트를 읽은 답 → 또 견주지 않음
+    var same=!!old&&(s===oldSig||s===BASE);
     keep(j.v,0);
-    if(!old){BASE=s;HW0=window.HHW||0;var T2=performance.now();run(j.v);stamp('열기 '+f(performance.now())+' = 페이지 '+f(T0)+why+' · 그리기 '+f(performance.now()-T2));return;}
-    var ss=sessionStorage;
-    if(same){pgPill('');try{ss.removeItem('hh_rn');}catch(e){}stamp('지난 자료로 '+f(Tr)+'에 띄움 · 최신과 같음(확인 '+f(T1)+')'+why);return;}
-    var rn=+(ss.getItem('hh_rn')||0);NEWP=true;pgPill('');
-    if(rn>=3){stamp('지난 자료로 띄움 · 최신 자료가 계속 달라 새로고침을 멈춤(확인 '+f(T1)+')'+why);return;}
-    stamp('지난 자료로 띄움 · 최신 자료가 달라 새로고침해요');
-    reloadSoon(function(){ss.setItem('hh_rn',String(rn+1));location.reload();});
+    if(!old){BASE=s;HW0=window.HHW||0;var T2=performance.now();run(j.v);stamp('열기 '+f(performance.now())+' = 페이지 '+f(T0)+why+' · 그리기 '+f(performance.now()-T2));if(!now)look(0);return;}
+    if(same){if(now)calm();else{pgPill('');look(0);}stamp('지난 자료로 '+f(Tr)+'에 띄움 · 최신과 같음(확인 '+f(T1)+')'+why);return;}
+    stamp(renew()?'지난 자료로 띄움 · 최신 자료가 달라 새로고침해요':'지난 자료로 띄움 · 최신 자료가 계속 달라 새로고침을 멈춤(확인 '+f(T1)+')'+why);
   }).catch(function(e){INFL=0;var l=document.getElementById('hhLoad');if(l)l.remove();var m=String(e&&e.message||e);
     if(old){pgPill('↻ 최신 자료를 못 받음 · 눌러서 다시',true);stamp('지난 자료 · 연결하지 못했어요: '+m);return;}msg('연결하지 못했어요: '+m.replace(/</g,'&lt;'),2);});
-  function again(now,rest,ka){if(INFL){if(now===1)NEXT=1;return;}if(now!==1&&(busy()||(NEWP?(window.HHW||0)===KEPT:Date.now()-LAST<3e5)))return;INFL=1;var w=window.HHW||0;
-    boot(rest,ka).then(function(j){INFL=0;setTimeout(next,0);if(!j||!j.ok)return;LAST=Date.now();var s=sig(j.v);keep(j.v,w);if(NEWP)return;   // 새로고침은 이미 정해짐(기기 저장본만 새로)
-      if(s===BASE||(window.HHW||0)!==HW0){BASE=s;HW0=w;pgPill('');return;}
-      NEWP=true;reloadSoon();},function(){INFL=0;setTimeout(next,0);});}
-  window.HHSYNC=function(){LAST=0;HW0=window.HHW||0;again(1);};
-  window.HHWARM=function(){pgRest(function(ka){if((window.HHW||0)!==KEPT&&!busy())again(1,1,ka);});};
+  function again(now,ka){if(INFL){if(now)NEXT=Math.max(NEXT,now);return;}var w=window.HHW||0;if(!now&&(busy()||(NEWP?w===KEPT:Date.now()-LAST<1e4)))return;INFL=1;
+    boot(w!==KEPT?[1,'-']:[0,BASE.length<40?BASE:'-'],ka).then(function(j){INFL=0;setTimeout(next,0);if(!j||!j.ok)return;LAST=Date.now();var v=j.v,s=v.same?BASE:sig(v);if(!v.same)keep(v,w);if(NEWP)return;   // 새로고침은 이미 정해짐(기기 저장본만 새로)
+      if(s!==BASE){if((window.HHW||0)!==w||busy())return;   // 받는 사이 저장함 → 그 저장이 끝나면 또 받아 봄(HHWARM)
+        if(w===HW0){renew();return;}if(window.HHODD&&HHODD(v))s='-';}
+      BASE=s;HW0=w;calm();},function(){INFL=0;setTimeout(next,0);});}
+  window.HHSYNC=function(){HW0=window.HHW||0;again(2);};
+  window.HHSG=function(g){var w=window.HHW||0;if(g&&HW0===w-1){HW0=w;if(BASE===g[0])BASE=g[1];}};
+  window.HHWARM=function(){pgRest(function(ka){if((window.HHW||0)!==KEPT&&!busy())again(1,ka);});};
   function verCheck(){pgVer({ver:HB,key:'hhBuild',busy:inUse,before:function(){NEWP=true;pgPill('');}});}
   function back(){if(document.visibilityState==='hidden')return;verCheck();again();}
   document.addEventListener('visibilitychange',back);window.addEventListener('focus',back);
@@ -382,11 +384,12 @@ function exLbl(){document.querySelector('#exv button[data-v="m"]').textContent='
 function exSet(y){exYear=y;exView='m';exSel=null;document.querySelectorAll('#exv button').forEach(function(z){z.classList.toggle('on',z.dataset.v==='m');});exLbl();drawEx();}
 var TXC={},TXV=0,modal=document.getElementById('modal');
 var OLD={},OLDDB=null;
+function oldH(ym){return (D.tv||{})[ym]||'';}
 function oldOpen(cb){if(OLDDB!==null)return cb(OLDDB);try{var q=indexedDB.open('hhc',1);q.onupgradeneeded=function(){q.result.createObjectStore('m');};
   q.onsuccess=function(){OLDDB=q.result;cb(OLDDB);};q.onerror=function(){OLDDB=false;cb(false);};}catch(e){OLDDB=false;cb(false);}}
 function oldLoad(){oldOpen(function(db){if(!db)return;try{var os=db.transaction('m').objectStore('m'),q=os.openCursor();
-  q.onsuccess=function(){var c=q.result;if(c){if(!OLD[c.key])OLD[c.key]=c.value;c.continue();}};}catch(e){}});}
-function oldPut(ym,rows){OLD[ym]=rows;oldOpen(function(db){if(!db)return;try{db.transaction('m','readwrite').objectStore('m').put(rows,ym);}catch(e){}});}
+  q.onsuccess=function(){var c=q.result;if(c){if(!OLD[c.key]&&c.value.h===oldH(c.key))OLD[c.key]=c.value.rows;c.continue();}};}catch(e){}});}
+function oldPut(ym,rows){OLD[ym]=rows;oldOpen(function(db){if(!db)return;try{db.transaction('m','readwrite').objectStore('m').put({h:oldH(ym),rows:rows},ym);}catch(e){}});}
 function oldDrop(ym){delete OLD[ym];oldOpen(function(db){if(!db)return;try{db.transaction('m','readwrite').objectStore('m').delete(ym);}catch(e){}});}
 function oldClear(){OLD={};oldOpen(function(db){if(!db)return;try{db.transaction('m','readwrite').objectStore('m').clear();}catch(e){}});}
 function oldGet(from,to){var out=[],m=from,first=mOpts[0];if(!first)return null;
@@ -727,6 +730,7 @@ function patchTxs(ts){ts.forEach(function(t){var yk=t[0].slice(0,7);for(var om i
     if(yk>=k.slice(0,7)&&yk<=k.slice(7))arr.push(t);
     orderTx(arr);TXC[k]=arr;}});
   TXV++;if(DRAW[PAGE])DRAW[PAGE]();}   // 여러 줄은 한 번에 끼우고 한 번만 다시 그림(구리 옮기기)
+window.HHODD=function(v){var t=v.tx0,a=TXC[t.from+t.to],k=function(rows){return rows.map(function(x){return JSON.stringify(x);}).sort().join();};return !!a&&k(a)!==k(t.rows);};
 function dropTx(row){row=Number(row);for(var om in OLD)if(OLD[om].some(function(x){return x[10]>=row;}))oldDrop(om);
   for(var k in TXC)TXC[k]=TXC[k].filter(function(x){return x[10]!==row;}).map(function(x){if(x[10]>row){x=x.slice();x[10]--;}return x;});
   TXV++;if(DRAW[PAGE])DRAW[PAGE]();}
@@ -1420,9 +1424,9 @@ setTimeout(function(){var n=mOpts.length,i0=Math.max(0,n-12),from=prevYm(prevYm(
         all.forEach(function(x){var m=x[0].slice(0,7);(by[m]=by[m]||[]).push(x);});
         grp.forEach(function(m){if(!OLD[m])oldPut(m,by[m]||[]);});step();},function(){});};
     step();},3000);},1500);
-if(D.stockDue)setTimeout(function(){run('homeStock',[],function(r){if(!r)return;
+if(D.stockDue){window.HHSTK=1;setTimeout(function(){run('homeStock',[],function(r){window.HHSTK=0;if(!r)return;if(window.HHSG)HHSG(r.sg);
   if(r.diag||r.err){D.diag=String(D.diag||'').split(' · 주식')[0].replace(/^주식.*$/,'');D.diag=(D.diag?D.diag+' · ':'')+(r.diag||('주식 연동 실패: '+r.err));drawMade();}
-  if(r.rows){setMa(r.ym,r.rows);if(PAGE==='0')all();else if(DRAW[PAGE])DRAW[PAGE]();}},function(){});},300);
+  if(r.rows){setMa(r.ym,r.rows);if(PAGE==='0')all();else if(DRAW[PAGE])DRAW[PAGE]();}},function(){window.HHSTK=0;});},300);}
 </script>
 <!-- 가계부·할 일 공통 끝 부분(tools/pages/common-end.html): build.py가 두 페이지 끝의 common-end 자리 표시에 그대로 넣음. ▲▼ 단추(맨 위로·맨 아래로) -->
 <style>#fab-ud{position:fixed;right:12px;bottom:14px;z-index:45;display:none;flex-direction:column;gap:8px}#fab-ud button{width:40px;height:40px;border-radius:50%;border:1px solid var(--grid,#ddd);background:var(--s,#fff);color:var(--t1,#191919);font-size:15px;line-height:1;box-shadow:0 2px 8px rgba(0,0,0,.18);opacity:.92;padding:0;cursor:pointer}#fab-ud button.off{opacity:.35}@media (max-width:999px){#fab-ud{display:flex}}</style>
