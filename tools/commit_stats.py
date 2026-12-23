@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""저장소별 하루 커밋 수 → <이 저장소>/data.json (첫 화면 index.html이 그림; 사이트를 seilsci.github.io로 옮기면 그쪽 tools/에 있음)
-언제: 2026-12-17 "한곳에서 누적해서 보고싶어서". Claude 작업이 끝날 때 notecheck 훅이 자동으로 부름(손으로 돌려도 됨).
+"""저장소별 하루 커밋 수·비공개 저장소의 Actions 사용 분 → 이 저장소의 data.json (첫 화면 index.html이 그림)
+언제: 2026-12-17 "한곳에서 누적해서 보고싶어서". Actions(commit-stats.yml, 30분마다)와 Claude 작업이 끝날 때의 notecheck 훅이 자동으로 부름(손으로 돌려도 됨).
 쓰는 법: python3 tools/commit_stats.py [--no-fetch] [--out 파일]   (--out: 그 파일을 옛 값으로 읽고 거기에 씀, 훅이 씀)
   /home/user(이 저장소의 부모) 아래 저장소들의 origin/main 기록을 KST 날짜별로 셈(merge 제외).
   저장소 목록은 정해 두지 않음: 옆 폴더 중 origin이 github.com/seilsci/… 이고 fetch(또는 origin/main)가 되는 것은 다 셈
@@ -27,7 +27,7 @@ from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
-while not os.path.isdir(os.path.join(ROOT, '.git')) and os.path.dirname(ROOT) != ROOT: ROOT = os.path.dirname(ROOT)   # 이 파일이 든 저장소(stock-score tools/ 또는 seilsci.github.io tools/)
+while not os.path.isdir(os.path.join(ROOT, '.git')) and os.path.dirname(ROOT) != ROOT: ROOT = os.path.dirname(ROOT)   # 이 파일이 든 저장소
 BASE = os.path.dirname(ROOT)
 OUT = sys.argv[sys.argv.index('--out') + 1] if '--out' in sys.argv else os.path.join(ROOT, 'data.json')
 CLAUDE_FROM = '2026-11-18'   # 첫 Claude 커밋(디코더·VBA). 이날부터 사용자 이름으로 PC·API에서 올라온 Claude 아닌 커밋 = 프로그램(자동)

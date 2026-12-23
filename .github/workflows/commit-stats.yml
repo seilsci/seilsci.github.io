@@ -8,8 +8,7 @@
 #   사슬 실행인데 25분을 안 기다렸으면(환경에 Wait timer가 없음) 다음을 안 걸어 쉬지 않고 도는 일 없음 → 그땐 예전처럼 cron만.
 # 필요한 설정(한 번, 사용자): Settings → Environments → wait-30m → Wait timer 체크·30 → Save protection rules.
 #   (환경은 첫 실행 때 저절로 생김. 대기는 공개 저장소에서만 무료로 됨 — 비공개 저장소엔 이 방법을 못 씀)
-# STATS_TOKEN(선택, 읽기 전용 fine-grained 토큰, Contents: Read): 있으면 그걸로 저장소 목록·받기. 12/18 실행은 없이도 비공개(household-ledger 등)까지
-#   받아짐(까닭 미확인). 못 받은 저장소는 지난 값 그대로.
+# STATS_TOKEN(읽기 전용 fine-grained 토큰, Contents: Read, 넣어 둠): 그걸로 저장소 목록·받기. 없거나 만료되면 공개 목록만 보고, 못 받은 저장소는 지난 값 그대로.
 # 세는 법은 tools/commit_stats.py(옆 폴더의 저장소를 셈) — 여기선 저장소를 기록만(파일 내용 없이, --filter=blob:none — 옛 항공권 커밋을 바꾼 파일 이름으로 가름) 받아 옆에 둠.
 # 수가 그대로면 안 올림(페이지는 '갱신'에 이 실행의 마지막 성공 시각을 씀). 올리는 커밋 제목 'commit-stats:'은 세지 않음.
 name: commit-stats
