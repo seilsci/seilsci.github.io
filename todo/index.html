@@ -22,7 +22,7 @@ function saveNow(j){if(SAVE.begin)SAVE.begin();if(j.close!==false&&SAVE.close)SA
 <link rel="preconnect" href="https://script.google.com"><link rel="preconnect" href="https://script.googleusercontent.com">
 <script>/* 처음 열기 자료(todoBoot)를 화면 코드(약 150KB)를 읽기 전에 먼저 요청(2026-12-14, 주식점수 LITE_P·순위컷 __GK와 같음).
    TDA.post = 서버 부르기(공통 pgPost: 1.5초 뒤 두 번 더, once면 한 번만). TDA.B = 판 번호(build.py가 넣음) */
-var TDA={B:'e0554d84',boot:null,post:function(fn,args,u,k,once){return pgPost(u,k,fn,args,once);}};   // 서버 부르기 = 공통 pgPost(tools/pages/common.js)
+var TDA={B:'1d398fa4',boot:null,post:function(fn,args,u,k,once){return pgPost(u,k,fn,args,once);}};   // 서버 부르기 = 공통 pgPost(tools/pages/common.js)
 /* 2026-12-18 시트 나누기: 할 일 탭(TDA.TS 함수)은 '할 일' 웹 앱(td_u·td_k), 가계부 부분(todoHh·검색·예정 줄 확정 등)은 가계부 웹 앱(hh_u·hh_k)에 동시에 물음.
    할 일을 먼저 그리고 가계부 부분은 오는 대로 채움, 가계부 쪽이 실패해도 할 일은 열림. td_u가 없으면 열 때 할 일 주소·키를 물음. */
 TDA.TS={tdBoot:1,todoSave:1,todoDel:1,todoDone:1,todoImport:1,todoOps:1,ddSave:1,ddDel:1,ddImport:1,prSave:1,prDel:1,prImport:1,prPregSet:1,loveSet:1,dySave:1,dyDel:1,moSave:1,moDel:1,moOrder:1,rpNmSet:1};
@@ -479,7 +479,7 @@ function moBg(c){var h=hexHue(c);if(!isFinite(h))return '';return isDark()?'back
 // 파일 이름 꼴 '날짜-업체 이름 직함 - 품목 수량 Ea'(예 261218-익스펜덤 이근우 사장님 - G-560E … 2 Ea, 261216-㈜아이셀 김지영 님 - 견적 BLX-312 1 Ea): 앞 날짜는 버리고, ' - ' 앞의 마지막 두 낱말 = 받는 분,
 //   뒤 = 품목('견적·견적서·거래명세서' 낱말과 짝 안 맞는 괄호는 뺌), 끝의 'N Ea' = 수량 → 건 = '품목 (N Ea)', 제목 = '건에 대한 견적서'.
 // 종류(RP.k)는 고르지 않고 파일 이름으로: 받는 분 뒤쪽에 '견적'이 있으면 견적서, 없으면 거래명세서(rpKind, 2026-12-23 사용자 "파일명으로 자동으로 판별해줘").
-// 틀: 종류·마감·품절 조합(rpKey)마다 [저장]한 제목·본문(RP.tp, 그 안의 받는 분·건·품목·종류를 {받는분}·{건}·{품목}·{종류}로 바꿔 둠), 없으면 RPDEF(rpDef). {내년} = 올해+1.
+// 틀: 종류·마감·품절 조합(rpKey)마다 [저장]한 제목·본문(RP.tp, 그 안의 받는 분·건·품목·종류를 {받는분}·{건}·{품목}·{종류}로 바꿔 둠), 없으면 RPDEF(rpDef). {내년} = rpYear().
 //   틀에는 상품명을 남기지 않음(rpTpl·rpClean, 2026-12-23 사용자 "상품명은 상품명 변환 이외에는 저장하지 말고 그대로 반영해줘요"). 상품명은 늘 파일 이름 + 품목 표시 규칙.
 // 언제 다시 만드나: 파일 고름·첨부 제목 고침·마감·품절 바꿈 → 제목·본문 모두. 제목을 고치면 본문만. 손으로 고친 제목(RP.at과 다름)·본문(RP.ab와 다름)은 그대로 두고, 손대지 않은 것은 그릴 때마다 지금 틀·규칙으로 맞춤(rpSync).
 // 답장 글·틀은 서버에 안 보내고 이 기기에만(td_rp), 품목 표시 규칙만 시트에(rpNm). 칸을 칠 때는 다시 그리지 않음(커서 그대로).
@@ -531,7 +531,9 @@ function rpParse0(ft){var s=rpName(ft),to='',it=s,m=s.match(/^(.*?)\s+-\s+(.*)$/
   else{var q1=gun.match(/^(.*?)\s*\(1\)$/);if(q1&&q1[1]&&one(1,q1[1]))gun=q1[1];}   // 'G-560E(1)'처럼 괄호 수량 1도 뺌
   return {to:to,gun:gun};}
 function rpGun(){var m=RP.ti.match(/^(.*?)\s*에 대한\s*\S+$/);return m?m[1].trim():rpParse(RP.ft).gun||RP.ti.trim();}   // 제목을 손으로 고치면 본문은 제목을 보고 만듦
-function rpFill(t,to,gun){var x=rpX(gun);t=(x.add?t.split('{추가}').join(x.add):t.replace(/\s*\{추가\}(\s*)/g,'$1')).split('{서명}').join(RPDEF.sig).split('{건}').join(gun).split('{품목}').join(x.it).split('{종류}').join(RP.k).split('{내년}').join(String(ymdP(TODAY)[0]+1));
+// 통관 줄의 해({내년}): 7~12월이면 다음 해, 1~6월이면 올해 — 12월에도 이듬해 1월에도 같은 해가 나옴(2026-12-23 사용자 "2028년으로 나오면 안됨"). 그 해가 올해면 '내년도 (…년)'은 '올해 (…년)'
+function rpYear(){var d=ymdP(TODAY);return d[0]+(d[1]>6?1:0);}
+function rpFill(t,to,gun){var x=rpX(gun);t=(x.add?t.split('{추가}').join(x.add):t.replace(/\s*\{추가\}(\s*)/g,'$1')).split('{서명}').join(RPDEF.sig).split('{건}').join(gun).split('{품목}').join(x.it).split('{종류}').join(RP.k).split('{내년}').join(String(rpYear())).split('내년도 ('+ymdP(TODAY)[0]+'년)').join('올해 ('+ymdP(TODAY)[0]+'년)');
   return to?t.split('{받는분}').join(to):t.replace(/^\{받는분\},?\s*\n+/,'').split('{받는분}').join('');}
 function rpGen(all){RP.k=rpKind();var tp=RP.tp[rpKey()]||{},p=rpParse(RP.ft);
   if(all){if(!p.gun){if(RP.ft.trim())RP.ti=RP.at=RP.bd=RP.ab='';return;}RP.ti=RP.at=rpFill(tp.ti||rpDef('ti',p.gun),p.to,p.gun);}   // 파일 이름에 품목이 없으면 앞 문서 글을 남기지 않고 비움
