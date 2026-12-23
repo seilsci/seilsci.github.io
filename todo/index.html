@@ -22,7 +22,7 @@ function saveNow(j){if(SAVE.begin)SAVE.begin();if(j.close!==false&&SAVE.close)SA
 <link rel="preconnect" href="https://script.google.com"><link rel="preconnect" href="https://script.googleusercontent.com">
 <script>/* 처음 열기 자료(todoBoot)를 화면 코드(약 150KB)를 읽기 전에 먼저 요청(2026-12-14, 주식점수 LITE_P·순위컷 __GK와 같음).
    TDA.post = 서버 부르기(공통 pgPost: 1.5초 뒤 두 번 더, once면 한 번만). TDA.B = 판 번호(build.py가 넣음) */
-var TDA={B:'622371c6',boot:null,post:function(fn,args,u,k,once){return pgPost(u,k,fn,args,once);}};   // 서버 부르기 = 공통 pgPost(tools/pages/common.js)
+var TDA={B:'3e58d86c',boot:null,post:function(fn,args,u,k,once){return pgPost(u,k,fn,args,once);}};   // 서버 부르기 = 공통 pgPost(tools/pages/common.js)
 /* 2026-12-18 시트 나누기: 할 일 탭(TDA.TS 함수)은 '할 일' 웹 앱(td_u·td_k), 가계부 부분(todoHh·검색·예정 줄 확정 등)은 가계부 웹 앱(hh_u·hh_k)에 동시에 물음.
    할 일을 먼저 그리고 가계부 부분은 오는 대로 채움, 가계부 쪽이 실패해도 할 일은 열림. td_u가 없으면 열 때 할 일 주소·키를 물음. */
 TDA.TS={tdBoot:1,todoSave:1,todoDel:1,todoDone:1,todoImport:1,todoOps:1,ddSave:1,ddDel:1,ddImport:1,prSave:1,prDel:1,prImport:1,prPregSet:1,loveSet:1,dySave:1,dyDel:1,moSave:1,moDel:1,moOrder:1,rpNmSet:1};
@@ -48,8 +48,8 @@ button{font-family:inherit;cursor:pointer}
 .err{background:var(--errb);color:var(--errt);font-size:12px;border-radius:8px;padding:8px 10px;margin:8px 0 0;line-height:1.45}.err button{margin-left:6px;font-size:12px;border:0;border-radius:10px;padding:3px 9px;background:var(--s);color:var(--t1)}
 .tabs{display:flex;gap:3px;margin:10px -2px 10px;padding:0 2px}.tabs button{flex:1 1 0;min-width:0;font-size:min(13px,3.3vw);white-space:nowrap;overflow:hidden;letter-spacing:-.3px;border:0;border-radius:16px;padding:7px 0;background:var(--s);color:var(--t2)}.tabs button.on{background:var(--t1);color:var(--s);font-weight:600}
 .card{background:var(--s);border-radius:12px;padding:12px 13px;margin-bottom:10px}
-/* 답장 탭(2026-12-19 사용자): 견적서·거래명세서 고르기·마감·품절, 첨부 파일 이름 → 제목, 복사·붙여넣기 단추 */
-.rpk{display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin:8px 0 10px}.rpk button{border:0;border-radius:14px;padding:6px 8px;font-size:min(13px,3.4vw);white-space:nowrap;background:var(--bg);color:var(--t2)}.rpk button.on{background:var(--t1);color:var(--s);font-weight:600}
+/* 답장 탭(2026-12-19 사용자): 마감·품절, 첨부 파일 이름 → 종류(견적서·거래명세서)·제목·본문, 복사·붙여넣기 단추 */
+.rpk{display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin:8px 0 10px}.rpk button{border:0;border-radius:14px;padding:6px 8px;font-size:min(13px,3.4vw);white-space:nowrap}
 .rpk .rpnew{margin-left:auto;background:var(--bg);color:var(--c1);font-weight:600}.rpk label{display:flex;align-items:center;gap:3px;font-size:min(13px,3.4vw);margin-left:2px;cursor:pointer;white-space:nowrap}.rpk input{width:16px;height:16px;margin:0}
 .rpl{font-size:12px;color:var(--t2);margin:10px 0 4px;font-weight:600}.rpf{font-size:13px;width:100%}.rpd{border:2px dashed var(--grid);border-radius:10px;padding:10px;transition:background .15s,border-color .15s}.rpd.on{border-color:var(--c1);background:var(--bg)}.rpn{font-size:12px;color:var(--t2);margin-top:4px;word-break:break-all}
 .rpr{display:flex;gap:6px;align-items:flex-start}.rpr input,.rpr textarea{flex:1;min-width:0;box-sizing:border-box;font:inherit;font-size:14px;border:1px solid var(--grid);border-radius:8px;padding:8px 9px;background:var(--bg);color:var(--t1)}
@@ -478,10 +478,12 @@ function moBg(c){var h=hexHue(c);if(!isFinite(h))return '';return isDark()?'back
 // 첨부 파일을 고르면(또는 '첨부 제목' 옆 [붙여넣기]로 클립보드의 파일 이름을) 파일 이름(확장자 뺌)을 그대로 '첨부 제목' 칸에 → 그걸로 제목을 만들고 → 제목으로 본문을 만듦(rpGen).
 // 파일 이름 꼴 '날짜-업체 이름 직함 - 품목 수량 Ea'(예 261218-익스펜덤 이근우 사장님 - G-560E … 2 Ea, 261216-㈜아이셀 김지영 님 - 견적 BLX-312 1 Ea): 앞 날짜는 버리고, ' - ' 앞의 마지막 두 낱말 = 받는 분,
 //   뒤 = 품목('견적·견적서·거래명세서' 낱말과 짝 안 맞는 괄호는 뺌), 끝의 'N Ea' = 수량 → 건 = '품목 (N Ea)', 제목 = '건에 대한 견적서'.
+// 종류(RP.k)는 고르지 않고 파일 이름으로: 받는 분 뒤쪽에 '견적'이 있으면 견적서, 없으면 거래명세서(rpKind, 2026-12-23 사용자 "파일명으로 자동으로 판별해줘").
 // 틀: 종류·마감·품절 조합(rpKey)마다 [저장]한 제목·본문(RP.tp, 그 안의 받는 분·건·품목·종류를 {받는분}·{건}·{품목}·{종류}로 바꿔 둠), 없으면 RPDEF(rpDef). {내년} = 올해+1.
-// 언제 다시 만드나: 파일 고름·첨부 제목 고침·종류·마감·품절 바꿈 → 제목·본문 모두. 제목을 고치면 본문만, 본문을 손으로 고쳤으면(RP.ab와 다름) 그대로 둠.
+//   틀에는 상품명을 남기지 않음(rpTpl·rpClean, 2026-12-23 사용자 "상품명은 상품명 변환 이외에는 저장하지 말고 그대로 반영해줘요"). 상품명은 늘 파일 이름 + 품목 표시 규칙.
+// 언제 다시 만드나: 파일 고름·첨부 제목 고침·마감·품절 바꿈 → 제목·본문 모두. 제목을 고치면 본문만. 손으로 고친 제목(RP.at과 다름)·본문(RP.ab와 다름)은 그대로 두고, 손대지 않은 것은 그릴 때마다 지금 틀·규칙으로 맞춤(rpSync).
 // 답장 글·틀은 서버에 안 보내고 이 기기에만(td_rp), 품목 표시 규칙만 시트에(rpNm). 칸을 칠 때는 다시 그리지 않음(커서 그대로).
-var RP={k:'견적서',pre:false,so:false,fn:'',ft:'',ti:'',bd:'',ab:'',tp:{},cur:{},nm:[]};try{var rp0=JSON.parse(LS.getItem('td_rp')||'null');if(rp0)for(var rk in RP)if(rp0[rk]!=null)RP[rk]=rp0[rk];
+var RP={k:'거래명세서',pre:false,so:false,fn:'',ft:'',ti:'',at:null,bd:'',ab:'',tp:{},cur:{},nm:[]};try{var rp0=JSON.parse(LS.getItem('td_rp')||'null');if(rp0)for(var rk in RP)if(rp0[rk]!=null)RP[rk]=rp0[rk];
   for(var tk in RP.tp)if(/\|마감전/.test(tk)){RP.tp[tk.replace('|마감전','|마감')]=RP.tp[tk];delete RP.tp[tk];}
   if(RP.pre&&RP.so)RP.so=false;}catch(e){}   // '마감전' → '마감'(2026-12-19 사용자)로 저장한 틀도 옮김
 var RPDEF={ti:{'':'{건}에 대한 {종류}','거래명세서|품절':'{품목} 재고 소진에 대한 양해 말씀'},   // 사용자 메일 그대로(2026-12-19): 일반 견적서·일반 거래명세서·거래명세서 마감·SI-0256 견적 품절·SI-0256 주문 품절
@@ -510,9 +512,12 @@ function rpEsc(x){return String(x).replace(/[.*+?^${}()|[\]\\]/g,'\\$&');}
 function rpMap(g){rpNm().forEach(function(r){if(r[0]&&r[1])g=g.replace(new RegExp('(^|[\\s,(])'+rpEsc(r[0])+'(?=$|[\\s,()])','gi'),function(m,a){return a+r[1];});});return g;}
 function rpItems(){var g=rpParse0(RP.ft).gun;return g?g.split(/\s*,\s*/).map(function(x){return x.replace(/\s*\(\d+(\s*\S+)?\)\s*$/,'').trim();}).filter(function(x){return x;}):[];}   // 지금 파일의 품목(수량 뺌, 규칙 바꾸기 전)
 function rpParse(ft){var r=rpParse0(ft);r.gun=rpMap(r.gun);return r;}
-function rpParse0(ft){var s=String(ft||'').replace(/_/g,' ').replace(/\s+/g,' ').trim().replace(/^\d{6,8}\s*-\s*/,''),to='',it=s,m=s.match(/^(.*?)\s+-\s+(.*)$/);
+function rpName(ft){return String(ft||'').normalize('NFC').replace(/_/g,' ').replace(/\s+/g,' ').trim().replace(/^\d{6,8}\s*-\s*/,'');}   // 파일 이름에서 앞 날짜를 뺀 것
+// 견적서인지 거래명세서인지: ' - ' 뒤(없으면 '님' 뒤)에 '견적'이 있나 — 업체 이름의 '견적'은 안 봄. 파일 이름이 없으면 제목으로
+function rpKind(){var s=rpName(RP.ft),m=s.match(/^.*?\s+-\s+(.*)$/);return /견적/.test(!s?RP.ti:m?m[1]:s.replace(/^.*님(?=[\s\-]|$)/,''))?'견적서':'거래명세서';}
+function rpParse0(ft){var s=rpName(ft),to='',it=s,m=s.match(/^(.*?)\s+-\s+(.*)$/);
   if(m){var w=m[1].trim().split(' ');to=w.length>=3?w.slice(-2).join(' '):m[1].trim();it=m[2];}
-  it=it.replace(/(^|[\s(])(견적서?|거래명세서|명세서)(?=[\s()\-:]|$)/g,'$1').replace(/^[\s\-:]+/,'').replace(/\(\s*\)/g,'').replace(/\s+/g,' ').trim();   // '견적 BLX-312 1 Ea'·'견적(BLX-312) 1 Ea'
+  it=it.replace(/(^|[^가-힣])재?견적서?(?![가-힣])/g,'$1').replace(/(^|[\s(])(거래명세서|명세서)(?=[\s()\-:]|$)/g,'$1').replace(/^[\s\-:,]+/,'').replace(/\(\s*\)/g,'').replace(/\s+/g,' ').trim();   // '견적 BLX-312 1 Ea'·'견적(BLX-312) 1 Ea'·'견적OK-0500'
   var bal=function(x){x=x.trim().replace(/[\s,\-]+$/,'');var o=(x.match(/\(/g)||[]).length,c=(x.match(/\)/g)||[]).length;if(o>c)x=x.replace(/\((?!.*\()/,'');else if(c>o)x=x.replace(/\)(?!.*\))/,'');x=x.trim();var w=x.match(/^\(([^()]*)\)$/);return w?w[1].trim():x;};   // 짝 안 맞는 괄호·통째 괄호 벗김
   it=it.replace(/\s*\+\s*택배비[^,+]*/g,'').trim();   // '제품 + 택배비'의 '+ 택배비'는 제목·본문에서 뺌(2026-12-21 사용자)
   var ps=it.split(/\s*,\s*/),QR=/^(.*?)\s*(?:\((\d+)\)|\((\d+)\s*ea\)|(\d+)\s*(?:ea|set|개|대))$/i;
@@ -521,19 +526,38 @@ function rpParse0(ft){var s=String(ft||'').replace(/_/g,' ').replace(/\s+/g,' ')
   if(q&&bal(q[1]))gun=+q[2]===1?bal(q[1]):bal(q[1])+' ('+q[2]+' '+(/^ea$/i.test(q[3])?'Ea':q[3])+')';
   else{var q1=gun.match(/^(.*?)\s*\(1\)$/);if(q1&&q1[1])gun=q1[1];}   // 'G-560E(1)'처럼 괄호 수량 1도 뺌
   return {to:to,gun:gun};}
-function rpGun(){var m=RP.ti.match(/^(.*?)\s*에 대한\s*\S+$/);return (m?m[1]:RP.ti).trim();}   // 본문은 제목을 보고 만듦
+function rpGun(){var m=RP.ti.match(/^(.*?)\s*에 대한\s*\S+$/);return m?m[1].trim():rpParse(RP.ft).gun||RP.ti.trim();}   // 제목을 손으로 고치면 본문은 제목을 보고 만듦
 function rpFill(t,to,gun){var x=rpX(gun);t=(x.add?t.split('{추가}').join(x.add):t.replace(/\s*\{추가\}(\s*)/g,'$1')).split('{서명}').join(RPDEF.sig).split('{건}').join(gun).split('{품목}').join(x.it).split('{종류}').join(RP.k).split('{내년}').join(String(ymdP(TODAY)[0]+1));
   return to?t.split('{받는분}').join(to):t.replace(/^\{받는분\},?\s*\n+/,'').split('{받는분}').join('');}
-function rpGen(all){var tp=RP.tp[rpKey()]||{},p=rpParse(RP.ft);
-  if(all){if(!p.gun)return;RP.ti=rpFill(tp.ti||rpDef('ti',p.gun),p.to,p.gun);}
+function rpGen(all){RP.k=rpKind();var tp=RP.tp[rpKey()]||{},p=rpParse(RP.ft);
+  if(all){if(!p.gun){if(RP.ft.trim())RP.ti=RP.at=RP.bd=RP.ab='';return;}RP.ti=RP.at=rpFill(tp.ti||rpDef('ti',p.gun),p.to,p.gun);}   // 파일 이름에 품목이 없으면 앞 문서 글을 남기지 않고 비움
   if(!all&&RP.bd&&RP.bd!==RP.ab)return;   // 손으로 고친 본문은 그대로
-  var g=rpGun();if(!g)return;var so=rpSo(p.gun),tb=tp.bd&&!/\{서명\}|F\s*A\s*X/i.test(tp.bd)?tp.bd.replace(/\s+$/,'')+'\n\n{서명}':tp.bd;   // 서명 없이 저장해 둔 틀엔 서명을 붙임
+  var g=all?p.gun:rpGun();if(!g)return;var so=rpSo(p.gun),tb=tp.bd&&!/\{서명\}|F\s*A\s*X/i.test(tp.bd)?tp.bd.replace(/\s+$/,'')+'\n\n{서명}':tp.bd;   // 서명 없이 저장해 둔 틀엔 서명을 붙임
   RP.bd=RP.ab=rpFill(tb||rpDef('bd',p.gun),p.to,so&&RP.k==='거래명세서'?p.gun:g);}
-function rpTpl(t,isTi){t=t.split(RPDEF.sig).join('{서명}');var p=rpParse(RP.ft),g=isTi?p.gun:rpGun(),r=function(a,b){return a?t.split(a).join(b):t;};   // 저장: 지금 값 → {자리}
-  t=r(g,'{건}');if(g){var x=rpX(g);if(x.add)t=r(x.add,'{추가}');t=r(x.it,'{품목}');}t=r(p.to,'{받는분}');if(isTi)t=r(RP.k,'{종류}');return t;}
-function drawRp(){var kb=function(k){return '<button data-rp="k:'+k+'"'+(RP.k===k?' class="on"':'')+'>'+k+'</button>';};
+// 상품명이 아닌 말('문의하신 제품에 대한'처럼 틀에 그대로 둘 말)
+var RPGEN=/^(?:[\s,·]|(?:요청|문의|주문|의뢰|말씀)(?:하신|해\s*주신|주신)?|세일과학|견적서?|거래명세서|제품|상품|품목|물품|장비|기기|부품|소모품|건|내용|아래|첨부|해당|이번)*$/;
+// 틀에 남은 상품명·수량을 {건}으로: 제목은 '… 에 대한' 앞, 본문은 '(주문하신) … 에 대한 견적서·거래명세서' 자리. 맨 앞 [ ]와 '…하신'은 문구로 보고 둠
+function rpClean(t,isTi){var re=isTi?/^((?:\[[^\]]*\]\s*|.*?(?:하신|주신)\s+)?)(.*?)(\s*(?:재고 소진)?에 대한)/:/^((?:\[[^\]]*\]\s*|.*?(?:하신|주신)\s+)?)(.*?)(\s*에 대한\s*(?:\{종류\}|견적|거래명세서|명세서))/;
+  return String(t||'').split('\n').map(function(l){return l.replace(re,function(m,pre,sp,end){
+    if(/\{(건|품목)\}/.test(sp))return pre+(/\d/.test(sp)?'{건}':sp)+end;   // '{건} (1 Ea)'처럼 수량이 따로 남은 것도
+    return RPGEN.test(sp)?m:pre+(/재고 소진/.test(end)?'{품목}':'{건}')+end;});}).join('\n');}
+// 저장: 지금 값 → {자리}. 상품명이 문구 속에 따로 남으면 null(저장 안 함)
+function rpTpl(t,isTi){t=t.split(RPDEF.sig).join('{서명}');var p=rpParse(RP.ft),p0=rpParse0(RP.ft).gun,g=isTi?'':rpGun(),r=function(a,b){return a?t.split(a).join(b):t;},q=function(a,b){return RPGEN.test(a)?t:r(a,b);};
+  t=q(p.gun,'{건}');t=q(p0,'{건}');t=q(g,'{건}');
+  [p.gun,p0].forEach(function(x){x=rpX(x);if(x.add)t=r(x.add,'{추가}');t=q(x.it,'{품목}');});t=r(p.to,'{받는분}');if(isTi)t=r(RP.k,'{종류}');t=rpClean(t,isTi);
+  var low=t.toLowerCase();return rpItems().some(function(x){return [x,rpMap(x)].some(function(y){return y.length>2&&!RPGEN.test(y)&&low.indexOf(y.toLowerCase())>=0;});})?null:t;}
+// 예전에 저장한 틀 고치기(2026-12-23): 손으로 고친 제목을 저장하면 상품명이 틀에 그대로 들어가 다른 문서에도 나오던 것 → 상품명 자리만 {건}으로, 나머지 문구는 그대로. 열 때 한 번
+function rpFix(){if(RP.at==null&&RP.ft){var p=rpParse(RP.ft);RP.at=RP.ti===rpFill((RP.tp[rpKey()]||{}).ti||rpDef('ti',p.gun),p.to,p.gun)?RP.ti:'';}   // 옛 판에서 쓰던 제목: 손대지 않은 것인지
+  for(var k in RP.tp){var t=RP.tp[k]||{};if(t.ti){var o=t.ti,n=rpClean(o,true),m=n!==o&&o.match(/^(?:\[[^\]]*\]\s*|.*?(?:하신|주신)\s+)?([^{}]*?)\s*(?:재고 소진)?에 대한/);
+      if(m&&m[1].length>2&&t.bd)t.bd=t.bd.split(m[1]).join('{건}');
+      if(!/\{(건|품목)\}/.test(n)&&/\(\s*\d+\s*(ea|set|개|대)\s*\)/i.test(n))delete t.ti;else t.ti=n;}   // 자리를 못 찾았는데 수량이 적힌 제목은 버리고 기본 문구로
+    if(t.bd)t.bd=rpClean(t.bd,false);}}
+// 그리기 전에: 손대지 않은 제목·본문을 지금 파일 이름·틀·규칙으로 맞춤(규칙이 나중에 오거나 다른 기기에서 바뀌어도)
+function rpSync(){if(!rpSync.f){rpSync.f=1;rpFix();}if(!RP.ft)return;var b=RP.bd,own=b!==RP.ab;
+  if(RP.ti===RP.at){rpGen(true);if(own)RP.bd=b;}else if(b&&!own)rpGen(false);rpSave();}
+function drawRp(){rpSync();
   return '<div class="card rpcard"><div class="hd"><b>답장</b><span>글·틀은 이 기기에만, 규칙은 같이</span></div>'+
-    '<div class="rpk">'+kb('견적서')+kb('거래명세서')+'<label><input type="checkbox" id="rp_pre"'+(RP.pre?' checked':'')+'>마감</label><label><input type="checkbox" id="rp_so"'+(RP.so?' checked':'')+'>품절</label><button class="rpnew" data-rp="new">새 문서</button></div>'+
+    '<div class="rpk"><label><input type="checkbox" id="rp_pre"'+(RP.pre?' checked':'')+'>마감</label><label><input type="checkbox" id="rp_so"'+(RP.so?' checked':'')+'>품절</label><button class="rpnew" data-rp="new">새 문서</button></div>'+
     '<div class="rpl">첨부 파일</div><div class="rpd" id="rp_drop"><input type="file" id="rp_file" class="rpf"><div class="rpn">'+(RP.fn?esc(RP.fn):(WIDE?'파일을 여기로 끌어 놓거나 골라요':'파일을 고르면')+' 이름을 아래 칸에 적어요')+'</div></div>'+
     '<div class="rpl">첨부 제목</div><div class="rpr"><input id="rp_ft" value="'+esc(RP.ft)+'" placeholder="첨부 파일 이름"><button data-rp="ps:ft">붙여넣기</button></div>'+
     '<div class="rpl">제목</div><div class="rpr"><input id="rp_ti" value="'+esc(RP.ti)+'" placeholder="제목"><button data-rp="cp:ti">복사</button><button data-rp="ps:ti">붙여넣기</button><button data-rp="sv:ti">저장</button></div>'+
@@ -544,15 +568,23 @@ function rpNmHtml(){var nm=rpNm(),have={};nm.forEach(function(r){have[r[0].toLow
     (ch.length?'<div class="rpch">'+ch.map(function(x){return '<button data-rp="nmpick:'+esc(x)+'">'+esc(x)+'</button>';}).join('')+'</div>':'')+
     '<div class="rpr"><input id="rp_nc" placeholder="품목 (예 580-2013-00)"><input id="rp_nn" placeholder="표시 (예 Rubber cover)"><button data-rp="nmadd">추가</button></div>'+
     (nm.length?nm.map(function(r,i){return '<div class="rpm"><span data-rp="nmed:'+i+'">'+esc(r[0])+' → <b>'+esc(r[1])+'</b></span><button data-rp="nmdel:'+i+'" aria-label="지우기">✕</button></div>';}).join(''):'<div class="rpn">아직 규칙이 없어요</div>');}
-function rpCopy(t){var ok=function(){toast('복사했어요');},old=function(){var a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();
-    var r=false;try{r=document.execCommand('copy');}catch(e){}a.remove();toast(r?'복사했어요':'복사 못 했어요');};
-  if(!t){toast('복사할 내용이 없어요');return;}if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok,old);else old();}
+// 복사. html이 있으면 서식(본문 = 맑은 고딕, 2026-12-23 사용자 "복붙하면 맑은 고딕으로 복사 가능해?")과 글자를 같이 넣어, 메일 편집기는 서식을·메모장은 글자만 가져감. 안 되면 옛 방법 → 글자만
+function rpHtml(t){var f='font-family:\'맑은 고딕\',\'Malgun Gothic\',sans-serif';
+  return '<div style="'+f+'"><span style="'+f+'">'+esc(t).replace(/^ | (?= )/gm,'&nbsp;').replace(/\r?\n/g,'<br>')+'</span></div>';}
+function rpCopy(t,html){if(!t){toast('복사할 내용이 없어요');return;}
+  var c=navigator.clipboard,ok=function(){toast('복사했어요');},old=function(){var a=document.createElement('textarea'),r=false,on=function(e){if(!html)return;e.preventDefault();e.clipboardData.setData('text/html',html);e.clipboardData.setData('text/plain',t);};
+      a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();document.addEventListener('copy',on);
+      try{r=document.execCommand('copy');}catch(e){}document.removeEventListener('copy',on);a.remove();if(r)ok();else if(html&&c&&c.writeText)c.writeText(t).then(ok,no);else no();},
+    no=function(){toast('복사 못 했어요');};
+  if(html&&c&&c.write&&window.ClipboardItem){var w;try{w=c.write([new ClipboardItem({'text/html':new Blob([html],{type:'text/html'}),'text/plain':new Blob([t],{type:'text/plain'})})]);}catch(e){old();return;}w.then(ok,old);}
+  else if(!html&&c&&c.writeText)c.writeText(t).then(ok,old);else old();}
 function rpAct(v){var p=v.split(':');
-  if(p[0]==='k'){RP.k=p[1];rpGen(true);rpSave();rpRender();}
-  else if(p[0]==='new'){if((RP.ti||RP.bd||RP.ft)&&!confirm('지금 쓰던 답장을 비우고 새 문서로 시작할까요? (저장한 틀은 그대로)'))return;   // 새 문서: 종류·체크·칸을 처음 상태로(2026-12-19 사용자)
-    RP.k='견적서';RP.pre=RP.so=false;RP.fn=RP.ft=RP.ti=RP.bd=RP.ab='';RP.cur={};rpSave();rpRender();var f=$('rp_file');if(f)f.value='';toast('새 문서');}
-  else if(p[0]==='sv'){var k=rpKey(),t=RP.tp[k]||{};t[p[1]]=rpTpl(RP[p[1]],p[1]==='ti');RP.tp[k]=t;if(p[1]==='bd')RP.ab=RP.bd;rpSave();toast(k.split('|').join(' · ')+' '+(p[1]==='ti'?'제목':'본문')+' 틀로 저장했어요');}
-  else if(p[0]==='cp')rpCopy(RP[p[1]]);
+  if(p[0]==='new'){if((RP.ti||RP.bd||RP.ft)&&!confirm('지금 쓰던 답장을 비우고 새 문서로 시작할까요? (저장한 틀은 그대로)'))return;   // 새 문서: 체크·칸을 처음 상태로(2026-12-19 사용자)
+    RP.pre=RP.so=false;RP.fn=RP.ft=RP.ti=RP.at=RP.bd=RP.ab='';RP.k=rpKind();RP.cur={};rpSave();rpRender();var f=$('rp_file');if(f)f.value='';toast('새 문서');}
+  else if(p[0]==='sv'){var k=rpKey(),t=RP.tp[k]||{},v1=rpTpl(RP[p[1]],p[1]==='ti');if(v1==null){toast('상품명은 저장하지 않아요. 문구 속에 따로 적은 상품명을 지우고 저장해 주세요');return;}
+    t[p[1]]=v1;RP.tp[k]=t;if(p[1]==='ti'){var q1=rpParse(RP.ft);if(rpFill(v1,q1.to,q1.gun)===RP.ti)RP.at=RP.ti;}
+    if(p[1]==='bd'&&RP.bd!==RP.ab){var b1=RP.bd;RP.bd='';rpGen(false);RP.bd=b1;}rpSave();toast(k.split('|').join(' · ')+' '+(p[1]==='ti'?'제목':'본문')+' 틀로 저장했어요');}
+  else if(p[0]==='cp')rpCopy(RP[p[1]],p[1]==='bd'&&RP.bd?rpHtml(RP.bd):'');
   else if(p[0]==='nmpick'||p[0]==='nmed'){var r=p[0]==='nmed'?rpNm()[+p[1]]:[v.slice(7),''],c=$('rp_nc'),n=$('rp_nn');if(!r)return;if(c)c.value=r[0];if(n){n.value=r[1];n.focus();}}
   else if(p[0]==='nmadd'||p[0]==='nmdel'){var nm=rpNm().slice();
     if(p[0]==='nmdel'){var d=nm[+p[1]];if(!d||!confirm(d[0]+' → '+d[1]+' 규칙을 지울까요?'))return;nm.splice(+p[1],1);}
@@ -572,7 +604,7 @@ app.addEventListener('change',function(e){var id=e.target.id;   // 칸을 떠날
 });
 function rpFile(n){RP.fn=n;RP.ft=n.replace(/\.[^.]+$/,'');RP.bd='';rpGen(true);rpSave();rpRender();}
 // 답장 칸 다시 그리기(2026-12-19 사용자): 서버 자료가 와서 페이지 전체를 다시 그릴 땐(render0) 답장 칸은 그대로 두고 머리만 → 치는 중 커서·스크롤 안 잃음.
-// 종류·파일·붙여넣기처럼 답장 칸 값이 바뀔 때만 이걸로 칸을 새로 그리고, 커서 자리(RP.cur)를 되살림.
+// 체크·파일·붙여넣기처럼 답장 칸 값이 바뀔 때만 이걸로 칸을 새로 그리고, 커서 자리(RP.cur)를 되살림.
 function rpRender(){var c=app.querySelector('.rpcard');if(!c){render();return;}rpCur();c.outerHTML=drawRp();rpRestore(false);}
 // 쓰던 자리 기억(사이트를 닫았다 열어도 그대로): 마지막 칸·커서·본문 스크롤을 RP.cur에, 답장 탭에서 닫았으면 다음에 답장 탭으로 엶(LS td_last)
 function rpCur(){var a=document.activeElement,b=$('rp_bd'),c=RP.cur||{};if(a&&/^rp_(ft|ti|bd)$/.test(a.id)){c.id=a.id;c.s=a.selectionStart;c.e=a.selectionEnd;}if(b)c.sc=b.scrollTop;RP.cur=c;}
