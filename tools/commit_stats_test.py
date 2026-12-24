@@ -15,6 +15,7 @@ REAL_GIT = shutil.which('git')
 # 시각을 고정하고 commit_stats.py를 돌림
 RUN = '''import datetime as d, os, runpy, sys
 N = d.datetime.fromisoformat(os.environ['T_NOW'] + ':00+09:00')
+# 지금 시각을 T_NOW로 고정한 datetime
 class D(d.datetime):
     @classmethod
     def now(c, tz=None): return N.astimezone(tz)
@@ -161,6 +162,7 @@ def runs(*ids, extra=(), n=None): return {'total_count': n or len(ids), 'workflo
 def job(a, b, runner='GitHub Actions 1'): return {'runner_name': runner, 'started_at': a, 'completed_at': b}
 LIST = R + '/actions/runs?per_page=100&page=1&created=>=2026-12-01'
 BILL = 'users/seilsci/settings/billing/usage?year=2026&month=12'
+# 시험용 가짜 GitHub 답 한 벌(바꿀 것만 더함)
 def api(**more):
     return {'repos/seilsci/seilsci.github.io': {'private': False}, R: {'private': True}, LIST: runs(1, 2, 3, extra={2: {'run_attempt': 2}, 3: {'status': 'in_progress'}}.items()),
             R + '/actions/runs/1/attempts/1/jobs': {'jobs': [job('2026-12-21T14:59:00Z', '2026-12-21T15:00:01Z'), job('2026-12-21T15:10:00Z', '2026-12-21T15:10:05Z'), job(None, None, ''), job('2026-12-21T15:10:00Z', '2026-12-21T15:19:00Z', None)]},
@@ -190,6 +192,7 @@ def t_billed(w):
     eq(w.run()['actions']['billed'], {'min': 9, 'usd': .32}); w.gh(api(**{BILL: '<html>'})); eq('billed' in w.run()['actions'], False, '오류 쪽')
 
 
+# 시험을 동시에 돌리고 끝 줄에 결과
 def main():
     only = sys.argv[1] if len(sys.argv) > 1 else ''; tests = [f for n, f in globals().items() if n.startswith('t_') and only in (f.__doc__ or '')]
     def one(f):

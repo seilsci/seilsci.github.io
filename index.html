@@ -168,6 +168,7 @@ function order(){ var cum=function(r){ var d=(D.repos[r[0]]||{days:{}}).days,n=0
 // 가계부와 같은 방식(2026-12-18 사용자 "최신확인중 저걸 커밋에 추가"): 지난번 자료(localStorage cs_data)로 바로 그리고 '↻ 최신 확인 중' 띠 →
 // 새 자료를 받으면 저장하고, 숫자가 바뀌었을 때만 다시 그림. 처음(저장된 것 없음)엔 받는 대로 그림.
 function show(d){ D=d; addNew(); order(); draw(); }
+// 받은 자료를 기기에 저장하고 달라졌을 때만 다시 그림
 function got(p){ return p.then(function(d){ var t=JSON.stringify(d), o=null; try{ o=localStorage.getItem('cs_data'); localStorage.setItem('cs_data',t); }catch(e){}
     var same=D&&JSON.stringify(D.repos)===JSON.stringify(d.repos);
     if(same&&t!==o){ D.updated=d.updated; updSet(); }
@@ -179,16 +180,18 @@ function got(p){ return p.then(function(d){ var t=JSON.stringify(d), o=null; try
 var CK='';
 function updT(){ return CK>D.updated?CK:D.updated; }
 function updSet(){ var u=document.getElementById('upd'); if(D&&u) u.textContent=u.textContent.replace(/갱신 .* KST$/,'갱신 '+updT()+' KST'); }
+// 마지막으로 자료를 센 때(GitHub의 성공한 실행)를 물어 '갱신'에 씀
 function ckRun(){ fetch('https://api.github.com/repos/seilsci/seilsci.github.io/actions/workflows/commit-stats.yml/runs?status=success&per_page=1')
   .then(function(r){ return r.ok?r.json():null; }).then(function(j){ var r=j&&j.workflow_runs&&j.workflow_runs[0]; if(!r||!r.updated_at) return;
     CK=new Date(new Date(r.updated_at).getTime()+9*36e5).toISOString().slice(0,16).replace('T',' '); updSet(); }).catch(function(){}); }
+// 저장해 둔 것을 먼저 보여 주고 새 자료를 받음
 function load(){ ckRun(); var old=null; try{ old=JSON.parse(localStorage.getItem('cs_data')||'null'); }catch(e){}
   if(okD(old)&&!D){ show(old); pgPill('↻ 최신 확인 중'); }
   got(P_D||fetchJ('data.json')); P_D=null; }
 load();
 // 새 판 확인 = 공통 pgVer(맨 위 @common): 옆의 version.txt가 이 파일의 판(PB, tools/pages/page_ver.py가 넣음)과 다르면 옛 파일(폰이 복원한 탭·브라우저 캐시) → 한 번만 새로 받아 새로고침.
 // 돌아왔을 때 5분 지났으면 자료(data.json)도 새로 받아 다시 그림.
-var PB='b5bb929d'; var LAST=Date.now();
+var PB='09f6ad70'; var LAST=Date.now();
 function verCheck(){ pgVer({ver:PB,key:'csBuild'}); }
 function back(){ if(document.visibilityState==='hidden') return; verCheck();
   if(Date.now()-LAST>300000){ LAST=Date.now(); pgPill('↻ 최신 확인 중'); got(fetchJ('data.json')); ckRun(); } }
