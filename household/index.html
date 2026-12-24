@@ -106,7 +106,7 @@ details.grp .tx{font-size:12.5px}
 .wk{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:4px 0 2px}.wk div{background:var(--bg);border-radius:8px;padding:5px 7px;font-size:11px;color:var(--t2)}.wk b{display:block;font-size:13px;color:var(--t1)}
 .tw{overflow-x:auto;margin:0 -13px;padding:0 13px}.tb{border-collapse:collapse;font-size:11.5px;white-space:nowrap;font-variant-numeric:tabular-nums}
 .tb th,.tb td{padding:5px 7px;text-align:right;border-bottom:1px solid var(--grid)}.tb th{font-size:10.5px;color:var(--t2);font-weight:600;position:sticky;top:0;background:var(--s)}
-.tb td:first-child,.tb th:first-child{position:sticky;left:0;background:var(--s);text-align:left;font-weight:600}.tb .ng{color:var(--neg)}.tb tr.tot td{font-weight:700;border-top:2px solid var(--t1)}
+.tb td:first-child,.tb th:first-child{position:sticky;left:0;background:var(--s);text-align:left;font-weight:600}.tb .ng{color:var(--neg)}.tb tr.tot td{font-weight:700;border-top:2px solid var(--t1)}.tb tr.avg td{color:var(--t2);font-weight:600}.tb tr.avg .ng{color:var(--neg)}
 .acc{border-bottom:1px solid var(--grid);padding:8px 0;display:grid;grid-template-columns:1fr auto;gap:1px 8px}.acc b{font-size:13.5px}.acc .a{text-align:right;font-weight:700;font-size:13.5px}.acc small{font-size:11px;color:var(--t2)}.acc .dd{text-align:right}.acc .soon{color:var(--c2);font-weight:700}
 @media (min-width:1000px){
  .wrap{max-width:1500px;padding:18px 20px 30px}
@@ -175,7 +175,7 @@ details.grp .tx{font-size:12.5px}
 <div class="modal" id="modal"><div class="sheet"><div class="sh-h"><button class="x" id="mx">✕</button><b id="mt"></b><div class="sh-sum" id="ms"></div><div class="chips" id="mc"></div></div><div class="sh-b" id="mb"></div></div></div>
 <script>
 (function(){
-  var ls=window.localStorage,U=ls.getItem('hh_u'),K=ls.getItem('hh_k'),HB='dd75bc8c';
+  var ls=window.localStorage,U=ls.getItem('hh_u'),K=ls.getItem('hh_k'),HB='4f860918';
   function msg(t,btn){var bs='font-size:15px;padding:8px 14px;margin:0 8px 8px 0';
     document.body.insertAdjacentHTML('afterbegin','<div style="font:14px sans-serif;padding:16px;max-width:520px;margin:0 auto">'+t+(btn?'<p>'+(btn>1?'<button id="hhRl" style="'+bs+'">다시 불러오기</button>':'')+'<button id="hhRe" style="'+bs+'">주소·키 다시 입력</button></p>':'')+'</div>');
     var b=document.getElementById('hhRe');if(b)b.onclick=function(){ls.removeItem('hh_u');ls.removeItem('hh_k');location.reload();};
@@ -644,15 +644,18 @@ function drawP3(){var el=document.getElementById('p3'),ys=yOpts.slice();
   var ik=Object.keys(items).sort(function(p,q){return items[q]-items[p];});
   var h='<div class="card"><h2>자산표</h2><p class="cap">달마다 월말 자산·수입·지출 · 표는 옆으로 밀어 보세요</p><div class="chips yc">'+ys.map(function(y){return '<button data-y="'+y+'"'+(y===tYear?' class="on"':'')+'>'+y+'</button>';}).join('')+'</div></div>';
   h+='<div class="card"><div class="tw"><table class="tb"><tr><th>월</th><th>순자산</th><th>월 변동</th><th>수입</th><th>지출</th><th>수입−지출</th><th>급여</th><th>헌금기부</th><th>세금보험</th>'+ik.map(function(k){return '<th>'+esc(k)+'</th>';}).join('')+'</tr>';
-  var S={inc:0,exp:0,pay:0,gv:0,tx:0,dl:0};
+  var S={inc:0,exp:0,pay:0,gv:0,tx:0,dl:0},A={inc:0,exp:0,pay:0,gv:0,tx:0,dl:0,n:0,dn:0};   // A = 평균 줄: 끝난 달만(진행 중인 달·수입과 지출이 모두 0인 달은 뺌, 2026-12-24 사용자 "합계 아래 평균")
   rows.forEach(function(m){var a=maOf(m.ym),d=D.detail[m.ym]||emptyDet(),pv=M.filter(function(x){return x.ym===prevYm(m.ym);})[0];
     var dlt=(m.nw!==null&&pv&&pv.nw!==null)?m.nw-pv.nw:null,pay=(d.icat||{})['급여']||0,gv=(d.sub['0']||{})['헌금기부']||0,tx=(d.sub['0']||{})['세금보험']||0;
     if(dlt!==null)S.dl+=dlt;S.inc+=m.inc;S.exp+=m.exp;S.pay+=pay;S.gv+=gv;S.tx+=tx;
+    if(m.ym<D.now){if(dlt!==null){A.dl+=dlt;A.dn++;}if(m.inc||m.exp){A.n++;A.inc+=m.inc;A.exp+=m.exp;A.pay+=pay;A.gv+=gv;A.tx+=tx;}}
     var c=function(v){return v===null||v===undefined?'<td>-</td>':'<td'+(v<0?' class="ng"':'')+'>'+won(v)+'</td>';};
     h+='<tr><td>'+Number(m.ym.slice(5))+'월'+(m.ym===D.now?'*':'')+'</td>'+c(m.nw)+c(dlt)+c(m.inc)+c(m.exp)+c(m.inc-m.exp)+c(pay)+c(gv)+c(tx)+ik.map(function(k){return c(a[k]);}).join('')+'</tr>';});
   var c2=function(v){return '<td'+(v<0?' class="ng"':'')+'>'+won(v)+'</td>';};
-  h+='<tr class="tot"><td>합계</td><td></td>'+c2(S.dl)+c2(S.inc)+c2(S.exp)+c2(S.inc-S.exp)+c2(S.pay)+c2(S.gv)+c2(S.tx)+ik.map(function(){return '<td></td>';}).join('')+'</tr></table></div>';
-  h+='<div class="note" style="white-space:nowrap;font-size:min(11px,2.6vw)">급여=수입 분류 \'급여\' · 헌금기부·세금보험=0 고정비용 소분류 · *=진행 중</div></div>';   // 폰에서 한 줄
+  h+='<tr class="tot"><td>합계</td><td></td>'+c2(S.dl)+c2(S.inc)+c2(S.exp)+c2(S.inc-S.exp)+c2(S.pay)+c2(S.gv)+c2(S.tx)+ik.map(function(){return '<td></td>';}).join('')+'</tr>';
+  var av=function(v,n){return n?c2(Math.round(v/n)):'<td>-</td>';};
+  h+='<tr class="avg"><td>평균</td><td></td>'+av(A.dl,A.dn)+[A.inc,A.exp,A.inc-A.exp,A.pay,A.gv,A.tx].map(function(v){return av(v,A.n);}).join('')+ik.map(function(){return '<td></td>';}).join('')+'</tr></table></div>';
+  h+='<div class="note" style="white-space:nowrap;font-size:min(11px,2.6vw)">급여=수입 분류 \'급여\' · 헌금기부·세금보험=0 고정비용 소분류 · *=진행 중'+(rows.some(function(m){return m.ym===D.now;})?'<br>평균은 끝난 달만(*달 빼고) 냈어요':'')+'</div></div>';   // 폰에서 한 줄
   el.innerHTML=h;el.querySelectorAll('.chips button').forEach(function(b){b.onclick=function(){tYear=b.dataset.y;drawP3();};});
 }
 function drawP4(){var el=document.getElementById('p4'),A=D.accounts||{head:[],rows:[]},H=A.head;
