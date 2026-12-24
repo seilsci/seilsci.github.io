@@ -174,7 +174,7 @@ details.grp .tx{font-size:12.5px}
 <div class="modal" id="modal"><div class="sheet"><div class="sh-h"><button class="x" id="mx">✕</button><b id="mt"></b><div class="sh-sum" id="ms"></div><div class="chips" id="mc"></div></div><div class="sh-b" id="mb"></div></div></div>
 <script>
 (function(){
-  var ls=window.localStorage,U=ls.getItem('hh_u'),K=ls.getItem('hh_k'),HB='9b7369d8';
+  var ls=window.localStorage,U=ls.getItem('hh_u'),K=ls.getItem('hh_k'),HB='a0e3b416';
   function msg(t,btn){var bs='font-size:15px;padding:8px 14px;margin:0 8px 8px 0';
     document.body.insertAdjacentHTML('afterbegin','<div style="font:14px sans-serif;padding:16px;max-width:520px;margin:0 auto">'+t+(btn?'<p>'+(btn>1?'<button id="hhRl" style="'+bs+'">다시 불러오기</button>':'')+'<button id="hhRe" style="'+bs+'">주소·키 다시 입력</button></p>':'')+'</div>');
     var b=document.getElementById('hhRe');if(b)b.onclick=function(){ls.removeItem('hh_u');ls.removeItem('hh_k');location.reload();};
@@ -244,7 +244,7 @@ drawMade();
 var NW=[];
 function drawHero(){NW=M.filter(function(m){return m.nw!==null;}).map(function(m){return [m.ym,m.nw];});
   var lastNw=NW[NW.length-1];if(!lastNw)return;
-  document.getElementById('nwl').textContent='순자산 · '+lastNw[0]+' 말 (자동차 포함, 대출 뺌)';
+  document.getElementById('nwl').textContent='순자산 · '+lastNw[0]+' 말';
   document.getElementById('hero').textContent=eok(lastNw[1]);
   var prevDec=NW.filter(function(p){return p[0]===(Number(lastNw[0].slice(0,4))-1)+'-12';})[0];
   document.getElementById('hdelta').textContent=prevDec?('작년 말보다 '+(lastNw[1]>=prevDec[1]?'+':'')+eok(lastNw[1]-prevDec[1])):'';}
