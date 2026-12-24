@@ -77,6 +77,7 @@ h2{font-size:14px;margin:0 0 2px;text-align:center}.cap{font-size:11px;color:var
 .arw{font-size:10px;color:var(--t3);margin-left:3px}
 .note{font-size:11px;color:var(--t3);margin-top:6px;line-height:1.4}
 svg text{font-family:inherit}
+.tile .tv{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 6px}.tile .av{font-size:11px;color:var(--t2);line-height:1.35}.tile .av i{font-style:normal;display:inline-block;white-space:pre}
 .tile.tap{cursor:pointer}.tile .go{float:right;color:var(--t3)}
 .lg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11px;color:var(--t2);margin:2px 0 4px}.lg span{white-space:nowrap}.lg i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px;vertical-align:-1px}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:flex-end;justify-content:center;z-index:9}
@@ -152,9 +153,9 @@ details.grp .tx{font-size:12.5px}
 <div class="mon"><button id="prev">‹</button><b id="mlabel"></b><button id="next">›</button></div>
 <div id="hpk"></div>
 <div class="tiles">
-<div class="tile tap" id="tileInc"><small>수입<span class="go">›</span></small><b id="tinc"></b><small id="tinc2"></small></div>
-<div class="tile tap" id="tileExp"><small>지출<span class="go">›</span></small><b id="texp"></b><small id="texp2"></small></div>
-<div class="tile"><small>저축률</small><b id="trate"></b><small>1 − 지출÷수입</small></div></div></div>
+<div class="tile tap" id="tileInc"><small>수입<span class="go">›</span></small><div class="tv"><b id="tinc"></b><span class="av" id="tincA"></span></div><small id="tinc2"></small></div>
+<div class="tile tap" id="tileExp"><small>지출<span class="go">›</span></small><div class="tv"><b id="texp"></b><span class="av" id="texpA"></span></div><small id="texp2"></small></div>
+<div class="tile"><small>저축률</small><div class="tv"><b id="trate"></b><span class="av" id="trateA"></span></div><small>1 − 지출÷수입</small></div></div></div>
 
 <div class="card" style="margin-top:10px"><div class="lbl" id="nwl">순자산</div><div class="hero" id="hero"></div><div class="delta" id="hdelta"></div>
 <div class="seg" id="rng"><button data-f="" class="on">전체</button><button data-f="2016-03">결혼 이후</button><button data-f="2026-03">이사 이후</button></div>
@@ -174,7 +175,7 @@ details.grp .tx{font-size:12.5px}
 <div class="modal" id="modal"><div class="sheet"><div class="sh-h"><button class="x" id="mx">✕</button><b id="mt"></b><div class="sh-sum" id="ms"></div><div class="chips" id="mc"></div></div><div class="sh-b" id="mb"></div></div></div>
 <script>
 (function(){
-  var ls=window.localStorage,U=ls.getItem('hh_u'),K=ls.getItem('hh_k'),HB='a0e3b416';
+  var ls=window.localStorage,U=ls.getItem('hh_u'),K=ls.getItem('hh_k'),HB='dd75bc8c';
   function msg(t,btn){var bs='font-size:15px;padding:8px 14px;margin:0 8px 8px 0';
     document.body.insertAdjacentHTML('afterbegin','<div style="font:14px sans-serif;padding:16px;max-width:520px;margin:0 auto">'+t+(btn?'<p>'+(btn>1?'<button id="hhRl" style="'+bs+'">다시 불러오기</button>':'')+'<button id="hhRe" style="'+bs+'">주소·키 다시 입력</button></p>':'')+'</div>');
     var b=document.getElementById('hhRe');if(b)b.onclick=function(){ls.removeItem('hh_u');ls.removeItem('hh_k');location.reload();};
@@ -305,6 +306,7 @@ function drawMonth(){
   document.getElementById('texp').textContent=man(m.exp);
   document.getElementById('texp2').textContent=m.move?('자산 이동 '+man(m.move)+' 제외'):'';
   document.getElementById('trate').textContent=m.inc>0?Math.round((1-m.exp/m.inc)*100)+'%':'-';
+  drawAvg();
   var rows=[],mx=1;
   for(var c=0;c<10;c++){var v=m.cats[c];if(v)rows.push([String(c),v]);}
   var known=rows.reduce(function(a,r){return a+r[1];},0);if(m.exp-known>=5000)rows.push(['?',m.exp-known]);
@@ -320,6 +322,11 @@ function drawMonth(){
   if(det.specials.length)notes.push('특별 수입(수입에서 뺌): '+list(det.specials,function(x){return x[0]+' '+money(x[1]);}));
   document.getElementById('catnote').innerHTML=notes.join('<br>');
 }
+function drawAvg(){
+  var yr=view==='y'?yOpts[yIdx]:exYear,past=!!yr&&yr<D.now.slice(0,4),ms=exMonths(past?yr:null),n=ms.length,ai=0,ae=0;ms.forEach(function(m){ai+=m.inc;ae+=m.exp;});
+  var who=past?(view==='y'?'':yr+'년 '):'최근 '+n+'개월 ',per=past||view==='y'?'월 평균 ':'평균 ';
+  var put=function(id,p,v){document.getElementById(id).innerHTML=n&&v?'('+(who?'<i>'+who+'</i>':'')+'<i>'+p+v+')</i>':'';};
+  put('tincA',per,money(ai/n));put('texpA',per,money(ae/n));put('trateA','평균 ',ai>0&&!(past&&view==='y')?Math.round((1-ae/ai)*100)+'%':'');}
 function step(d){if(view==='m')mIdx+=d;else yIdx+=d;drawMonth();}
 function centerYr(root){(root||document).querySelectorAll('.ympk .yy').forEach(function(yy){var on=yy.querySelector('.on');if(!on||!yy.clientWidth)return;
   var r=on.getBoundingClientRect(),q=yy.getBoundingClientRect();yy.scrollLeft+=r.left-q.left-(yy.clientWidth-r.width)/2;});}   // 선택된 연도가 가운데 오게(보이는 상태에서만 계산됨)
@@ -343,9 +350,9 @@ document.querySelectorAll('#view button').forEach(function(b){b.onclick=function
   document.querySelectorAll('#fix .row.tap').forEach(function(el){el.onclick=function(){popFixed(el.dataset.k);};});})();
 var exView='m',exSel=null,exYear=null;   // exSel = 그래프에서 누르거나 마우스를 올린 달(연도) — 위쪽 기간 선택은 안 바뀜
 var exOver=null,exPeek=false;   // exOver = 지금 마우스가 있는 막대, exPeek = 마우스만 올려 보이는 중(이때 첫 클릭은 닫지 않음)
+function exMonths(y){var a=M.filter(function(m){return m.ym<D.now&&(!y||m.ym.slice(0,4)===y);});return y?a:a.slice(-12);}   // 끝난 달만: 그해(y) 또는 최근 12개월. 위쪽 카드의 평균도 이것으로
 function exData(){
-  if(exView==='m'&&exYear)return M.filter(function(m){return m.ym<D.now&&m.ym.slice(0,4)===exYear;}).map(function(m){return {k:m.ym,ym:m.ym,lb:Number(m.ym.slice(5))+'월',inc:m.inc,exp:m.exp};});
-  if(exView==='m')return M.filter(function(m){return m.ym<D.now;}).slice(-12).map(function(m){return {k:m.ym,ym:m.ym,lb:Number(m.ym.slice(5))+'월',inc:m.inc,exp:m.exp};});
+  if(exView==='m')return exMonths(exYear).map(function(m){return {k:m.ym,ym:m.ym,lb:Number(m.ym.slice(5))+'월',inc:m.inc,exp:m.exp};});
   return yOpts.map(function(y){var Y=yearOf(y),part=Y.n<12||Y.last===D.now;return {ym:y,k:y+'년'+(part?' ('+(Y.last===D.now?'진행 중':Y.n+'개월')+')':''),lb:"'"+y.slice(2)+(part?'*':''),inc:Y.m.inc,exp:Y.m.exp};});
 }
 function nice(v){var p=Math.pow(10,Math.floor(Math.log10(v))),f=v/p;return (f<=1?1:f<=2?2:f<=2.5?2.5:f<=5?5:10)*p;}
@@ -379,7 +386,7 @@ function drawEx(){
   var full=exView==='m'?data:data.filter(function(d){return d.lb.indexOf('*')<0;}),ai=0,ae=0;full.forEach(function(d){ai+=d.inc;ae+=d.exp;});
   document.getElementById('exnote').textContent=(full.length?('평균 수입 '+money(ai/full.length)+' · 지출 '+money(ae/full.length)+(exView==='y'?' (꽉 찬 해만)':'')):'')+' · 자산 이동·특별 수입 제외'+(exView==='y'?' · * = 일부 달만':'');
 }
-document.querySelectorAll('#exv button').forEach(function(b){b.onclick=function(){if(b.dataset.v==='m')exYear=null;document.querySelectorAll('#exv button').forEach(function(z){z.classList.remove('on');});b.classList.add('on');exView=b.dataset.v;exSel=null;exLbl();drawEx();};});
+document.querySelectorAll('#exv button').forEach(function(b){b.onclick=function(){if(b.dataset.v==='m')exYear=null;document.querySelectorAll('#exv button').forEach(function(z){z.classList.remove('on');});b.classList.add('on');exView=b.dataset.v;exSel=null;exLbl();drawEx();drawAvg();};});
 function exLbl(){document.querySelector('#exv button[data-v="m"]').textContent='월별 · '+(exYear?exYear+'년':'최근 12개월');}
 function exSet(y){exYear=y;exView='m';exSel=null;document.querySelectorAll('#exv button').forEach(function(z){z.classList.toggle('on',z.dataset.v==='m');});exLbl();drawEx();}
 var TXC={},TXV=0,modal=document.getElementById('modal');
