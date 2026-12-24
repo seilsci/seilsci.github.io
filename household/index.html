@@ -175,7 +175,7 @@ details.grp .tx{font-size:12.5px}
 <div class="modal" id="modal"><div class="sheet"><div class="sh-h"><button class="x" id="mx">✕</button><b id="mt"></b><div class="sh-sum" id="ms"></div><div class="chips" id="mc"></div></div><div class="sh-b" id="mb"></div></div></div>
 <script>
 (function(){
-  var ls=window.localStorage,U=ls.getItem('hh_u'),K=ls.getItem('hh_k'),HB='4f860918';
+  var ls=window.localStorage,U=ls.getItem('hh_u'),K=ls.getItem('hh_k'),HB='84a54130';
   function msg(t,btn){var bs='font-size:15px;padding:8px 14px;margin:0 8px 8px 0';
     document.body.insertAdjacentHTML('afterbegin','<div style="font:14px sans-serif;padding:16px;max-width:520px;margin:0 auto">'+t+(btn?'<p>'+(btn>1?'<button id="hhRl" style="'+bs+'">다시 불러오기</button>':'')+'<button id="hhRe" style="'+bs+'">주소·키 다시 입력</button></p>':'')+'</div>');
     var b=document.getElementById('hhRe');if(b)b.onclick=function(){ls.removeItem('hh_u');ls.removeItem('hh_k');location.reload();};
@@ -323,10 +323,10 @@ function drawMonth(){
   document.getElementById('catnote').innerHTML=notes.join('<br>');
 }
 function drawAvg(){
-  var yr=view==='y'?yOpts[yIdx]:exYear,past=!!yr&&yr<D.now.slice(0,4),ms=exMonths(past?yr:null),n=ms.length,ai=0,ae=0;ms.forEach(function(m){ai+=m.inc;ae+=m.exp;});
+  var yr=view==='y'?yOpts[yIdx]:exYear,past=!!yr&&yr<D.now.slice(0,4),A=exAvg(exMonths(past?yr:null)),n=A.n;
   var who=past?(view==='y'?'':yr+'년 '):'최근 '+n+'개월 ',per=past||view==='y'?'월 평균 ':'평균 ';
   var put=function(id,p,v){document.getElementById(id).innerHTML=n&&v?'('+(who?'<i>'+who+'</i>':'')+'<i>'+p+v+')</i>':'';};
-  put('tincA',per,money(ai/n));put('texpA',per,money(ae/n));put('trateA','평균 ',ai>0&&!(past&&view==='y')?Math.round((1-ae/ai)*100)+'%':'');}
+  put('tincA',per,money(A.inc));put('texpA',per,money(A.exp));put('trateA','평균 ',A.inc>0&&!(past&&view==='y')?Math.round((1-A.exp/A.inc)*100)+'%':'');}
 function step(d){if(view==='m')mIdx+=d;else yIdx+=d;drawMonth();}
 function centerYr(root){(root||document).querySelectorAll('.ympk .yy').forEach(function(yy){var on=yy.querySelector('.on');if(!on||!yy.clientWidth)return;
   var r=on.getBoundingClientRect(),q=yy.getBoundingClientRect();yy.scrollLeft+=r.left-q.left-(yy.clientWidth-r.width)/2;});}   // 선택된 연도가 가운데 오게(보이는 상태에서만 계산됨)
@@ -351,6 +351,7 @@ document.querySelectorAll('#view button').forEach(function(b){b.onclick=function
 var exView='m',exSel=null,exYear=null;   // exSel = 그래프에서 누르거나 마우스를 올린 달(연도) — 위쪽 기간 선택은 안 바뀜
 var exOver=null,exPeek=false;   // exOver = 지금 마우스가 있는 막대, exPeek = 마우스만 올려 보이는 중(이때 첫 클릭은 닫지 않음)
 function exMonths(y){var a=M.filter(function(m){return m.ym<D.now&&(!y||m.ym.slice(0,4)===y);});return y?a:a.slice(-12);}   // 끝난 달만: 그해(y) 또는 최근 12개월. 위쪽 카드의 평균도 이것으로
+function exAvg(ms){var n=ms.length,o={n:n,inc:0,exp:0};ms.forEach(function(m){o.inc+=m.inc/n;o.exp+=m.exp/n;});if(n){o.from=ms[0].ym;o.to=ms[n-1].ym;}return o;}   // 달 평균(한눈에 카드·미래 탭의 '실제' 평균)
 function exData(){
   if(exView==='m')return exMonths(exYear).map(function(m){return {k:m.ym,ym:m.ym,lb:Number(m.ym.slice(5))+'월',inc:m.inc,exp:m.exp};});
   return yOpts.map(function(y){var Y=yearOf(y),part=Y.n<12||Y.last===D.now;return {ym:y,k:y+'년'+(part?' ('+(Y.last===D.now?'진행 중':Y.n+'개월')+')':''),lb:"'"+y.slice(2)+(part?'*':''),inc:Y.m.inc,exp:Y.m.exp};});
@@ -1330,10 +1331,11 @@ function drawP6(){var el=document.getElementById('p6');
   var yr=function(R){return R.months.filter(function(m){return m.ym.slice(5)==='12'&&Number(m.ym.slice(0,4))<=yEnd;});},rows=R3.map(yr),sel=rows[fcR],last=sel[sel.length-1]||{nw:st.nw,ym:st.ym};
   var f12=S.months.slice(0,12),bon=0,int1=0,prin1=0;f12.forEach(function(m){bon+=S.base*fcBonus(m.ym);int1+=m.int;prin1+=m.prin;});
   var m0=S.months[0],inc1=S.base+S.oinc+m0.fiT,exp1=m0.exp,left=0;f12.forEach(function(m){left+=(m.inc-m.exp-m.int)/12;});var yrs=Math.max(1,(ymIdx(last.ym)-ymIdx(st.ym))/12);
+  var act=exAvg(exMonths()),incB=inc1+bon/12,actT=function(v){return act.n?'<span class="av"><i>(실제 '+act.n+'개월 </i><i>평균 '+money(v)+')</i></span>':'';};
   var wl={'6':'최근 6개월','12':'최근 12개월','mv':'이사 이후'};
   var h='<div id="fstk"><div class="vseg" id="fcr">'+FCR.map(function(x,i){return '<button data-i="'+i+'"'+(i===fcR?' class="on"':'')+'>주식 연 '+Math.round(x*100)+'%</button>';}).join('')+'</div>'+
-    '<div class="tiles" style="margin-top:10px"><div class="tile"><small>월 수입</small><b>'+man(inc1)+'</b><small>급여 '+Math.round(S.base/1e4)+' + 그 밖 '+Math.round((inc1-S.base)/1e4)+' (상여 따로)</small></div>'+
-    '<div class="tile"><small>월 지출</small><b>'+man(exp1)+'</b><small>고정 '+Math.round(m0.feT/1e4)+' + 생활비 '+Math.round(S.vexp/1e4)+'</small></div>'+
+    '<div class="tiles" style="margin-top:10px"><div class="tile"><small>월 수입</small><div class="tv"><b>'+man(inc1)+'</b>'+actT(act.inc)+'</div><small>급여 '+Math.round(S.base/1e4)+' + 그 밖 '+Math.round((inc1-S.base)/1e4)+' · 상여 넣으면 '+man(incB)+'</small></div>'+
+    '<div class="tile"><small>월 지출</small><div class="tv"><b>'+man(exp1)+'</b>'+actT(act.exp)+'</div><small>고정 '+Math.round(m0.feT/1e4)+' + 생활비 '+Math.round(S.vexp/1e4)+'</small></div>'+
     '<div class="tile"><small>월 남는 돈</small><b'+(left<0?' style="color:var(--neg)"':'')+'>'+man(left)+'</b><small>12개월 평균 · 상여 포함·대출 이자 뺀 값</small></div></div></div>';
   h+='<div class="cols3"><div><div class="card" style="margin-top:10px"><div class="lbl">'+yEnd+'년 말 예상 순자산 · 주식 연 '+pc+'%</div><div class="hero">'+eok(last.nw)+'</div>'+
     '<div class="delta">출발('+st.ym+' 말) '+eok(st.nw)+'보다 '+sgn(last.nw-st.nw)+' · 해마다 평균 '+sgn((last.nw-st.nw)/yrs)+'</div>'+
@@ -1353,6 +1355,8 @@ function drawP6(){var el=document.getElementById('p6');
   var whoT=Object.keys(b.who).filter(function(w){return Math.abs(b.who[w])>=5000;}).sort(function(p,q){return b.who[q]-b.who[p];}).map(function(w){return esc(w)+' '+Math.round(b.who[w]/1e4);}).join(' · ');
   var nwA=null,mf=M.filter(function(m){return m.ym===prevYm(b.from);})[0],mt=M.filter(function(m){return m.ym===b.to;})[0];if(mf&&mt&&mf.nw!==null&&mt.nw!==null&&b.n)nwA=(mt.nw-mf.nw)/b.n;
   h+='<div class="p6g"><div class="card"><h2>가정</h2><p class="cap" style="display:block">평균 낼 기간 (그 밖 수입·지출)</p><div class="seg" id="fcw" style="justify-content:center">'+wk.map(function(k){return '<button data-w="'+k+'"'+(k===fcW?' class="on"':'')+'>'+wl[k]+(k==='mv'?' '+wins[k].length+'개월':'')+'</button>';}).join('')+'</div>'+
+    (act.n?'<div class="kv" id="fcActI"><span><b>실제 수입</b> · 최근 '+act.n+'개월 평균</span><span class="a">'+money(act.inc)+'/월</span><small>가정은 '+money(incB)+' (상여 넣은 월평균) · 실제에는 상여와 조정(금융수익 − 대출 이자·현금)이 들어 있어요</small></div>'+
+    '<div class="kv" id="fcActE"><span><b>실제 지출</b> · 최근 '+act.n+'개월 평균</span><span class="a">'+money(act.exp)+'/월</span><small>가정은 '+money(exp1)+' · 둘 다 대출 이자·자산 이동은 뺀 값 · '+act.from+'~'+act.to+'</small></div>':'')+
     '<div class="kv"><span>수철 급여 (고정 탭)</span><span class="a">'+man(S.base)+' × 12</span><small>같은 기간 실제 급여·상여 월평균 '+man(b.sal)+' (가정은 상여 포함 '+man(S.base+bon/12)+')</small></div>'+
     '<div class="kv"><span>상여 (설·7월·추석 50%, 12월 100%)</span><span class="a">연 '+man(bon)+'</span></div>'+
     (m0.fi.length?'<div class="kv"><span>고정 수입 (고정 탭)</span><span class="a">'+man(m0.fiT)+'/월</span><small>'+m0.fi.map(function(x){return esc(x[1])+' '+man(x[3]);}).join(' · ')+'</small></div>':'')+
