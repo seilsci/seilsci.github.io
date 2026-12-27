@@ -180,7 +180,7 @@ details.grp .tx{font-size:12.5px}
 <div class="modal" id="modal"><div class="sheet"><div class="sh-h"><button class="x" id="mx">✕</button><b id="mt"></b><div class="sh-sum" id="ms"></div><div class="chips" id="mc"></div></div><div class="sh-b" id="mb"></div></div></div>
 <script>
 (function(){
-  var ls=window.localStorage,U=ls.getItem('hh_u'),K=ls.getItem('hh_k'),HB='215cc7a4';
+  var ls=window.localStorage,U=ls.getItem('hh_u'),K=ls.getItem('hh_k'),HB='751a5d91';
   function msg(t,btn){var bs='font-size:15px;padding:8px 14px;margin:0 8px 8px 0';
     document.body.insertAdjacentHTML('afterbegin','<div style="font:14px sans-serif;padding:16px;max-width:520px;margin:0 auto">'+t+(btn?'<p>'+(btn>1?'<button id="hhRl" style="'+bs+'">다시 불러오기</button>':'')+'<button id="hhRe" style="'+bs+'">주소·키 다시 입력</button></p>':'')+'</div>');
     var b=document.getElementById('hhRe');if(b)b.onclick=function(){ls.removeItem('hh_u');ls.removeItem('hh_k');location.reload();};
@@ -892,6 +892,8 @@ function cutDone(c,a){return !!c.pl&&c.pl.a===a&&c.pay===c.pl.pay;}   // 적은 
 function cutOn(c,a){return !ED&&c.kind==='지출'&&!!CUTS[c.pay]&&!cutDone(c,a);}   // 할인을 뺄 거래인지(a = 적은 금액)
 function cutBase(c,a){if(c.kind!=='지출'||!c.pl||c.pl.a!==a||c.pay===c.pl.pay)return a;var L=cutOrig(a,c.pl.p);return L.filter(function(x){return x%10===0;})[0]||L[0]||a;}
 function cutPay(c){var a=pgAmt(c.amt),b=cutBase(c,a);return b&&cutOn(c,a)?cutAmt(b,cutRate(c)):b;}   // 저장할 금액
+function cutNote(c){var a=pgAmt(c.amt),b=cutBase(c,a);if(c.pay!=='농협카드'||!b||!cutOn(c,a))return c.memo;
+  var p=cutRate(c),n=won(b)+'원('+p/10+'% '+CUTS[c.pay].filter(function(x){return x[0]===p;})[0][1]+')';return c.memo?c.memo+' · '+n:n;}
 function cutDraw(){var h=$('fNh'),w=$('fCutW');if(!h)return;
   var c=readForm(),a=pgAmt(c.amt)||0,b=cutBase(c,a),L=CUTS[c.pay]||[],on=cutOn(c,a),p=on?cutRate(c):0,nm=function(x){return x.replace('카드','');},o=cutDone(c,a)?cutOrig(a,c.pl.p):null,
     was=b!==a?'예정 금액은 '+nm(c.pl.pay)+' '+c.pl.p/10+'% 할인된 값이라 원래 금액 '+won(b)+'원':'';   // was = 다른 카드로 바꿔 원래 금액으로 되돌렸을 때의 말
@@ -1009,7 +1011,7 @@ function fixOf(o){var k=txKey([0,o.kind,o.text]),ym=o.date.slice(0,7),row=ED?ED.
 function txMake(c){var amt=pgAmt(c.amt);
   if(!c.text||!isFinite(amt))return '내용과 금액을 적어 주세요.';
   if(c.kind==='지출'&&!c.pay)return '결제를 골라 주세요.';
-  var o={date:c.date,kind:c.kind,text:c.text,amt:String(cutPay(c)),pay:c.pay,who:c.who,catSet:c.catSel!==''&&c.catSel!=='__auto',cat:c.catSel==='__auto'?'':c.catSel,sub:c.sub,memo:c.memo,ok:c.ok,acc:accOf(c)};
+  var o={date:c.date,kind:c.kind,text:c.text,amt:String(cutPay(c)),pay:c.pay,who:c.who,catSet:c.catSel!==''&&c.catSel!=='__auto',cat:c.catSel==='__auto'?'':c.catSel,sub:c.sub,memo:cutNote(c),ok:c.ok,acc:accOf(c)};
   if(c.all){if(!o.catSet)return '바꿀 분류를 골라 주세요 (자동이 아닌 분류).';o.allSame=true;}
   if(c.exc!==undefined&&c.kind==='지출')o.exc=c.exc;
   o.fix=fixOf(o);return o;}
