@@ -180,7 +180,7 @@ details.grp .tx{font-size:12.5px}
 <div class="modal" id="modal"><div class="sheet"><div class="sh-h"><button class="x" id="mx">✕</button><b id="mt"></b><div class="sh-sum" id="ms"></div><div class="chips" id="mc"></div></div><div class="sh-b" id="mb"></div></div></div>
 <script>
 (function(){
-  var ls=window.localStorage,U=ls.getItem('hh_u'),K=ls.getItem('hh_k'),HB='751a5d91';
+  var ls=window.localStorage,U=ls.getItem('hh_u'),K=ls.getItem('hh_k'),HB='0f9d5e0d';
   function msg(t,btn){var bs='font-size:15px;padding:8px 14px;margin:0 8px 8px 0';
     document.body.insertAdjacentHTML('afterbegin','<div style="font:14px sans-serif;padding:16px;max-width:520px;margin:0 auto">'+t+(btn?'<p>'+(btn>1?'<button id="hhRl" style="'+bs+'">다시 불러오기</button>':'')+'<button id="hhRe" style="'+bs+'">주소·키 다시 입력</button></p>':'')+'</div>');
     var b=document.getElementById('hhRe');if(b)b.onclick=function(){ls.removeItem('hh_u');ls.removeItem('hh_k');location.reload();};
@@ -1122,7 +1122,8 @@ function cardImg(ym,list){var ex=list.filter(function(t){return t[11]&&t[0].slic
   if(by['?'])srows.push(['분류 없음',wn(by['?']),(by['?']/tot*100).toFixed(1)+'%']);
   var sum={head:['분류','카드+현금','비율'],cols:[[100,'l'],[96,'r'],[58,'r']],rows:srows,foot:['합계',wn(tot),'100.0%']};
   return iCanvas([{w:400,ts:ts},{w:254,ts:[sum]}],12);}
-function hhCalc(ym,both){var all=both.filter(function(t){return t[11]&&inYm(t,ym);}),ex=all.filter(function(t){return t[1]==='지출';}),FX=hhFixed(ym,both,ex),free=function(t){return !FX.used[t[10]];};
+function hhCalc(ym,both){var all=both.filter(function(t){return t[11]&&inYm(t,ym);}),sj=stockAdjRow(ym,prevYm(ym));if(sj)all.push(sj);   // 주식변동도 '금융수익 − 현금' 줄에(오른쪽 내역과 같게, 2026-12-27 사용자 "금융수익-현금(왼쪽)에 주식변동을 포함시켜줘")
+  var ex=all.filter(function(t){return t[1]==='지출';}),FX=hhFixed(ym,both,ex),free=function(t){return !FX.used[t[10]];};
   var inc=function(is){return all.filter(function(t){return t[1]==='수입'&&is(t[5]);});},adj=all.filter(function(t){return t[1]==='조정'&&t[6]!=='구리 이동';}),bonus=function(t){return t[6]==='지역화폐 보너스';};
   var su=inc(function(w){return w==='수철';}),ih=inc(function(w){return w==='이화';}),oi=inc(function(w){return w!=='수철'&&w!=='이화';}),fin=adj.filter(function(t){return !bonus(t);});
   var guri=ex.filter(function(t){return /^구리/.test(t[4]);}).concat(adj.filter(bonus).map(function(t){return [t[0],'',t[2].replace(/^지역화폐 충전 보너스 \((.*)\)$/,'$1'),-t[3]];})).sort(byDay);
