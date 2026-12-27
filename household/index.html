@@ -129,7 +129,7 @@ details.grp .tx{font-size:12.5px}
 .fm label{display:block;font-size:11.5px;color:var(--t2);margin:10px 0 4px}
 .fm input,.fm select{width:100%;box-sizing:border-box;font-size:16px;padding:9px 10px;border:1px solid var(--grid);border-radius:8px;background:var(--bg);color:var(--t1);font-family:inherit}
 .fm .amt{font-size:20px;font-weight:700;text-align:right}
-.pick{display:flex;flex-wrap:wrap;gap:6px}.pick button{font-size:13.5px;border:1px solid var(--grid);border-radius:16px;padding:7px 12px;background:var(--s);color:var(--t1)}.pick button.on{background:var(--c1);border-color:var(--c1);color:#fff}#fPay{gap:5px}#fPay button{padding:7px min(12px,(100vw - 300px)/12)}   /* 결제 여섯 개가 폰에서도 한 줄에 */
+.pick{display:flex;flex-wrap:wrap;gap:6px}.pick button{font-size:13.5px;border:1px solid var(--grid);border-radius:16px;padding:7px 12px;background:var(--s);color:var(--t1)}.pick button.on{background:var(--c1);border-color:var(--c1);color:#fff}#fPay,#fCut{gap:5px}#fPay button,#fCut button{padding:7px min(12px,(100vw - 300px)/12)}   /* 결제 여섯 개·할인율 셋이 폰에서도 한 줄에 */
 .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .hint{font-size:12px;color:var(--c1);margin-top:5px;min-height:16px}
 .btns{display:flex;gap:8px;margin-top:14px}.btns button{flex:1;font-size:15px;border:0;border-radius:10px;padding:12px;font-weight:600}
@@ -180,7 +180,7 @@ details.grp .tx{font-size:12.5px}
 <div class="modal" id="modal"><div class="sheet"><div class="sh-h"><button class="x" id="mx">✕</button><b id="mt"></b><div class="sh-sum" id="ms"></div><div class="chips" id="mc"></div></div><div class="sh-b" id="mb"></div></div></div>
 <script>
 (function(){
-  var ls=window.localStorage,U=ls.getItem('hh_u'),K=ls.getItem('hh_k'),HB='110de686';
+  var ls=window.localStorage,U=ls.getItem('hh_u'),K=ls.getItem('hh_k'),HB='215cc7a4';
   function msg(t,btn){var bs='font-size:15px;padding:8px 14px;margin:0 8px 8px 0';
     document.body.insertAdjacentHTML('afterbegin','<div style="font:14px sans-serif;padding:16px;max-width:520px;margin:0 auto">'+t+(btn?'<p>'+(btn>1?'<button id="hhRl" style="'+bs+'">다시 불러오기</button>':'')+'<button id="hhRe" style="'+bs+'">주소·키 다시 입력</button></p>':'')+'</div>');
     var b=document.getElementById('hhRe');if(b)b.onclick=function(){ls.removeItem('hh_u');ls.removeItem('hh_k');location.reload();};
@@ -344,12 +344,13 @@ function hPick(){var el=$('hpk'),m=view==='m',ym=m?mOpts[mIdx]:yOpts[yIdx],h;
   centerYr(el);setTimeout(function(){centerYr(el);},60);}
 $('prev').onclick=function(){step(-1);};$('next').onclick=function(){step(1);};
 pickOn('view',function(b){view=b.dataset.v;if(view==='y')yIdx=yOpts.indexOf(mOpts[mIdx].slice(0,4));drawMonth();});
-(function(){var f=D.fixed,mx=Math.max(f.inc,f.exp,1),left=f.inc-f.exp;
+function fixDraw(){var f=D.fixed,mx=Math.max(f.inc,f.exp,1),left=f.inc-f.exp;
   $('fix').innerHTML=
    '<div class="row tap" data-k="수입"><span>고정 수입<span class="arw">›</span></span><span class="bar"><i style="width:'+(f.inc/mx*100)+'%"></i></span><span class="v">'+man(f.inc)+'</span></div>'+
    '<div class="row tap" data-k="지출"><span>고정 지출<span class="arw">›</span></span><span class="bar"><i style="width:'+(f.exp/mx*100)+'%;background:var(--muted)"></i></span><span class="v">'+man(f.exp)+'</span></div>'+
    '<div class="note">고정 수입 − 고정 지출 = <b style="color:var(--t1)">'+man(left)+'</b> (쓸 수 있는 돈) · 항목 '+f.n+'개</div>';
-  onTap(document,'#fix .row.tap',function(b){popFixed(b.dataset.k);});})();
+  onTap(document,'#fix .row.tap',function(b){popFixed(b.dataset.k);});}
+fixDraw();
 var exView='m',exSel=null,exYear=null;   // exSel = 그래프에서 누르거나 마우스를 올린 달(연도) — 위쪽 기간 선택은 안 바뀜
 var exOver=null,exPeek=false;   // exOver = 지금 마우스가 있는 막대, exPeek = 마우스만 올려 보이는 중(이때 첫 클릭은 닫지 않음)
 function exMonths(y){var a=M.filter(function(m){return m.ym<D.now&&(!y||m.ym.slice(0,4)===y);});return y?a:a.slice(-12);}   // 끝난 달만: 그해(y) 또는 최근 12개월. 위쪽 카드의 평균도 이것으로
@@ -408,7 +409,7 @@ function oldGet(from,to){var out=[],m=from,first=mOpts[0];if(!first)return null;
 if(D.tx0&&D.tx0.rows){orderTx(D.tx0.rows);(function(){var ms=[],m=D.tx0.from;while(m<=D.tx0.to&&ms.length<12){ms.push(m);m=nextYm(m);}   // 받은 범위 안의 모든 (시작, 끝) 달 조합을 미리 채움
   ms.forEach(function(a,i){ms.slice(i).forEach(function(b){TXC[a+b]=D.tx0.rows.filter(function(t){var y=t[0].slice(0,7);return y>=a&&y<=b;});});});})();}
 function closePop(){document.body.classList.remove('popfull');modal.style.display='none';document.body.style.overflow='';}   // 창 닫기
-$('mx').onclick=closePop;modal.onclick=function(e){if(e.target===modal)closePop();};
+$('mx').onclick=closePop;modal.onclick=function(e){if(e.target===modal&&!$('bCancel'))closePop();};
 function esc(t){return pgEsc(t);}   // 글을 화면에 그대로 보이게(태그로 읽히지 않게)
 function openPop(title){modal.firstElementChild.classList.remove('full');document.body.classList.remove('popfull');$('mt').textContent=title;$('ms').textContent='';$('ms').style.cssText='';$('mc').innerHTML='';
   $('mb').innerHTML='<div class="note">불러오는 중…</div>';modal.style.display='flex';document.body.style.overflow='hidden';}
@@ -742,7 +743,7 @@ function chkOf(x){return {date:x.date,text:x.text,amt:x.amt,kind:x.kind,pay:x.pa
 function lastTx(){var m=0;for(var k in TXC)TXC[k].forEach(function(t){if(t[10]>m)m=t[10];});return m;}   // 화면이 아는 거래 탭 마지막 줄(어림) → 서버가 그 아래만 읽어 새 줄 자리를 앎
 function refresh(){TXC={};TXV++;if(DRAW[PAGE])DRAW[PAGE]();}   // 받아 둔 거래를 버리고 다시 받아 그림
 function txKey(t){return t[1]+'|'+nameKey(t[2]);}   // 같은 거래 이름인지(구분|내용, 띄어쓰기·괄호·(주)는 안 봄)
-function nameKey(x){return String(x).normalize('NFKC').replace(/[\s()（）㈜]|\(주\)/g,'');}   // 가게 이름 견주기용: 빈칸·괄호·㈜를 뺌
+function nameKey(x){return String(x).normalize('NFKC').replace(/\(주\)|[\s()]/g,'');}   // 가게 이름 견주기용: ㈜·빈칸·괄호를 뺌(NFKC가 ㈜와 넓은 괄호를 '(주)'·'()'로 바꾸니 (주)부터)
 function orderTx(arr){var sal={};arr.forEach(function(t){if(t[1]==='수입'&&t[2]==='급여'&&sal[t[0]]===undefined)sal[t[0]]=t[10];});
   var ek=function(t){return t[1]==='수입'&&t[2]==='상여'&&sal[t[0]]!==undefined?sal[t[0]]+0.5:t[10];};
   return arr.sort(function(a,b){return byDay(a,b)||ek(a)-ek(b);});}
@@ -768,8 +769,8 @@ function dropTx(row){row=Number(row);for(var om in OLD)if(OLD[om].some(function(
   TXV++;if(DRAW[PAGE])DRAW[PAGE]();}
 function undropTx(t){for(var k in TXC)TXC[k]=TXC[k].map(function(x){if(x[10]>=t[10]){x=x.slice();x[10]++;}return x;});patchTx(t);}
 function commaIn(el){el.oninput=null;el.onblur=function(){var n=el.value.replace(/[^\d-]/g,'');el.value=n&&n!=='-'?pgNum(n):n;};}   // 입력 중에는 글자 그대로(커서가 끝으로 튀지 않게), 칸을 벗어날 때만 쉼표
-var PLAMT=0;   // 예정 지출에서 고른 금액(이미 농협 할인된 값, 2026-12-18 사용자 "이중 할인"): 이 금액 그대로면 할인을 또 안 함
-function openTx(ed,defDate){PLAMT=0;if(ed&&ed.row<0){toast('자동 계산 줄이에요 (월말 자산 주식 증감)');return;}ED=ed?Object.assign({},ed,{chk:chkOf(ed)}):null;if(defDate)F.date=defDate;openPop(ed?'거래 고치기':'거래 추가');
+var PLAMT=null;   // 예정 지출에서 고른 금액이 이미 할인된 값(농협·현대로 적힌 예정 줄)이면 {a:금액,p:할인율,pay:그 카드}, 이 금액·카드 그대로면 할인을 또 안 함(2026-12-18 사용자 "이중 할인")
+function openTx(ed,defDate){PLAMT=null;if(ed&&ed.row<0){toast('자동 계산 줄이에요 (월말 자산 주식 증감)');return;}ED=ed?Object.assign({},ed,{chk:chkOf(ed)}):null;if(defDate)F.date=defDate;openPop(ed?'거래 고치기':'거래 추가');
   $('ms').textContent=ed?('시트 '+ed.row+'행'+(ed.ok?'':' · 예정(확정 전)')):'시트 거래 탭 맨 아래에 한 줄 추가돼요';
   $('mb').innerHTML='<div class="fm" id="inForm"></div>';drawForm();}
 var PL={rows:[],base:null};
@@ -783,7 +784,7 @@ function planPick(){var L=$('fPlanL');if(!L)return;if(!L.hidden){L.hidden=true;r
     PL.rows=pl.map(function(t){return {t:t,c:null};});
     L.innerHTML='<div class="plst">'+pl.map(function(t,i){return '<label class="prow"><input type="checkbox" data-i="'+i+'"><span>'+esc(t[0].slice(5).replace('-','/')+' · '+t[2])+'<small hidden></small></span><b>'+won(t[3])+'</b></label>';}).join('')+'</div>';
     L.querySelectorAll('.prow input').forEach(function(b){b.onchange=function(){planTick(PL.rows[Number(b.dataset.i)],b.checked);};});});}
-function formNow(){var c=readForm(),w=$('fAccW');c.acc=w?w.dataset.v:undefined;c.pl=PLAMT;return c;}
+function formNow(){var c=readForm(),w=$('fAccW');c.acc=w?w.dataset.v:undefined;return c;}
 function planTick(x,on){var L=planOn();
   if(!L.length)PL.base=formNow();else if(L.length===1)L[0].c=formNow();   // 하나일 때 창에서 고친 값은 그 줄 것으로 남김
   x.c=on?planVal(x.t):null;L=planOn();
@@ -794,22 +795,22 @@ function planVal(t){var b=PL.base,k=t[1],d=null,cat=t[6]===''||t[6]==null?b.catS
   if(fc&&![].some.call(fc.options,function(o){return o.value===cat;}))cat='__auto';
   var pay=d?d[0]:t[4],acc=d&&cashAccs().some(function(a){return a.name===d[1];})?d[1]:b.acc;
   return {kind:k,date:t[0].slice(0,7)===today().slice(0,7)?today():b.date,text:t[2].trim(),amt:pgNum(t[3]),pay:k!=='지출'?'':pay?(FM.pays.indexOf(pay)<0?'':pay):b.pay,nopay:k==='지출'&&!pay,who:k==='수입'&&FM.whos.indexOf(t[5])>=0?t[5]:'',
-    catSel:cat,sub:t[6]===''||t[6]==null?b.sub:t[7]||'',memo:m?(m.indexOf('예정')===0?'':m):b.memo,acc:acc,all:b.all,exc:b.exc,ok:true,pl:Number(t[3])||0};}
+    catSel:cat,sub:t[6]===''||t[6]==null?b.sub:t[7]||'',memo:m?(m.indexOf('예정')===0?'':m):b.memo,acc:acc,all:b.all,exc:b.exc,ok:true,pl:CUTS[t[4]]?{a:Number(t[3])||0,p:cutRate({pay:t[4],text:t[2]}),pay:t[4]}:null};}
 function formSet(c){var g=function(id){return $(id);},on=function(id,v){var w=g(id);if(w)w.querySelectorAll('button').forEach(function(z){z.classList.toggle('on',z.dataset.v===v);});},w=g('fAccW'),fc=g('fCat');
-  PLAMT=c.pl;g('fDate').value=c.date;g('fText').value=c.text;g('fAmt').value=c.amt;g('fMemo').value=c.memo;
+  PLAMT=c.pl;CUTV=c.cut;g('fDate').value=c.date;g('fText').value=c.text;g('fAmt').value=c.amt;g('fMemo').value=c.memo;
   if(c.kind==='지출'){on('fPay',c.pay);F.pay=c.pay||F.pay;}else{on('fWho',c.who||'기타');F.who=c.who;}
   if(fc){fc.value=c.catSel;subOpts(c.kind,c.catSel,c.sub);}if(g('fAll'))g('fAll').checked=c.all;
   EXC={on:!!c.exc,set:c.exc!==undefined};excDraw();if(c.acc===undefined)delete w.dataset.v;else w.dataset.v=c.acc;
-  nhHint();accDraw();hint();}
+  cutDraw();accDraw();hint();}
 function planDraw(L){var many=L.length>1,sum=0;$('fOne').hidden=many;msg('');
   document.querySelectorAll('#fPlanL .prow').forEach(function(e,i){var x=PL.rows[i],c=many&&x.c,s=e.querySelector('small'),a=x.t[3];s.hidden=!c;
-    if(c){PLAMT=c.pl;a=pgAmt(c.amt)||0;if(nhApply(c))a=nhAmt(a);sum+=a;s.textContent=[c.date.slice(5).replace('-','/'),c.nopay?'결제 없음':c.kind==='지출'?c.pay:c.who,accOf(c)].filter(function(v){return v;}).join(' · ');}
+    if(c){a=cutPay(c)||0;sum+=a;s.textContent=[c.date.slice(5).replace('-','/'),c.nopay?'결제 없음':c.kind==='지출'?c.pay:c.who,accOf(c)].filter(function(v){return v;}).join(' · ');}
     e.querySelector('b').textContent=won(a);});
   $('bSave').textContent=many?L.length+'건 저장 · '+won(sum):'저장';}
-function drawForm(){PL={rows:[],base:null};if(!ED&&F.kind==='조정')F.kind='지출';   // 새 거래엔 '조정' 버튼 없음(2026-12-15 사용자), 이미 있는 조정 줄을 고칠 때만 보임
+function drawForm(){PL={rows:[],base:null};CUTV=undefined;if(!ED&&F.kind==='조정')F.kind='지출';   // 새 거래엔 '조정' 버튼 없음(2026-12-15 사용자), 이미 있는 조정 줄을 고칠 때만 보임
   var e=ED,k=e?e.kind:F.kind;
   $('inForm').innerHTML=formHtml(e,k);
-  formBind(k);accDraw();if($('fCat'))subOpts(k,$('fCat').value,e?e.sub:'');nhHint();if($('fText').value)hint();
+  formBind(k);accDraw();if($('fCat'))subOpts(k,$('fCat').value,e?e.sub:'');cutDraw();if($('fText').value)hint();
   EXC={on:false,set:false};if(!e)cursor('fAmt');}
 function formHtml(e,k){var bigB=function(id,name){return '<button type="button" class="clipb" id="'+id+'" style="margin-top:6px">'+name+'</button>';};
   return (e?'':'<button type="button" class="clipb" id="fClip">📋 카드 문자 붙여넣기 (신한·농협·구리, 여러 건도)</button>'+bigB('fJpy','¥ 엔화로 적기 (엔화 현금 지갑)'))+
@@ -817,7 +818,7 @@ function formHtml(e,k){var bigB=function(id,name){return '<button type="button" 
     (!e&&(k==='지출'||k==='수입')?bigB('fPlan','📅 예정 '+k+'에서 고르기')+'<div id="fPlanL" hidden></div>':'')+
     '<div id="fOne"><div class="two"><div><label>날짜</label><input type="date" max="9999-12-31" id="fDate" value="'+(e?e.date:(F.date||today()))+'"></div><div><label>금액</label><input class="amt" id="fAmt" inputmode="numeric" placeholder="0" value="'+(e&&e.amt!==''?pgNum(e.amt):'')+'"></div></div><div class="hint" id="fNh"></div>'+
     '<label>내용</label><input id="fText" autocomplete="off" placeholder="가게 이름 - 산 것" value="'+esc(e?e.text:'')+'"><div class="hint" id="fHint"></div>'+(k==='지출'?'<button type="button" class="excb" id="fExc" title="같은 이름이 여러 분류일 수 있으면(예: 구리시청 = 주차비·대형폐기물) 켜 두세요. 자동으로 정하지 않고 매번 직접 골라요.">🔀 이 이름은 매번 직접 고르기</button>':'')+
-    (k==='지출'?'<label>결제</label><div class="pick" id="fPay">'+pickB(FM.pays,e?e.pay:F.pay,function(x){return x.replace('카드','');})+'</div>':'')+
+    (k==='지출'?'<label>결제</label><div class="pick" id="fPay">'+pickB(FM.pays,e?e.pay:F.pay,function(x){return x.replace('카드','');})+'</div><div id="fCutW"></div>':'')+
     (k==='수입'?'<label>누가</label><div class="pick" id="fWho">'+pickB(FM.whos.concat(['기타']),e?(e.who||'기타'):F.who)+'</div>':'')+formCat(e,k)+
     '<div id="fAccW"></div><label>메모</label><input id="fMemo" value="'+esc(e?accStrip(e.memo):'')+'"></div>'+
     (e?'<label class="chk"><input type="checkbox" id="fOk"'+(e.ok?' checked':'')+'> 확정 (체크해야 합계에 들어가요)</label>':'')+
@@ -828,10 +829,10 @@ function formCat(e,k){var opts=k==='수입'?FM.incCats.map(function(c){return [c
     '<div><label>소분류</label><select id="fSubSel"></select><input id="fSub" placeholder="소분류 직접 적기" style="display:none;margin-top:6px" value="'+esc(e?e.sub:'')+'"></div></div><label class="chk"><input type="checkbox" id="fAll"> 같은 내용의 다른 날 거래도 모두 이 분류로 바꾸기</label>';}
 function formBind(k){var on=function(id,fn){var b=$(id);if(b)b.onclick=fn;};
   onTap($('fKind'),'button',function(b){formKind(b.dataset.v);});
-  pickOn('fPay',function(b){if(!ED)F.pay=b.dataset.v;nhHint();accDraw();});pickOn('fWho',function(b){if(!ED)F.who=b.dataset.v;nhHint();});
+  pickOn('fPay',function(b){if(!ED)F.pay=b.dataset.v;cutDraw();accDraw();});pickOn('fWho',function(b){if(!ED)F.who=b.dataset.v;});
   var c=$('fCat');if(c)c.addEventListener('change',function(){subOpts(k,c.value,'');});
-  commaIn($('fAmt'));$('fAmt').addEventListener('input',nhHint);
-  $('fText').oninput=function(){clearTimeout(clsT);clsT=setTimeout(hint,450);};
+  commaIn($('fAmt'));$('fAmt').addEventListener('input',cutDraw);
+  $('fText').oninput=function(){cutDraw();clearTimeout(clsT);clsT=setTimeout(hint,450);};
   on('fPlan',planPick);on('fClip',clipFill);on('fJpy',function(){openJpy(null,$('fDate').value);});
   on('fExc',function(){EXC.on=!EXC.on;EXC.set=true;excDraw();});
   on('bSave',save);on('bCancel',function(){CLIPQ=[];closePop();});on('bDel',del);}
@@ -872,7 +873,7 @@ function clipFill(){var go=function(t){var g=guriParse(t);
     if(g.length){g=guriMatch(g);var cur=g.shift();CLIPQ=g;guriFill(cur,CLIPQ.length);return;}
     var r=clipParse(t);if(!r){msg('카드 문자를 못 읽었어요. 문자 전체를 복사했는지 확인해 주세요.');return;}
     var cur2=readForm();F.kind='지출';if(r.pay&&FM.pays.indexOf(r.pay)>=0)F.pay=r.pay;F.date=r.date;drawForm();
-    restore({text:r.text,amt:pgNum(r.amt),date:r.date,memo:cur2.memo});nhHint();msg('문자에서 채웠어요 — 확인하고 저장하세요',true);};
+    restore({text:r.text,amt:pgNum(r.amt),date:r.date,memo:cur2.memo});msg('문자에서 채웠어요 — 확인하고 저장하세요',true);};
   var ask=function(){var t=prompt('카드 문자를 여기에 붙여넣어 주세요 (신한·농협 승인 문자, 구리사랑카드 결제 알림 — 여러 건도 됨)');if(t)go(t);};
   if(navigator.clipboard&&navigator.clipboard.readText)navigator.clipboard.readText().then(function(t){if(clipParse(t)||guriParse(t).length)go(t);else ask();},ask);else ask();}
 function subOpts(kind,cat,cur){var sel=$('fSubSel'),inp=$('fSub');if(!sel)return;
@@ -880,11 +881,24 @@ function subOpts(kind,cat,cur){var sel=$('fSubSel'),inp=$('fSub');if(!sel)return
   sel.innerHTML='<option value="">자동 (빈칸)</option>'+l.map(function(x){return '<option value="'+esc(x)+'"'+(x===cur?' selected':'')+'>'+esc(x)+'</option>';}).join('')+'<option value="__new">직접 적기…</option>';
   inp.value=cur||'';inp.style.display='none';
   sel.onchange=function(){if(sel.value==='__new'){inp.value='';inp.style.display='';inp.focus();}else{inp.value=sel.value;inp.style.display='none';}};}
-function nhAmt(a){return Math.floor(a*0.983+0.99);}
-function nhOrig(b){var r=[],x0=Math.floor((b-0.99)/0.983)-2;for(var x=x0;x<x0+6;x++)if(x>0&&nhAmt(x)===b)r.push(x);return r;}
-function nhApply(c){var a=pgAmt(c.amt);return !ED&&c.kind==='지출'&&c.pay==='농협카드'&&a>0&&a!==PLAMT;}   // 농협 할인을 곱할 거래인지
-function nhHint(){var h=$('fNh');if(!h)return;var c=readForm(),a=pgAmt(c.amt);if(nhApply(c)){h.style.color='var(--c1)';h.textContent='농협 할인 반영 → '+won(nhAmt(a))+'원으로 저장돼요 (식: 금액×0.983, 엑셀과 같음)';}else if(!ED&&PLAMT&&c.pay==='농협카드'&&a===PLAMT){h.style.color='var(--c1)';var o=nhOrig(PLAMT);h.textContent='예정 금액은 이미 농협 할인된 값이라 그대로 저장돼요'+(o.length?' (원래 금액 '+o.map(won).join(' 또는 ')+'원 × 0.983)':'')+' · 금액을 바꾸면 그 금액에 할인';}else h.textContent='';}
-function restore(c){if(c.text)$('fText').value=c.text;if(c.amt)$('fAmt').value=c.amt;if(c.date)$('fDate').value=c.date;if(c.memo)$('fMemo').value=c.memo;if(c.text)hint();}   // 거래 창에 적던 글을 되살림
+var CUTS={'농협카드':[[10,'매장'],[12,'쿠페이 등'],[17,'NH페이']],'현대카드':[[8,'']]};
+var CUTV;   // 이 창에서 손으로 고른 할인율(안 골랐으면 undefined → 이름으로 저절로)
+function cutAmt(a,p){return a-Math.trunc(a*p/1000);}
+function cutOrig(b,p){var r=[],x0=Math.floor(b*1000/(1000-p))-2;for(var x=x0;x<x0+5;x++)if(x>0&&cutAmt(x,p)===b)r.push(x);return r;}
+function cutGuess(pay,text){var t=String(text||'').normalize('NFKC').replace(/\s/g,''),p=CUTS[pay][0][0];
+  (((D.cfg||{}).cut||{})[pay]||[]).some(function(x){if(!new RegExp(x[1]).test(t))return false;p=x[0];return true;});return p;}
+function cutRate(c){return CUTS[c.pay].length>1&&c.cut!==undefined?c.cut:cutGuess(c.pay,c.text);}   // 이 거래의 할인율: 손으로 고른 것 먼저(할인 있는 카드일 때만 부름)
+function cutDone(c,a){return !!c.pl&&c.pl.a===a&&c.pay===c.pl.pay;}   // 적은 금액 a가 이미 할인된 값인지(할인 카드로 적힌 예정을 그 카드·금액 그대로)
+function cutOn(c,a){return !ED&&c.kind==='지출'&&!!CUTS[c.pay]&&!cutDone(c,a);}   // 할인을 뺄 거래인지(a = 적은 금액)
+function cutBase(c,a){if(c.kind!=='지출'||!c.pl||c.pl.a!==a||c.pay===c.pl.pay)return a;var L=cutOrig(a,c.pl.p);return L.filter(function(x){return x%10===0;})[0]||L[0]||a;}
+function cutPay(c){var a=pgAmt(c.amt),b=cutBase(c,a);return b&&cutOn(c,a)?cutAmt(b,cutRate(c)):b;}   // 저장할 금액
+function cutDraw(){var h=$('fNh'),w=$('fCutW');if(!h)return;
+  var c=readForm(),a=pgAmt(c.amt)||0,b=cutBase(c,a),L=CUTS[c.pay]||[],on=cutOn(c,a),p=on?cutRate(c):0,nm=function(x){return x.replace('카드','');},o=cutDone(c,a)?cutOrig(a,c.pl.p):null,
+    was=b!==a?'예정 금액은 '+nm(c.pl.pay)+' '+c.pl.p/10+'% 할인된 값이라 원래 금액 '+won(b)+'원':'';   // was = 다른 카드로 바꿔 원래 금액으로 되돌렸을 때의 말
+  h.textContent=on&&a?(was?was+'에서 ':'')+nm(c.pay)+' '+p/10+'% 할인 → '+won(cutAmt(b,p))+'원으로 저장돼요':was?was+'으로 저장돼요':o?'예정 금액은 이미 할인된 값이라 그대로 저장돼요'+(o.length?' (원래 금액 '+o.map(won).join(' 또는 ')+'원에서 '+c.pl.p/10+'%)':'')+' · 금액을 바꾸면 그 금액에 할인':'';
+  if(!w)return;w.innerHTML=on&&L.length>1?'<label>'+nm(c.pay)+' 할인율</label><div class="pick" id="fCut">'+pickB(L.map(function(x){return String(x[0]);}),String(p),function(v){return v/10+'% '+L.filter(function(x){return String(x[0])===v;})[0][1];})+'</div>':'';
+  pickOn('fCut',function(b){CUTV=Number(b.dataset.v);cutDraw();});}
+function restore(c){if(c.text)$('fText').value=c.text;if(c.amt)$('fAmt').value=c.amt;if(c.date)$('fDate').value=c.date;if(c.memo)$('fMemo').value=c.memo;cutDraw();if(c.text)hint();}   // 거래 창에 적던 글을 되살림
 function cashAccs(){var A=D.accounts;if(!A||!A.head)return[];var H=A.head,ck=H.indexOf('종류'),cx=H.indexOf('만기'),cm=H.indexOf('자금');
   return A.rows.filter(function(r){var t=String(r[0])+String(r[1]),c=(ck>=0&&String(r[ck]).trim()==='수시입출금')||(cx>=0&&String(r[cx]).trim()==='수시입출금');return c&&!isPar(t)&&!/유초|엔화|¥/.test(t);})
     .map(function(r,i){return {name:String(r[0]).trim(),bal:typeof r[cm]==='number'?r[cm]:0,row:r[H.length],i:i};})
@@ -908,6 +922,7 @@ function accDraw(){var w=$('fAccW');if(!w)return;var q=function(id){var b=docume
     '<button type="button" data-v=""'+(cur===''?' class="on"':'')+'>'+(k==='지출'?'안 뺌':'안 넣음')+'</button></div>';
   w.dataset.v=cur;pickOn('fAccW',function(b){w.dataset.v=b.dataset.v;});}
 function accsApply(r){if(r&&r.accs&&D.accounts){var H=D.accounts.head,cm=H.indexOf('자금');r.accs.forEach(function(x){D.accounts.rows.forEach(function(row){if(row[H.length]===x[0])row[cm]=x[1];});});if(PAGE==='4')drawP4();}
+  if(r&&r.fixed){D.fixed=r.fixed;fixDraw();}
   if(r&&r.warn)toast(r.warn);}
 function cpParse(s){return String(s||'').split('|').map(function(x){var i=x.lastIndexOf(':');return i>0?{name:x.slice(0,i).trim(),amt:Number(x.slice(i+1))||0}:null;}).filter(function(x){return x&&x.amt;});}   // '통장:금액|통장:금액' 글 → [{name, amt}]
 function openCardPay(ym,bill,pd){var PK=pd?'payOut':'cardPay',L=cashAccs(),cur=cpParse((D[PK]||{})[ym]),had={},hadT=0;cur.forEach(function(c){had[c.name]=c.amt;hadT+=c.amt;});
@@ -974,7 +989,7 @@ function openJpy(r,defDate){var k=r?r[1]:'지출';openPop(r?'엔화 거래 고�
     send('jpyDelete',[r[6],{date:r[0],text:r[2],amt:r[3]}],function(){var J=jpyD();J.wallet-=eff(r[1],r[3]);J.rows=J.rows.filter(function(x){return x!==r;});});};
   cursor('jAmt');}
 function readForm(){var g=function(id){var x=$(id);return x?x.value:'';},on=function(id){var x=document.querySelector('#'+id+' button.on');return x?x.dataset.v:'';};
-  return {kind:on('fKind')||'지출',date:g('fDate'),text:g('fText').trim(),amt:g('fAmt'),pay:on('fPay'),exc:EXC.set?EXC.on:undefined,who:on('fWho')==='기타'?'':on('fWho'),catSel:g('fCat'),sub:g('fSub').trim(),memo:g('fMemo').trim(),acc:(function(){var w=$('fAccW');return w&&w.innerHTML?(w.dataset.v||''):'';})(),all:!!($('fAll')&&$('fAll').checked),ok:$('fOk')?$('fOk').checked:true};}
+  return {kind:on('fKind')||'지출',date:g('fDate'),text:g('fText').trim(),amt:g('fAmt'),pay:on('fPay'),exc:EXC.set?EXC.on:undefined,who:on('fWho')==='기타'?'':on('fWho'),catSel:g('fCat'),sub:g('fSub').trim(),memo:g('fMemo').trim(),acc:(function(){var w=$('fAccW');return w&&w.innerHTML?(w.dataset.v||''):'';})(),all:!!($('fAll')&&$('fAll').checked),ok:$('fOk')?$('fOk').checked:true,cut:CUTV,pl:PLAMT};}
 var EXC={on:false,set:false};
 function excDraw(){var b=$('fExc');if(!b)return;b.classList.toggle('on',EXC.on);b.textContent=EXC.on?'🔀 매번 직접 고르는 이름 (눌러서 풀기)':'🔀 이 이름은 매번 직접 고르기';}   // '매번 직접 고르기' 단추 모양
 function hint(){var c=readForm(),h=$('fHint');if(!h)return;if(!c.text||c.kind==='조정'){h.textContent='';return;}
@@ -986,19 +1001,24 @@ function hint(){var c=readForm(),h=$('fHint');if(!h)return;if(!c.text||c.kind===
 function msg(t,ok){var m=$('fMsg');if(m){m.textContent=t;m.className='msg '+(ok?'ok':'err');}}   // 창 아래 알림 글
 function busy(id,t){var b=$(id);if(b){b.disabled=!!t;if(t){b.dataset.t=b.textContent;b.textContent=t;}else if(b.dataset.t)b.textContent=b.dataset.t;}}   // 단추를 잠그고 글을 바꿈(t가 없으면 되돌림)
 function accOf(c){return (c.kind==='지출'&&c.pay==='현금')||c.kind==='수입'?(c.acc===undefined?accDef():c.acc):'';}   // 통장을 쓰는 거래(현금 지출·수입)일 때만, 고른 적 없으면 첫째 통장
+function fixOf(o){var k=txKey([0,o.kind,o.text]),ym=o.date.slice(0,7),row=ED?ED.row:0,x=(D.fixed.items||[]).filter(function(x){return txKey([0].concat(x))===k&&fcAct(x,ym);})[0];
+  if(!x||!(Number(o.amt)>0)||ym<prevYm(today().slice(0,7)))return '';
+  var c=ED&&ED.ok?ED.chk:null;if(c&&txKey([0,c.kind,c.text])===k&&Number(c.amt)===Number(o.amt)&&c.pay===o.pay)return '';
+  for(var r in TXC)if(TXC[r].some(function(t){return t[11]&&t[10]!==row&&t[0]>o.date&&txKey(t)===k;}))return '';
+  return x[1];}
 function txMake(c){var amt=pgAmt(c.amt);
   if(!c.text||!isFinite(amt))return '내용과 금액을 적어 주세요.';
   if(c.kind==='지출'&&!c.pay)return '결제를 골라 주세요.';
-  var o={date:c.date,kind:c.kind,text:c.text,amt:String(nhApply(c)?nhAmt(amt):amt),pay:c.pay,who:c.who,catSet:c.catSel!==''&&c.catSel!=='__auto',cat:c.catSel==='__auto'?'':c.catSel,sub:c.sub,memo:c.memo,ok:c.ok,acc:accOf(c)};
+  var o={date:c.date,kind:c.kind,text:c.text,amt:String(cutPay(c)),pay:c.pay,who:c.who,catSet:c.catSel!==''&&c.catSel!=='__auto',cat:c.catSel==='__auto'?'':c.catSel,sub:c.sub,memo:c.memo,ok:c.ok,acc:accOf(c)};
   if(c.all){if(!o.catSet)return '바꿀 분류를 골라 주세요 (자동이 아닌 분류).';o.allSame=true;}
   if(c.exc!==undefined&&c.kind==='지출')o.exc=c.exc;
-  return o;}
+  o.fix=fixOf(o);return o;}
 function txEff(o){return accEffT(o.kind,o.pay,Number(o.amt)||0,o.ok!==false,o.acc);}   // 그 거래가 통장 잔액을 얼마나 바꾸는지
 function txNew(o,more){var b=$('bSave');if(b)b.onclick=null;   // 빨리 두 번 눌러도 한 번
   var it={id:++PID,o:o,state:'wait',tuple:[o.date,o.kind,o.text,Number(o.amt)||0,o.pay||'',o.who||'',o.catSet?String(o.cat):'',o.sub||'',0,0,-PID,1,accSet(o.memo,o.acc)]};
   saveNow(Object.assign(pendJob(it),{close:!more,show:function(){it.q=1;PEND.push(it);pendDraw(1);}}));}
 function planSave(L){var os=[];
-  for(var i=0;i<L.length;i++){var c=L[i].c;PLAMT=c.pl;var o=c.nopay?'결제가 정해져 있지 않아요.':!pgAmt(c.amt)?'금액이 없어요.':c.all?"'모두 이 분류로'는 한 건씩만 돼요.":txMake(c);
+  for(var i=0;i<L.length;i++){var c=L[i].c,o=c.nopay?'결제가 정해져 있지 않아요.':!pgAmt(c.amt)?'금액이 없어요.':c.all?"'모두 이 분류로'는 한 건씩만 돼요.":txMake(c);
     if(typeof o==='string'){msg(L[i].t[2]+' — '+o+' 이것만 체크해서 저장해 주세요.');return;}os.push(o);}
   var ng=accNeg(os.map(txEff));if(ng){msg(ng);return;}
   os.forEach(function(o,i){txNew(o,i>0);});}
