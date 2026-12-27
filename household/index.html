@@ -129,7 +129,7 @@ details.grp .tx{font-size:12.5px}
 .fm label{display:block;font-size:11.5px;color:var(--t2);margin:10px 0 4px}
 .fm input,.fm select{width:100%;box-sizing:border-box;font-size:16px;padding:9px 10px;border:1px solid var(--grid);border-radius:8px;background:var(--bg);color:var(--t1);font-family:inherit}
 .fm .amt{font-size:20px;font-weight:700;text-align:right}
-.pick{display:flex;flex-wrap:wrap;gap:6px}.pick button{font-size:13.5px;border:1px solid var(--grid);border-radius:16px;padding:7px 12px;background:var(--s);color:var(--t1)}.pick button.on{background:var(--c1);border-color:var(--c1);color:#fff}
+.pick{display:flex;flex-wrap:wrap;gap:6px}.pick button{font-size:13.5px;border:1px solid var(--grid);border-radius:16px;padding:7px 12px;background:var(--s);color:var(--t1)}.pick button.on{background:var(--c1);border-color:var(--c1);color:#fff}#fPay{gap:5px}#fPay button{padding:7px min(12px,(100vw - 300px)/12)}   /* 결제 여섯 개가 폰에서도 한 줄에 */
 .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .hint{font-size:12px;color:var(--c1);margin-top:5px;min-height:16px}
 .btns{display:flex;gap:8px;margin-top:14px}.btns button{flex:1;font-size:15px;border:0;border-radius:10px;padding:12px;font-weight:600}
@@ -180,7 +180,7 @@ details.grp .tx{font-size:12.5px}
 <div class="modal" id="modal"><div class="sheet"><div class="sh-h"><button class="x" id="mx">✕</button><b id="mt"></b><div class="sh-sum" id="ms"></div><div class="chips" id="mc"></div></div><div class="sh-b" id="mb"></div></div></div>
 <script>
 (function(){
-  var ls=window.localStorage,U=ls.getItem('hh_u'),K=ls.getItem('hh_k'),HB='c39f13d5';
+  var ls=window.localStorage,U=ls.getItem('hh_u'),K=ls.getItem('hh_k'),HB='110de686';
   function msg(t,btn){var bs='font-size:15px;padding:8px 14px;margin:0 8px 8px 0';
     document.body.insertAdjacentHTML('afterbegin','<div style="font:14px sans-serif;padding:16px;max-width:520px;margin:0 auto">'+t+(btn?'<p>'+(btn>1?'<button id="hhRl" style="'+bs+'">다시 불러오기</button>':'')+'<button id="hhRe" style="'+bs+'">주소·키 다시 입력</button></p>':'')+'</div>');
     var b=document.getElementById('hhRe');if(b)b.onclick=function(){ls.removeItem('hh_u');ls.removeItem('hh_k');location.reload();};
@@ -471,7 +471,7 @@ function txRow(t,showDate){var cn=/^[0-9]$/.test(t[6]),meta=[t[1]==='지출'?((c
 function sumTx(list){return list.reduce(function(s,t){return s+t[3];},0);}
 function byDay(a,b){return a[0]<b[0]?-1:a[0]>b[0]?1:0;}   // 날짜 차례로 늘어놓기(sort에 넘김)
 function inYm(t,ym){return t[0].slice(0,7)===ym;}   // 그 달 거래인지
-function isCard(t){return CARDS.indexOf(t[4])>=0;}   // 신한·농협 카드인지
+function isCard(t){return CARDS.indexOf(t[4])>=0;}   // 신한·농협·현대 카드인지
 function txRows(list){return list.map(function(t){return txRow(t,true);}).join('');}   // 거래 여러 줄
 function kvRow(name,val,o){o=o||{};return '<div class="kv'+(o.cls?' '+o.cls:'')+'"'+(o.at||'')+(o.css?' style="'+o.css+'"':'')+'><span>'+name+'</span><span class="a'+(o.ng?' ng':'')+'">'+val+'</span>'+(o.sm?'<small>'+o.sm+'</small>':'')+'</div>';}
 function mini(t,c){return '<small style="display:inline;color:var(--'+(c||'t3')+')">'+t+'</small>';}   // 이름 옆에 붙는 작은 글(c = 색 이름, 없으면 흐리게)
@@ -496,7 +496,9 @@ function nextYm(ym){return ymAdd(ym,1);}
 function prevYm(ym,n){return ymAdd(ym,-(n||1));}   // n달 앞(없거나 0이면 한 달)
 function isPar(t){var p=(D&&D.cfg&&D.cfg.par)||'[父母]';try{return new RegExp(p).test(t);}catch(e){return /[父母]/.test(t);}}   // 부모님·아이 통장(이름 규칙은 Code.gs HH_CFG_.par, 키 확인 뒤에만 받음)
 var ZX=(D.cfg||{}).zx||[];   // 엑셀 I4·I5: 고정 이체 중 먼저 빠지는 돈
-var CARDS=['신한카드','농협카드'];   // 다음 달에 카드값으로 빠져나가는 카드(구리는 충전식이라 뺌)
+var CARDS=['농협카드','신한카드','현대카드'];   // 다음 달에 카드값으로 빠져나가는 카드(구리는 충전식이라 뺌), 차례 = 보여 주는 차례
+function cardsIn(list){return CARDS.filter(function(c){return c!=='현대카드'||list.some(function(t){return t[4]===c;});});}
+function cardCap(list){return '신한·농협'+(cardsIn(list).length>2?'·현대':'');}   // 안내 글에 적을 카드 이름
 function cardTxOf(list,ym){return list.filter(function(t){return t[11]&&inYm(t,ym)&&t[1]==='지출'&&!t[8]&&isCard(t);});}
 function billOf(ym,both){var b=(D.bills||{})[ym];return b!==undefined?b:sumTx(cardTxOf(both,prevYm(ym)));}
 function fixedXfer(ym){return (D.fixed.items||[]).filter(function(x){return x[0]==='지출'&&!x[4]&&fcAct(x,ym);});}
@@ -523,13 +525,13 @@ function stockAdjRow(ym,pym){if(ym<'2026-12')return null;   // 그 전 달은 �
   return [stkDay(ym),'조정','주식변동',v,'','','금융수익 − 현금','',0,0,-1,1,'자동 계산: 월말 자산 주식 '+pym+' → '+ym];}
 function cardUse(el,ym,list){var box=el.querySelector('#cu'),ms=[prevYm(prevYm(ym)),prevYm(ym),ym];
   var use=ms.map(function(m){var L=cardTxOf(list,m),o={};CARDS.forEach(function(c){o[c]=sumTx(L.filter(function(t){return t[4]===c;}));});return o;});   // 달마다 {카드: 쓴 돈}
-  var cs=['농협카드','신한카드'].filter(function(c){return use.some(function(u){return u[c]>0;});}),one=cs.length===1;   // 3개월 내내 0인 카드는 뺌, 카드가 하나면 오른쪽 합계 칸은 생략
+  var cs=CARDS.filter(function(c){return use.some(function(u){return u[c]>0;});}),one=cs.length===1,many=cs.length>2;   // 3개월 내내 0인 카드는 뺌, 카드가 하나면 오른쪽 합계 칸은 생략, 셋이면(현대를 쓴 달) 폰에서 안 넘치게 글자·칸 사이를 줄임
   if(!cs.length){box.style.display='none';return;}
-  var td=function(v){return '<td style="text-align:center">'+v+'</td>';},add=function(l){return l.reduce(function(a,b){return a+b;},0);};
+  var ct='text-align:center'+(many?';padding:5px 2px':''),td=function(v){return '<td style="'+ct+'">'+v+'</td>';},add=function(l){return l.reduce(function(a,b){return a+b;},0);};
   var row=function(tr,name,v,all){return tr+'<td>'+name+'</td>'+v.map(function(x){return td(won(x));}).join('')+(one?'':td(all))+'</tr>';};
   var tot=cs.map(function(c){return add(use.map(function(u){return u[c];}));});
   box.innerHTML='<h2>카드 사용액 · 최근 3개월</h2><p class="cap" style="text-align:center">그 달 1일~말일 사용 = 실제 청구액 (이체·결제 제외)</p>'+
-    '<table class="tb" style="'+(one?'width:70%;max-width:380px':'width:100%;max-width:540px')+';margin:0 auto'+'"><tr><th style="text-align:left"></th>'+cs.concat(one?[]:['합계']).map(function(c){return '<th style="text-align:center">'+c+'</th>';}).join('')+'</tr>'+
+    '<table class="tb" style="'+(one?'width:70%;max-width:380px':'width:100%;max-width:540px')+(many?';font-size:min(11.5px,2.8vw)':'')+';margin:0 auto'+'"><tr><th style="text-align:left"></th>'+cs.concat(one?[]:['합계']).map(function(c){return '<th style="'+ct+'">'+c+'</th>';}).join('')+'</tr>'+
     ms.map(function(m,i){var v=cs.map(function(c){return use[i][c];});return row('<tr>',Number(m.slice(5))+'월'+(m===D.now?'*':''),v,'<b>'+won(add(v))+'</b>');}).join('')+
     row('<tr class="tot">','3개월 합계',tot,won(add(tot)))+'</table>';}
 function drawP1(){var el=$('p1'),ym=mOpts[tIdx],pym=prevYm(ym);
@@ -574,7 +576,7 @@ function p1CheckNow(C,N){var cut=!!(D.cardPay||{})[C.ym],out=!!(D.payOut||{})[C.
   return '<div class="rec"'+(hid?' style="grid-template-columns:1fr 1fr"':'')+'>'+(hid?'':p1Cell('카드결제 전',N.i10,'카드값·고정 이체 전',''))+
     p1Cell('카드결제 후',N.i11,cut?'인출함 · 눌러서 고치기':'눌러서 통장에서 인출',tap('cw',C.bill))+
     p1Cell('급여 후',N.i12,out?'인출함 · 눌러서 고치기':'눌러서 급여 넣고 인출',tap('pd',N.i12===null?0:N.i12))+'</div>'+
-    p1CardRow(C,'농협카드','2px 0 8px')+p1CardRow(C,'신한카드','0 0 8px');}   // 카드값 적기 안내는 뺌(카드값 = 지난달 신한+농협 사용 합, 2026-12-13 사용자)
+    cardsIn(cardTxOf(C.both,prevYm(C.ym))).map(function(c,i){return p1CardRow(C,c,i?'0 0 8px':'2px 0 8px');}).join('');}   // 카드값 적기 안내는 뺌(카드값 = 지난달 카드 사용 합, 2026-12-13 사용자)
 function p1Cell(name,v,sub,at){return '<div'+at+' class="'+(isZero(v)?'good':'')+'">'+name+'<b>'+(v===null?'-':isZero(v)?'✔ 0':won(v))+'</b><small style="display:block;font-size:10px;color:var(--t3)">'+sub+'</small></div>';}   // 맞춤 확인 한 칸(0이면 ✔)
 function p1CardRow(C,c,mg){var L=cardTxOf(C.both,prevYm(C.ym)).filter(function(t){return t[4]===c;}).sort(byDay);
   return '<div class="kv cardrow" data-c="'+c+'" style="margin:'+mg+';cursor:pointer"><span>'+c+' (지난달 사용 → 이달 카드값) ▾</span><span class="a">'+won(sumTx(L))+'</span></div>'+
@@ -582,7 +584,7 @@ function p1CardRow(C,c,mg){var L=cardTxOf(C.both,prevYm(C.ym)).filter(function(t
 function p1Sheet(C){var ym=C.ym,HC=hhCalc(ym,C.both),n=HC.L.length-1,gray=function(s){return ' <small style="color:var(--t3)">'+s+'</small>';};
   return '<div class="card"><h2>'+ym.slice(0,4)+'년 '+ym.slice(5)+'월 가계부</h2><p class="cap">엑셀 월 시트와 같은 줄 · 확정(✔) 거래'+(ym<D.now?'':' · 고정 이체는 확정 전이면 고정 금액')+'</p>'+
     HC.L.map(function(r,i){var last=i===n,dl=r[2];   // 마지막 줄 = 카드값
-      return '<div class="kv hhrow"'+(dl.length?' style="cursor:pointer"':'')+(last&&!HC.billSet?' title="지난달 신한·농협 사용 합계"':'')+'><span>'+esc(r[0])+(last&&HC.billSet?gray('(실제 청구액)'):'')+(dl.length?gray('▾'):'')+'</span><span class="a">'+won(r[1])+'</span></div>'+
+      return '<div class="kv hhrow"'+(dl.length?' style="cursor:pointer"':'')+(last&&!HC.billSet?' title="지난달 '+cardCap(cardTxOf(C.both,prevYm(ym)))+' 사용 합계"':'')+'><span>'+esc(r[0])+(last&&HC.billSet?gray('(실제 청구액)'):'')+(dl.length?gray('▾'):'')+'</span><span class="a">'+won(r[1])+'</span></div>'+
         (dl.length?'<div class="hhdet" hidden style="background:var(--bg,#f6f7f9);border-radius:8px;padding:2px 10px;margin:2px 0 6px">'+dl.map(p1SheetDet).join('')+'</div>':'');}).join('')+
     kvRow('합계',won(HC.tot),{cls:'sum'})+'</div>';}
 function p1SheetDet(d){return d.t?txRow(d.t,true):kvRow((d.sub?'└ ':'')+esc(d[1]),won(d[2]),{css:'font-size:'+(d.sub?'12px;color:var(--t2);padding-left:10px':'13px')});}   // 가계부 표의 줄을 눌렀을 때 나오는 줄
@@ -639,7 +641,7 @@ function drawP2(){var el=$('p2'),ym=mOpts[tIdx];
     var grp=function(t){return t[6]==='0'?0:(t[6]==='1'||t[6]==='2')?1:2;},tot=[0,0,0];
     weeks.forEach(function(w){w.t.forEach(function(t){tot[grp(t)]+=t[3];});});
     var today=kstDay(),md=function(d){return Number(d.slice(5,7))+'/'+Number(d.slice(8));};
-    var h='<div class="card"><h2>'+m+'월 주간 정리</h2><p class="cap">월~일 한 주 · 주는 목요일이 속한 달 · 신한·농협·구리·현금 지출(이체 제외) · 고정 = 0번, 식비 = 1 내식·2 외식 · 주 제목(🖼️)을 누르면 그 주 이미지 (주간 이미지와 같은 값)</p>';
+    var h='<div class="card"><h2>'+m+'월 주간 정리</h2><p class="cap">월~일 한 주 · 주는 목요일이 속한 달 · '+cardCap([].concat.apply([],weeks.map(function(w){return w.t;})))+'·구리·현금 지출(이체 제외) · 고정 = 0번, 식비 = 1 내식·2 외식 · 주 제목(🖼️)을 누르면 그 주 이미지 (주간 이미지와 같은 값)</p>';
     h+='<div class="wk"><div>고정비용<b>'+man(tot[0])+'</b></div><div>식비<b>'+man(tot[1])+'</b></div><div>나머지<b>'+man(tot[2])+'</b></div></div>'+kvRow('합계',won(tot[0]+tot[1]+tot[2]),{cls:'sum'})+'</div>';
     h+='<div class="wkg">';   // 2단: 1주|2주, 3주|4주 … · 주마다 분류별(0~9) 표 = 주간 이미지의 '이번 주 분류별'
     weeks.forEach(function(w,i){var c={},s2=0;w.t.forEach(function(t){var k=/^[0-9]$/.test(String(t[6]))?String(t[6]):'기타';c[k]=(c[k]||0)+t[3];s2+=t[3];});
@@ -843,7 +845,7 @@ function clipParse(t){t=String(t||'').replace(/\s+/g,' ').trim();if(!t)return nu
   var date=y+'-'+String(mo).padStart(2,'0')+'-'+String(dd).padStart(2,'0'),text='';
   if(dm[3]){var rest=t.slice(t.indexOf(dm[0])+dm[0].length);text=rest.replace(/누적.*$/,'').replace(/잔액.*$/,'').trim();}
   if(!text){var mm=t.replace(/\(일시불\)|\(\d+개월\)/g,'').match(/원\s*(?:\d{1,2}\/\d{1,2}\s*\d{1,2}:\d{2})?\s*([^\d][^누]*?)\s*(?:누적|$)/);text=mm?mm[1].trim():'';}
-  var hd=t.split(/승인|취소/)[0],pay=/신한/.test(hd)?'신한카드':/농협|NH/i.test(hd)?'농협카드':'';
+  var hd=t.split(/승인|취소/)[0],pay=/신한/.test(hd)?'신한카드':/농협|NH/i.test(hd)?'농협카드':/현대/.test(hd)?'현대카드':'';
   return {date:date,amt:amt,text:text,pay:pay};}
 function guriParse(t){t=String(t||'');if(!/구리사랑/.test(t))return [];
   return t.split(/(?=결제\s*(?:완료|취소))/).map(function(b){var am=b.match(/결제\s*(완료|취소)\s*([\d,]+)\s*원/),bm=b.match(/잔액\s*([\d,]+)\s*원/);if(!am||!bm)return null;
@@ -1140,7 +1142,7 @@ function imgShow(cv,name,head){var url=cv.toDataURL('image/png'),canShare=false;
 function openImg(kind,ym,list){var hh=kind==='hh',what=hh?' 가계부':' 카드내역';openPop(Number(ym.slice(5))+'월'+what+' 이미지');
   $('ms').textContent=ym===D.now?'오늘('+today().slice(5).replace('-','/')+')까지 확정된 거래':'확정(✔) 거래';
   imgShow(hh?hhImg(ym,list):cardImg(ym,list),ym+what+'.png');}
-var WKPAY=['신한카드','농협카드','구리카드','구리수철','구리이화','현금'];
+var WKPAY=CARDS.concat('구리카드','구리수철','구리이화','현금');
 function ymdOf(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}   // 날짜 → YYYY-MM-DD
 function dOf(s){var p=s.split('-');return new Date(Number(p[0]),Number(p[1])-1,Number(p[2]));}   // YYYY-MM-DD → 날짜
 function monOf(s){var d=dOf(s),k=(d.getDay()+6)%7;d.setDate(d.getDate()-k);return ymdOf(d);}   // 그 주의 월요일
@@ -1159,11 +1161,11 @@ function wkImg(mon,list){var sun=addD(mon,6),M=wkMonth(mon),ok=function(t){retur
     if(w<=mon){s=0;var e=addD(w,6);list.forEach(function(t){if(ok(t)&&t[0]>=w&&t[0]<=e)s+=t[3];});mt+=s;}
     wr.push([n+'주',w.slice(5).replace('-','/')+'~'+addD(w,6).slice(5).replace('-','/'),s===null?'':wn(s)]);}
   var t3={title:Number(M.slice(5))+'월 주별',cols:[[40,'c'],[100,'c'],[100,'r']],rows:wr,foot:['합계','',wn(mt)]};
-  return {cv:iCanvas([{w:448,ts:[t1]},{w:240,ts:[t2,t3]}],12),M:M,sun:sun};}
+  return {cv:iCanvas([{w:448,ts:[t1]},{w:240,ts:[t2,t3]}],12),M:M,sun:sun,ex:ex};}
 function openWeek(mon){openPop('주간 이미지');var from=prevYm(wkMonth(mon)),to=nextYm(wkMonth(mon));
-  var ms=$('ms');ms.textContent='월~일 · 신한·농협·구리·현금 지출(이체 제외) · 목요일이 속한 달';ms.style.cssText='white-space:nowrap;font-size:min(12px,2.9vw)';   // 폰에서 한 줄
+  var ms=$('ms'),cap=function(L){ms.textContent='월~일 · '+cardCap(L)+'·구리·현금 지출(이체 제외) · 목요일이 속한 달';};cap([]);ms.style.cssText='white-space:nowrap;font-size:min(12px,2.9vw)';   // 폰에서 한 줄
   $('mb').innerHTML='<div class="note">불러오는 중…</div>';
-  getTx(from,to,function(list){var r=wkImg(mon,list);
+  getTx(from,to,function(list){var r=wkImg(mon,list);cap(r.ex);
     imgShow(r.cv,mon+' 주간.png','<div class="pick" style="justify-content:space-between;margin-bottom:8px"><button id="wPrev">◀ 지난주</button><b style="align-self:center">'+mon.slice(5).replace('-','/')+' ~ '+r.sun.slice(5).replace('-','/')+'</b><button id="wNext">다음 주 ▶</button></div>');
     $('wPrev').onclick=function(){openWeek(addD(mon,-7));};var wn=$('wNext');if(addD(mon,7)>today()){wn.disabled=true;wn.style.opacity='.35';}else wn.onclick=function(){openWeek(addD(mon,7));};});}
 function setMa(ym,rows){D.ma=D.ma.filter(function(r){return r[0]!==ym;}).concat(rows);maSync(ym);}
