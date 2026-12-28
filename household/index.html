@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ko"><head><meta charset="utf-8"><base target="_top"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow,noarchive"><title>가계부</title><link rel="preconnect" href="https://script.google.com"><link rel="preconnect" href="https://script.googleusercontent.com"><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="icon" href="icon-192.png" sizes="192x192"><link rel="apple-touch-icon" href="apple-touch-icon.png"><script>/*@common err,try,post,pill,ver,num,esc,tap,amt,save,chart — 공통 화면 코드(원본 household-ledger tools/pages/common.js). 여기서 고치지 않음: page_ver.py·build.py가 채움 */
+<html lang="ko"><head><meta charset="utf-8"><base target="_top"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow,noarchive"><title>가계부</title><link rel="preconnect" href="https://script.google.com"><link rel="preconnect" href="https://script.googleusercontent.com"><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="icon" href="icon-192.png" sizes="192x192"><link rel="apple-touch-icon" href="apple-touch-icon.png"><script>/*@common err,try,post,pill,ver,num,esc,tap,amt,save,ns,chart — 공통 화면 코드(원본 household-ledger tools/pages/common.js). 여기서 고치지 않음: page_ver.py·build.py가 채움 */
 /* 화면 오류 상자: 화면 코드가 고장 났거나 화면 파일을 못 받았을 때만 맨 위에 원인을 보여 줌 */window.addEventListener("error",function(ev){var g=ev.target,f=g&&g.tagName==="SCRIPT"&&!g.onerror&&g.src.indexOf(location.origin+"/")===0?g.src.split("?")[0].split("/").pop():"",m=f||String(ev.message||"");if(!m||m==="Script error.")return;var t=f?"화면 파일을 못 받았어요: "+f:"화면 오류: "+m+(ev.lineno?" (줄 "+ev.lineno+")":"");function show(){if(document.getElementById("scrErr"))return;var d=document.createElement("div");d.id="scrErr";d.style.cssText="position:relative;z-index:99999;font:13px/1.5 sans-serif;padding:10px 14px;margin:8px;border-radius:10px;background:#fde8e8;color:#b42318;word-break:break-all";d.appendChild(document.createTextNode(t));d.appendChild(document.createElement("br"));d.appendChild(document.createTextNode((f?"새로고침해 보고, 그래도 같으면 ":"")+"이 글을 캡처해서 보내 주세요."));document.body.insertBefore(d,document.body.firstChild);}if(document.body)show();else document.addEventListener("DOMContentLoaded",show);},true);
 function pgTry(job,max,stop){var i=0;function one(){i++;return job(i).catch(function(e){if(i>=(max||3)||stop&&stop(e))throw e;return new Promise(function(z){setTimeout(z,1500);}).then(one);});}return one();}
 function pgPost(u,k,fn,args,once,onText,ka){var n=0;return pgTry(function(i){n=i;
@@ -27,6 +27,12 @@ function pgAsk(q,cur,go){var v=prompt(q,cur===undefined||cur===null?'':cur);if(v
 function saveNow(j){if(SAVE.begin)SAVE.begin();if(j.close!==false&&SAVE.close)SAVE.close();if(j.show)j.show();SAVE.queue(j);}
 function pgRest(go){clearTimeout(pgRest.t);pgRest.go=go;pgRest.t=setTimeout(function(){pgRest.t=0;go();},3000);}
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden'&&pgRest.t){clearTimeout(pgRest.t);pgRest.t=0;pgRest.go(1);}});
+function pgNsList(ask,draw){var at=0,L={d:null,err:'',n:0};try{L.d=JSON.parse(localStorage.getItem('hh_ns')||'null');}catch(e){}
+  L.set=function(r){L.d={v:r.v,rows:r.rows};L.err='';try{localStorage.setItem('hh_ns',JSON.stringify(L.d));}catch(e){try{localStorage.removeItem('hh_ns');}catch(z){}}draw();};
+  L.load=function(now){if(!now&&Date.now()-at<1e4)return;at=Date.now();var n=L.n;
+    ask(L.d?L.d.v:'',function(r){if(n!==L.n)return;if(!r.same)L.set(r);else if(L.err){L.err='';draw();}},function(e){at=0;if(n!==L.n)return;L.err=String(e&&e.message||e);draw();});};
+  return L;}
+function pgNsKey(s){return String(s).normalize('NFKC').toLowerCase().replace(/(\d)\s*[도°]/g,'$1').replace(/엠플|앱플/g,'앰플').replace(/\s/g,'');}   // 이름 찾기용 글: 띄어쓰기는 안 보고, 180도·180°, 앰플·엠플·앱플은 같은 말로
 function pgChart(el,o){var q=el._pgc||pgChartNew(el),keep=q.o&&o.key!==undefined&&o.key===q.o.key?q.i:-1;
   q.o=o;q.box=o.box||(q.box&&q.box.isConnected?q.box:document.createElement('div'));
   if(!o.box&&!q.box.isConnected){q.box.className='cinfo';el.insertAdjacentElement('afterend',q.box);}
@@ -136,7 +142,7 @@ details.grp .tx{font-size:12.5px}
 .b-save{background:#1a7f5a;color:#fff}.b-del{background:var(--neg);color:#fff;flex:0 0 80px!important}.b-cancel{background:var(--grid);color:var(--t1);flex:0 0 80px!important}
 .msg{font-size:12.5px;margin-top:8px;min-height:16px}.msg.err{color:var(--neg)}.msg.ok{color:#1a7f5a}
 .chk{display:flex;align-items:center;gap:6px;font-size:13px;margin-top:10px}.chk input{width:18px;height:18px}
-.tx[data-r],.tx[data-ni],.acc[data-a],.kv[data-k],.kv[data-gd],.kv[data-ns]{cursor:pointer}.tx[data-r]:hover,.tx[data-ni]:hover,.acc[data-a]:hover,.kv[data-k]:hover,.kv[data-gd]:hover,.kv[data-ns]:hover{background:var(--bg)}.tx.plan{opacity:.55}
+.tx[data-r],.tx[data-ni],.acc[data-a],.kv[data-k],.kv[data-gd],.kv[data-ns],.pcr{cursor:pointer}.tx[data-r]:hover,.tx[data-ni]:hover,.acc[data-a]:hover,.kv[data-k]:hover,.kv[data-gd]:hover,.kv[data-ns]:hover,.pcr:hover{background:var(--bg)}.tx.plan{opacity:.55}
 .addb{display:flex;gap:8px;margin:0 0 10px}.addb span{flex:1;display:flex;gap:8px;min-width:0}.addb span button{padding-left:2px;padding-right:2px;white-space:nowrap}.addb button{flex:1;font-size:14px;font-weight:600;border:1px dashed var(--c1);color:var(--c1);background:var(--s);border-radius:10px;padding:10px}.addb button.on{background:var(--c1);color:#fff;border-style:solid}
 .rec{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;text-align:center}.rec div{background:var(--bg);border-radius:8px;padding:7px 4px;font-size:11px;color:var(--t2)}.rec b{display:block;font-size:15px;color:var(--t1);margin-top:2px;font-variant-numeric:tabular-nums}
 .rec .good{background:#e3f4ec}.rec .good b{color:#1a7f5a}.rec .bad{background:#fdeee4}.rec .bad b{color:#c2531a}
@@ -153,7 +159,7 @@ details.grp .tx{font-size:12.5px}
 .nsr>div:first-child{display:grid;grid-template-columns:1fr 96px;gap:6px;margin-top:6px}.nsr .nsA{text-align:right}.nsr .hint{text-align:right;margin:2px 0 0}.nsr .plst{margin-top:2px}#nsT .kv{margin-top:12px}
 /* 컴퓨터 탭: 부품 한 줄(.pcr) = 종류 · 제품(누구 것) · 값, 둘째 줄에 산 날·메모. 산 날마다의 묶음은 뉴스킨과 같은 .nsg */
 .pcr{display:grid;grid-template-columns:56px 1fr auto;gap:0 8px;align-items:baseline;padding:7px 0;border-bottom:1px solid var(--grid);font-size:13.5px;word-break:keep-all;overflow-wrap:anywhere;break-inside:avoid}.pcr .k{font-size:11.5px;font-weight:600;color:var(--t2)}.pcr .a{text-align:right;font-variant-numeric:tabular-nums}
-.pcr small{grid-column:2/4;font-size:11px;color:var(--t3);margin-top:1px}.pcr i{font-style:normal;font-size:10px;color:var(--t2);border:1px solid var(--grid);border-radius:5px;padding:0 4px;margin-left:5px;white-space:nowrap}
+.pcr small{grid-column:2/4;font-size:11px;color:var(--t3);margin-top:1px}.pcr i{font-style:normal;font-size:10px;color:var(--t2);border:1px solid var(--grid);border-radius:5px;padding:0 4px;margin-left:5px;white-space:nowrap}#pcK~.chk{display:flex;font-size:14px;color:var(--t1);margin:12px 0 2px}
 @media (min-width:1000px){.nsd{column-count:2;column-gap:32px}.nsg{break-inside:avoid}.nsl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:32px;align-items:start}}
 .stamp{text-align:center;font-size:10.5px;color:var(--t2);margin-top:6px}
 </style></head>
@@ -189,7 +195,7 @@ details.grp .tx{font-size:12.5px}
 <div class="modal" id="modal"><div class="sheet"><div class="sh-h"><button class="x" id="mx">✕</button><b id="mt"></b><div class="sh-sum" id="ms"></div><div class="chips" id="mc"></div></div><div class="sh-b" id="mb"></div></div></div>
 <script>
 (function(){
-  var ls=window.localStorage,U=ls.getItem('hh_u'),K=ls.getItem('hh_k'),HB='487e8c6f';
+  var ls=window.localStorage,U=ls.getItem('hh_u'),K=ls.getItem('hh_k'),HB='ab662fda';
   function msg(t,btn){var bs='font-size:15px;padding:8px 14px;margin:0 8px 8px 0';
     document.body.insertAdjacentHTML('afterbegin','<div style="font:14px sans-serif;padding:16px;max-width:520px;margin:0 auto">'+t+(btn?'<p>'+(btn>1?'<button id="hhRl" style="'+bs+'">다시 불러오기</button>':'')+'<button id="hhRe" style="'+bs+'">주소·키 다시 입력</button></p>':'')+'</div>');
     var b=document.getElementById('hhRe');if(b)b.onclick=function(){ls.removeItem('hh_u');ls.removeItem('hh_k');location.reload();};
@@ -1542,42 +1548,39 @@ function drawFcG(R3,st,yEnd){var s=$('fcg');if(!s)return;var W=s.clientWidth||36
       h='<div class="cdet"><b class="t">'+ym+' 말 (예상)</b>'+R3.map(function(R,k){return kvRow('순자산 · 연 '+Math.round(FCR[k]*100)+'%',money(R.months[t].nw),{css:k===fcR?'font-weight:700':''});}).join('')+
         '<div class="kv sec"><span>연 '+Math.round(FCR[fcR]*100)+'% 구성</span><span></span></div>'+kvRow('주식',money(m.stock))+kvRow('현금·예적금',money(m.cash),{ng:m.cash<0})+kvRow('대출',m.loan>0?'−'+money(m.loan):'0',{ng:true})+kvRow('자동차 · 신명',money(m.car)+' · '+money(m.other))+'</div>';}
     return h;}});}
-var NS=null,NSN=0,NSAT=0,NSERR='',NSU={by:'d',y:null,q:'',open:{}};
-try{NS=JSON.parse(localStorage.getItem('hh_ns')||'null');}catch(e){}
-function nsLoad(now){if(!now&&Date.now()-NSAT<1e4)return;NSAT=Date.now();var n=NSN;
-  run('nsList',[NS?NS.v:''],function(r){if(n!==NSN)return;if(!r.same)nsSet(r);else if(NSERR){NSERR='';nsDraw();}},function(e){NSAT=0;if(n!==NSN)return;NSERR=String(e.message||e);nsDraw();});}
-function nsSet(r){NS={v:r.v,rows:r.rows};NSERR='';try{localStorage.setItem('hh_ns',JSON.stringify(NS));}catch(e){try{localStorage.removeItem('hh_ns');}catch(z){}}nsDraw();}   // 서버가 준 목록으로 바꾸고 기기에도 둠(못 두면 옛것을 남기지 않음)
-function nsYears(){return Object.keys(groupTx(NS.rows,function(r){return r[0].slice(0,4);})).sort().reverse();}   // 산 해(최근부터)
+var NS=pgNsList(function(v,ok,fail){run('nsList',[v],ok,fail);},function(){nsDraw();}),NSU={by:'d',y:null,q:'',open:{}};
+function nsYears(){return Object.keys(groupTx(NS.d.rows,function(r){return r[0].slice(0,4);})).sort().reverse();}   // 산 해(최근부터)
 function nsD(d){return d.slice(2).replace(/-/g,'/');}   // 2026-11-16 → 26/11/16
 function nsTimes(r){return r[2]>1?' ×'+r[2]:'';}   // 여러 개 산 줄의 수량
-function nsItems(){var by=groupTx(NS.rows,function(r){return r[1];});
+function nsItems(){var by=groupTx(NS.d.rows,function(r){return r[1];});
   return Object.keys(by).map(function(n){var L=by[n].slice().sort(function(a,b){return byDay(b,a);});return {n:n,L:L,q:L.reduce(function(a,r){return a+r[2];},0),one:Math.round(L[0][3]/L[0][2])};})
     .sort(function(a,b){return b.L.length-a.L.length||byDay(b.L[0],a.L[0])||(a.n<b.n?-1:1);});}
-function nsKey(s){return String(s).normalize('NFKC').toLowerCase().replace(/(\d)\s*[도°]/g,'$1').replace(/엠플|앱플/g,'앰플').replace(/\s/g,'');}   // 이름 찾기용 글: 띄어쓰기는 안 보고, 180도·180°, 앰플·엠플·앱플은 같은 말로
-function nsHit(name,q){var k=nsKey(name);return q.split(/\s+/).every(function(w){return k.indexOf(nsKey(w))>=0;});}   // 띄어 적은 말이 이름에 모두 있나
+function nsHit(name,q){var k=pgNsKey(name);return q.split(/\s+/).every(function(w){return k.indexOf(pgNsKey(w))>=0;});}   // 띄어 적은 말이 이름에 모두 있나
 function nsDraw(){var el=$('p7'),A=document.activeElement,typing=A&&A.id==='nsQ';if(PAGE!=='7')return;
-  if(!NS){el.innerHTML='<div class="card"><div class="note">'+(NSERR?'불러오기 실패: '+esc(NSERR)+' · 탭을 다시 누르면 또 받아요':'불러오는 중…')+'</div></div>';return;}
-  var L=NS.rows,ys=nsYears(),Y=today().slice(0,4),T=L.filter(function(r){return r[0].slice(0,4)===Y;}),box=function(t,a){return '<div>'+t+' · '+a.length+'건<b>'+won(sumTx(a))+'</b></div>';};
+  if(!NS.d){el.innerHTML='<div class="card"><div class="note">'+(NS.err?'불러오기 실패: '+esc(NS.err)+' · 탭을 다시 누르면 또 받아요':'불러오는 중…')+'</div></div>';return;}
+  var L=NS.d.rows,ys=nsYears(),Y=today().slice(0,4),T=L.filter(function(r){return r[0].slice(0,4)===Y;}),box=function(t,a){return '<div>'+t+' · '+a.length+'건<b>'+won(sumTx(a))+'</b></div>';};
   if(NSU.y===null||NSU.y&&ys.indexOf(NSU.y)<0)NSU.y=ys.indexOf(Y)>=0?Y:ys[0]||'';
-  el.innerHTML='<div class="addb"><button id="nsAdd">＋ 구매 추가</button></div><div class="card"><h2>뉴스킨 구매내역</h2>'+(NSERR?'<div class="note" style="color:var(--neg);text-align:center">지난 자료예요 · 최신을 못 받았어요: '+esc(NSERR)+'</div>':'')+
+  el.innerHTML='<div class="addb"><button id="nsAdd">＋ 구매 추가</button></div><div class="card"><h2>뉴스킨 구매내역</h2>'+(NS.err?'<div class="note" style="color:var(--neg);text-align:center">지난 자료예요 · 최신을 못 받았어요: '+esc(NS.err)+'</div>':'')+
     '<div class="rec">'+box(Y+'년',T)+box('전체'+(ys.length?' ('+ys[ys.length-1]+'년부터)':''),L)+'</div><div class="seg" id="nsBy">'+pickB(['d','i'],NSU.by,function(x){return x==='d'?'날짜별':'제품별';})+'</div>'+
     (NSU.by==='d'?'<div class="chips yc" id="nsY">'+pickB([''].concat(ys),NSU.y,function(y){return y||'전체';})+'</div>':'<div class="fm"><input id="nsQ" placeholder="제품 찾기" value="'+esc(NSU.q)+'"></div>')+'<div id="nsL"></div></div>';
   $('nsAdd').onclick=nsNew;pickOn('nsBy',function(b){NSU.by=b.dataset.v;nsDraw();});pickOn('nsY',function(b){NSU.y=b.dataset.v;nsBody();});
   var q=$('nsQ');if(q){q.oninput=function(){NSU.q=q.value;nsBody();};if(typing){q.focus();q.setSelectionRange(q.value.length,q.value.length);}}
   nsBody();}
-function nsBody(){var b=$('nsL');b.innerHTML=(NSU.by==='d'?nsDays():nsProds())||'<div class="note" style="text-align:center">'+(NS.rows.length?'맞는 것이 없어요':'아직 적은 것이 없어요')+'</div>';
+function nsBody(){var b=$('nsL');b.innerHTML=(NSU.by==='d'?nsDays():nsProds())||'<div class="note" style="text-align:center">'+(NS.d.rows.length?'맞는 것이 없어요':'아직 적은 것이 없어요')+'</div>';
   onTap(b,'[data-ns]',function(d){nsEdit(Number(d.dataset.ns));});onTap(b,'[data-ni]',function(d){var n=d.dataset.ni;NSU.open[n]=!NSU.open[n];nsBody();});}
 function buyDays(L,day,row){var by=groupTx(L,function(r){return r[0];}),days=Object.keys(by).sort().reverse();
   return days.length&&'<div class="nsd">'+days.map(function(d){var G=by[d];return '<div class="nsg">'+kvRow(day(d)+' ('+'일월화수목금토'[new Date(d+'T00:00:00').getDay()]+') · '+G.length+'개',won(sumTx(G)))+G.map(row).join('')+'</div>';}).join('')+'</div>';}
-function nsDays(){return buyDays(NS.rows.filter(function(r){return !NSU.y||r[0].slice(0,4)===NSU.y;}),nsD,function(r){return kvRow(esc(r[1])+nsTimes(r),won(r[3]),{at:' data-ns="'+r[6]+'"',sm:esc(r[5])});});}   // 날짜별 목록(고른 해만)
+function nsDays(){return buyDays(NS.d.rows.filter(function(r){return !NSU.y||r[0].slice(0,4)===NSU.y;}),nsD,function(r){return kvRow(esc(r[1])+nsTimes(r),won(r[3]),{at:' data-ns="'+r[6]+'"',sm:esc(r[5])});});}   // 날짜별 목록(고른 해만)
 function nsProds(){var P=nsItems().filter(function(x){return nsHit(x.n,NSU.q.trim());}),h=Math.ceil(P.length/2),half=function(L){return '<div>'+L.map(nsProd).join('')+'</div>';};
   return P.length&&'<div class="nsl">'+half(P.slice(0,h))+half(P.slice(h))+'</div>';}
 function nsProd(x){return '<div class="tx" data-ni="'+esc(x.n)+'"><span class="nm">'+esc(x.n)+'</span><span class="m">'+x.L.length+'번'+(x.q>x.L.length?' · '+x.q+'개':'')+' · 마지막 '+nsD(x.L[0][0])+'</span><span class="a">'+won(x.one)+'</span></div>'+
     (NSU.open[x.n]?'<div class="cdet">'+x.L.map(function(r){return kvRow(nsD(r[0])+nsTimes(r),won(r[3]),{at:' data-ns="'+r[6]+'"',sm:esc(r[5])});}).join('')+'</div>':'');}
-function drawP7(){nsDraw();nsLoad();}   // 탭을 열 때: 있는 것으로 그리고 시트와 견줌
-function nsSend(fn,args,mut){var old=NS;
-  saveNow({key:'ns',fn:fn,args:args,show:function(){NSN++;NS={v:'',rows:old.rows.slice()};mut(NS.rows);nsDraw();},undo:function(){NSN++;NS=old;nsDraw();nsLoad(1);},ok:function(r,last){NSN++;if(last)nsSet(r);}});}
-var NSBTN=function(del){return '<div class="btns"><button class="b-cancel" id="bCancel">닫기</button>'+(del?'<button class="b-del" id="bDel">삭제</button>':'')+'<button class="b-save" id="bSave">저장</button></div><div class="msg" id="fMsg"></div>';};   // 두 창의 맨 아래 단추
+function drawP7(){nsDraw();NS.load();}   // 탭을 열 때: 있는 것으로 그리고 시트와 견줌
+function nsSend(fn,args,mut){var old=NS.d;
+  saveNow({key:'ns',fn:fn,args:args,show:function(){NS.n++;NS.d={v:'',rows:old.rows.slice()};mut(NS.d.rows);nsDraw();},undo:function(){NS.n++;NS.d=old;nsDraw();NS.load(1);},ok:function(r,last){NS.n++;if(last)NS.set(r);}});}
+function rowCut(L,c,row){for(var i=L.length-1;i>=0;i--){if(L[i][c]===row)L.splice(i,1);else if(L[i][c]>row){L[i]=L[i].slice();L[i][c]--;}}}   // 목록 L에서 시트 row행의 줄을 뺌(c = 행 번호가 든 칸). 지우면 아래 줄 번호가 하나씩 당겨짐(시트와 같게)
+function rowWait(row){if(row<0)toast('아직 시트에 저장하는 중이에요. 잠시 뒤 다시 눌러 주세요.');return row<0;}   // 시트 행이 아직 없는 새 줄을 누름
+var NSBTN=function(del){return '<div class="btns"><button class="b-cancel" id="bCancel">닫기</button>'+(del?'<button class="b-del" id="bDel">삭제</button>':'')+'<button class="b-save" id="bSave">저장</button></div><div class="msg" id="fMsg"></div>';};   // 뉴스킨·컴퓨터 창의 맨 아래 단추
 function nsSugg(inp,box,pick){var q=inp.value.trim(),L=q?nsItems().filter(function(x){return x.n!==q&&nsHit(x.n,q);}).slice(0,5):[];
   box.hidden=!L.length;box.innerHTML=L.map(function(x,i){return '<button type="button" class="prow" data-i="'+i+'"><span>'+esc(x.n)+'</span><small>지난번 '+(x.L[0][4]?'정가 '+won(x.L[0][4]/x.L[0][2]):won(x.one))+'</small></button>';}).join('');
   onTap(box,'.prow',function(b){var x=L[Number(b.dataset.i)];inp.value=x.n;box.hidden=true;pick(x);});}
@@ -1590,7 +1593,7 @@ function nsRow(){var d=document.createElement('div'),i=$('nsR').children.length;
   d.innerHTML='<div><input class="nsN" id="nsN'+i+'" placeholder="제품명"><input class="nsA" inputmode="numeric" placeholder="정가"></div><div class="hint" hidden></div><div class="plst" hidden></div>';$('nsR').appendChild(d);
   var nm=d.querySelector('.nsN'),am=d.querySelector('.nsA');commaIn(am);am.oninput=function(){delete am.dataset.auto;nsCalc();};
   nm.oninput=function(){nsSugg(nm,d.querySelector('.plst'),function(x){var l=x.L[0][4];if(l&&(!am.value||am.dataset.auto)){am.value=pgNum(Math.round(l/x.L[0][2]));am.dataset.auto=1;}nsCalc();am.focus();});nsCalc();};return nm;}
-function nsRead(){var cut=Number($('nsC').querySelector('.on').dataset.v),known=groupTx(NS.rows,function(r){return r[1];});
+function nsRead(){var cut=Number($('nsC').querySelector('.on').dataset.v),known=groupTx(NS.d.rows,function(r){return r[1];});
   return [].map.call(document.querySelectorAll('#nsR .nsr'),function(d){var n=d.querySelector('.nsN').value.trim().replace(/\s+/g,' '),a=pgAmt(d.querySelector('.nsA').value),m=known[n]?null:n.match(/^(.+?)\s*(?:[*×]\s*(\d{1,3})\s*개?|\s(\d)\s*개)$/);
     return {name:m?m[1]:n,qty:m?Number(m[2]||m[3])||1:1,list:cut?a:'',price:cut?Math.floor(a*(100-cut)/100):a,el:d};}).filter(function(x){return x.name||isFinite(x.price);});}
 function nsCalc(){var L=nsRead(),ok=L.filter(function(x){return isFinite(x.price);});document.querySelectorAll('#nsR .hint').forEach(function(h){h.hidden=true;});
@@ -1598,23 +1601,39 @@ function nsCalc(){var L=nsRead(),ok=L.filter(function(x){return isFinite(x.price
   $('nsT').innerHTML=kvRow('합계 '+ok.length+'개',won(ok.reduce(function(a,x){return a+x.price;},0)),{cls:'sum'});}
 function nsPut(){var d=$('nsDt').value,L=nsRead(),go=$('nsTx').checked;if(!L.length||L.some(function(x){return !x.name||!isFinite(x.price);})){msg('제품명과 정가를 적어 주세요.');return;}if(!d){msg('날짜를 확인해 주세요.');return;}
   var sum=0,items=L.map(function(x){sum+=x.price;return {name:x.name,qty:x.qty,price:x.price,list:x.list};});NSU.by='d';if(NSU.y)NSU.y=d.slice(0,4);
-  nsSend('nsSave',[{date:d,items:items}],function(rows){items.forEach(function(x,i){rows.push([d,x.name,x.qty,x.price,x.list,'',-NSN*100-i]);});});
+  nsSend('nsSave',[{date:d,items:items}],function(rows){items.forEach(function(x,i){rows.push([d,x.name,x.qty,x.price,x.list,'',-NS.n*100-i]);});});
   if(!go)return;F.kind='지출';openTx(null,d);restore({text:'뉴스킨 구입비',amt:pgNum(sum)});busy('bSave','저장');setTimeout(function(){busy('bSave');},700);}   // 저장을 빨리 두 번 누르면 새로 열린 창의 저장까지 눌리지 않게 잠깐 잠금
-function nsEdit(row){var r=NS.rows.filter(function(x){return x[6]===row;})[0];if(!r)return;if(row<0){toast('아직 시트에 저장하는 중이에요. 잠시 뒤 다시 눌러 주세요.');return;}
+function nsEdit(row){var r=NS.d.rows.filter(function(x){return x[6]===row;})[0];if(!r||rowWait(row))return;
   var num=function(id,name,v){return '<div><label>'+name+'</label><input class="amt" id="'+id+'" inputmode="numeric" value="'+(v===''?'':pgNum(v))+'"></div>';},chk={date:r[0],name:r[1],price:r[3]};openPop('뉴스킨 구매 고치기');$('ms').textContent="시트 '뉴스킨' 탭 "+row+'행';
   $('mb').innerHTML='<div class="fm"><label>날짜</label><input type="date" max="9999-12-31" id="nsDt" value="'+r[0]+'"><label>제품명</label><input id="nsNm" value="'+esc(r[1])+'"><div class="plst" id="nsNs" hidden></div>'+
     '<div class="two">'+num('nsPr','가격 (낸 값)',r[3])+num('nsLs','정가 (모르면 빈칸)',r[4])+'</div><div class="two"><div><label>수량</label><input id="nsQt" inputmode="numeric" value="'+r[2]+'"></div><div><label>메모</label><input id="nsMm" value="'+esc(r[5])+'"></div></div>'+NSBTN(1)+'</div>';
   commaIn($('nsPr'));commaIn($('nsLs'));$('nsNm').oninput=function(){nsSugg($('nsNm'),$('nsNs'),function(){});};$('bCancel').onclick=closePop;
-  $('bDel').onclick=function(){if(!confirm('이 줄을 지울까요?\n'+nsD(r[0])+' '+r[1]))return;   // 지우면 아래 줄 번호가 하나씩 당겨짐(시트와 같게)
-    nsSend('nsDelete',[row,chk],function(rows){for(var i=rows.length-1;i>=0;i--){if(rows[i][6]===row)rows.splice(i,1);else if(rows[i][6]>row){rows[i]=rows[i].slice();rows[i][6]--;}}});};
+  $('bDel').onclick=function(){if(!confirm('이 줄을 지울까요?\n'+nsD(r[0])+' '+r[1]))return;nsSend('nsDelete',[row,chk],function(rows){rowCut(rows,6,row);});};
   $('bSave').onclick=function(){var d=$('nsDt').value,n=$('nsNm').value.trim().replace(/\s+/g,' '),p=pgAmt($('nsPr').value),l=pgAmt($('nsLs').value),q=pgAmt($('nsQt').value);
     if(!d||!n||!isFinite(p)){msg('날짜·제품명·가격을 적어 주세요.');return;}if(!(q>=1&&q<=999&&q%1===0)){msg('수량을 확인해 주세요.');return;}
     var x={name:n,qty:q,price:Math.round(p),list:isFinite(l)?Math.round(l):'',memo:$('nsMm').value.trim()};
     nsSend('nsSave',[{date:d,items:[x],row:row,chk:chk}],function(rows){rows.forEach(function(z,i){if(z[6]===row)rows[i]=[d,x.name,x.qty,x.price,x.list,x.memo,row];});});};}
-function pcRow(r,day){var sm=[day&&r[0],r[6]].filter(Boolean).map(esc).join(' · ');return '<div class="pcr"><span class="k">'+esc(r[1])+'</span><span>'+esc(r[2])+(r[5]?'<i>'+esc(r[5])+'</i>':'')+'</span><span class="a">'+won(r[3])+'</span>'+(sm?'<small>'+sm+'</small>':'')+'</div>';}   // 부품 한 줄(day면 산 날도)
+function pcRow(r,day){var sm=[day&&r[0],r[6]].filter(Boolean).map(esc).join(' · ');return '<div class="pcr" data-pc="'+r[7]+'"><span class="k">'+esc(r[1])+'</span><span>'+esc(r[2])+(r[5]?'<i>'+esc(r[5])+'</i>':'')+'</span><span class="a">'+won(r[3])+'</span>'+(sm?'<small>'+sm+'</small>':'')+'</div>';}   // 부품 한 줄(day면 산 날도)
 function drawP8(){var L=D.pc||[],now=L.filter(function(r){return r[4];}),old=L.filter(function(r){return !r[4];}),none='<div class="note" style="text-align:center">'+(D.pc?'아직 적은 것이 없어요':'불러오는 중…')+'</div>';
-  $('p8').innerHTML='<div class="card"><h2>지금 쓰는 컴퓨터</h2>'+(now.length?kvRow('부품 '+now.length+'개',won(sumTx(now)),{cls:'ttl'})+'<div class="nsd">'+now.map(function(r){return pcRow(r,1);}).join('')+'</div>':none)+'</div>'+
-    '<div class="card"><h2>남은 부품 구매 내역</h2>'+(buyDays(old,String,function(r){return pcRow(r);})||none)+'</div>';}
+  $('p8').innerHTML='<div class="addb"><button id="pcAdd">＋ 부품 추가</button></div><div class="card"><h2>지금 쓰는 컴퓨터</h2>'+(now.length?kvRow('부품 '+now.length+'개',won(sumTx(now)),{cls:'ttl'})+'<div class="nsd">'+now.map(function(r){return pcRow(r,1);}).join('')+'</div>':none)+'</div>'+
+    '<div class="card"><h2>남은 부품 구매 내역</h2>'+(buyDays(old,String,function(r){return pcRow(r);})||none)+'</div>';
+  $('pcAdd').onclick=function(){pcForm();};onTap($('p8'),'[data-pc]',function(d){var row=Number(d.dataset.pc),r=(D.pc||[]).filter(function(x){return x[7]===row;})[0];if(r&&!rowWait(row))pcForm(r);});}
+var PCK=['CPU','메인보드','RAM','VGA','SSD','HDD','모니터','케이스','파워','쿨러','키보드','마우스','케이블'],PCN=0;   // 종류 단추(시트에 적힌 다른 종류도 뒤에 붙음) · 저장 중인 새 줄의 임시 행 번호
+function pcSend(fn,args,mut){var old=D.pc||[],put=function(L){D.pc=L;if(PAGE==='8')drawP8();};
+  saveNow({key:'pc',fn:fn,args:args,show:function(){var L=old.slice();mut(L);put(L);},undo:function(){put(old);},ok:function(r,last){if(last)put(r);}});}
+function pcForm(r){var x=r||[today(),'','','',1,'',''],kinds=PCK.concat((D.pc||[]).map(function(p){return p[1];})).filter(function(k,i,a){return k&&a.indexOf(k)===i;}),
+    two=function(a,b){return '<div class="two"><div>'+a+'</div><div>'+b+'</div></div>';},txt=function(id,name,v,ph){return '<label>'+name+'</label><input id="'+id+'" value="'+esc(v)+'"'+(ph?' placeholder="'+ph+'"':'')+'>';};
+  openPop('부품 '+(r?'고치기':'추가'));if(r)$('ms').textContent="시트 '컴퓨터' 탭 "+r[7]+'행';
+  $('mb').innerHTML='<div class="fm">'+two('<label>산 날</label><input type="date" max="9999-12-31" id="pcDt" value="'+x[0]+'">','<label>가격</label><input id="pcPr" inputmode="numeric" value="'+(x[3]===''?'':pgNum(x[3]))+'">')+
+    '<label>종류</label><div class="pick" id="pcK">'+pickB(kinds,x[1])+'</div>'+txt('pcNm','제품',x[2])+'<label class="chk"><input type="checkbox" id="pcNow"'+(x[4]?' checked':'')+'>지금 쓰는 부품 (맨 위 카드에)</label>'+
+    two(txt('pcWho','누구 것',x[5],'내 것이면 빈칸'),txt('pcMm','메모',x[6],'없으면 빈칸'))+NSBTN(!!r)+'</div>';
+  commaIn($('pcPr'));pickOn('pcK',function(){});$('bCancel').onclick=closePop;$('bSave').onclick=function(){pcPut(r);};if(r)$('bDel').onclick=function(){pcCut(r);};}
+function pcChk(r){return {date:r[0],name:r[2],price:r[3]};}   // 고치거나 지울 줄: 서버가 같은 줄인지 확인할 값
+function pcPut(r){var d=$('pcDt').value,k=$('pcK').querySelector('.on'),n=$('pcNm').value.trim().replace(/\s+/g,' '),p=pgAmt($('pcPr').value),now=$('pcNow').checked?1:0,who=$('pcWho').value.trim(),mm=$('pcMm').value.trim();
+  if(!d||!k||!n||!isFinite(p)){msg('산 날·가격·종류·제품을 적어 주세요.');return;}
+  var o={date:d,kind:k.dataset.v,name:n,price:Math.round(p),now:now,who:who,memo:mm},nr=[d,o.kind,n,o.price,now,who,mm,r?r[7]:--PCN];if(r){o.row=r[7];o.chk=pcChk(r);}
+  pcSend('pcSave',[o],function(L){if(!r)L.push(nr);else L.forEach(function(z,i){if(z[7]===r[7])L[i]=nr;});});}
+function pcCut(r){if(confirm('이 줄을 지울까요?\n'+r[0]+' '+r[2]))pcSend('pcDelete',[r[7],pcChk(r)],function(L){rowCut(L,7,r[7]);});}   // 한 줄 지우기
 var DRAW={'1':drawP1,'2':drawP2,'3':drawP3,'4':drawP4,'5':drawP5,'6':drawP6,'7':drawP7,'8':drawP8};
 pickOn('tabs',function(b){PAGE=b.dataset.p;
   for(var i=0;i<9;i++)$('p'+i).hidden=String(i)!==PAGE;if(DRAW[PAGE]&&PAGE!=='1')DRAW[PAGE]();else if(!DRAW[PAGE]){drawNw(curY);drawEx();}if(PEND.length||$('pend').innerHTML)pendDraw();else if(PAGE==='1')DRAW['1']();window.scrollTo(0,0);centerYr();});
