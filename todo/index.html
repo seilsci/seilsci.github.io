@@ -29,7 +29,7 @@ document.addEventListener('visibilitychange',function(){if(document.visibilitySt
 <link rel="preconnect" href="https://script.google.com"><link rel="preconnect" href="https://script.googleusercontent.com">
 <script>/* 처음 열기 자료(tdBoot)를 화면 코드(약 150KB)를 읽기 전에 먼저 요청(2026-12-14, 주식점수 LITE_P·순위컷 __GK와 같음).
    TDA.post = 서버 부르기(공통 pgPost: 1.5초 뒤 두 번 더, once면 한 번만). TDA.B = 판 번호(build.py가 넣음) */
-var TDA={B:'04af6ec9',boot:null,post:function(fn,args,u,k,once,ka){return pgPost(u,k,fn,args,once,null,ka);}};   // 서버 부르기 = 공통 pgPost(tools/pages/common.js)
+var TDA={B:'0f7eefbe',boot:null,post:function(fn,args,u,k,once,ka){return pgPost(u,k,fn,args,once,null,ka);}};   // 서버 부르기 = 공통 pgPost(tools/pages/common.js)
 /* 2026-12-18 시트 나누기: 할 일 탭(TDA.TS 함수)은 '할 일' 웹 앱(td_u·td_k), 가계부 부분(todoHh·검색·예정 줄 확정 등)은 가계부 웹 앱(hh_u·hh_k)에 동시에 물음.
    할 일을 먼저 그리고 가계부 부분은 오는 대로 채움, 가계부 쪽이 실패해도 할 일은 열림. td_u가 없으면 열 때 할 일 주소·키를 물음. */
 TDA.TS={tdBoot:1,todoSave:1,todoDel:1,todoDone:1,todoImport:1,todoOps:1,hcDone:1,ddSave:1,ddDel:1,ddImport:1,prSave:1,prDel:1,prImport:1,prPregSet:1,loveSet:1,dySave:1,dyDel:1,moSave:1,moDel:1,moOrder:1,rpNmSet:1,nvList:2,nvSave:2,nvDel:2};   // 2 = 처음 열기 자료(tdBoot)에 없는 것(네이버 메모)
@@ -52,7 +52,7 @@ button{font-family:inherit;cursor:pointer}
 .top{align-items:center;gap:8px}.top .r{text-align:right;display:flex;align-items:center;justify-content:flex-end;flex-wrap:nowrap;min-width:0}.top .r>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.top .lk{font-size:11.5px;color:var(--lkc);text-decoration:none;background:var(--s);border-radius:12px;padding:3px 8px;font-weight:600;margin-left:5px;white-space:nowrap;flex:0 0 auto}.top .rf{flex:0 0 auto}.top .r span{font-size:11px;color:var(--t2)}
 .rf{border:0;background:var(--s);color:var(--t2);border-radius:12px;width:26px;height:22px;font-size:13px;margin-left:6px;padding:0;vertical-align:middle}.rf.spin{animation:sp 1s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
 .err{background:var(--errb);color:var(--errt);font-size:12px;border-radius:8px;padding:8px 10px;margin:8px 0 0;line-height:1.45}.err button{margin-left:6px;font-size:12px;border:0;border-radius:10px;padding:3px 9px;background:var(--s);color:var(--t1)}
-.tabs{display:flex;gap:3px;margin:10px -2px 10px;padding:0 2px}.tabs button{flex:1 1 0;min-width:0;font-size:min(13px,3.3vw);white-space:nowrap;overflow:hidden;letter-spacing:-.3px;border:0;border-radius:16px;padding:7px 0;background:var(--s);color:var(--t2)}.tabs button.on{background:var(--t1);color:var(--s);font-weight:600}
+.tabs{display:flex;gap:3px;margin:10px -2px 10px;padding:0 2px}.tabs button{flex:1 1 0;min-width:0;font-size:min(13px,2.9vw);white-space:nowrap;overflow:hidden;letter-spacing:-.3px;border:0;border-radius:16px;padding:7px 0;background:var(--s);color:var(--t2)}.tabs button.on{background:var(--t1);color:var(--s);font-weight:600}
 .card{background:var(--s);border-radius:12px;padding:12px 13px;margin-bottom:10px}
 /* 답장 탭(2026-12-19 사용자): 마감·품절, 첨부 파일 이름 → 종류(견적서·거래명세서)·제목·본문, 복사·붙여넣기 단추 */
 .rpk{display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin:8px 0 10px}.rpk button{border:0;border-radius:14px;padding:6px 8px;font-size:min(13px,3.4vw);white-space:nowrap}
@@ -178,6 +178,11 @@ details.fold summary{list-style:none;font-size:12px;color:var(--t2);padding:8px 
 #wq .wh{display:flex;align-items:center;gap:6px;padding:8px 6px;border-bottom:1px solid rgba(128,128,128,.25)}#wq .wh b{flex:1;text-align:center;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#wq .wh button{border:0;background:none;font-size:16px;font-weight:600;color:inherit;opacity:.65;padding:8px 12px}#wq .wh button.y{color:var(--c1);opacity:1}
 #wq textarea{flex:1;border:0;outline:0;resize:none;font:inherit;font-size:16px;line-height:1.7;padding:14px 16px;background:transparent;color:inherit;width:100%;box-sizing:border-box}
 #wq .wf{display:flex;align-items:center;gap:8px;padding:6px 12px calc(6px + env(safe-area-inset-bottom));font-size:12px;opacity:.8;min-height:34px}#wq .wf span{flex:1}#wq .wf button{border:0;background:none;color:var(--neg);font-weight:600;font-size:14px;padding:6px 8px}
+/* 항공 탭(2026-12-29 사용자): 해 이름(.fy) 아래 여행마다 카드(.fl) — 편(.leg = 날 · 구간과 시각 · 항공사) · 맨 아래 탄 사람과 예매한 날(.fi). 넓으면 여러 칸(최근 여행이 왼쪽 위) */
+.frg{column-width:420px;column-gap:12px}.fy{display:flex;justify-content:space-between;font-size:12px;font-weight:700;color:var(--t2);margin:14px 4px 6px;break-after:avoid}.fy:first-child{margin-top:0}
+.fl{break-inside:avoid}.fl .hd b{font-size:15px;white-space:normal}.fl .hd b i{font-style:normal;font-weight:500;font-size:12px;color:var(--t2);margin-left:6px;white-space:nowrap}.fl .hd span{font-size:14px;font-weight:700;color:var(--t1);white-space:nowrap}
+.leg{display:grid;grid-template-columns:58px 1fr auto;gap:0 8px;align-items:baseline;padding:6px 0;border-bottom:1px solid var(--grid);font-size:13.5px;word-break:keep-all}.leg .d,.leg .t,.leg .a{font-size:12px;color:var(--t2);white-space:nowrap}.leg .a{text-align:right}.leg b{font-weight:600}
+.fi{font-size:12px;color:var(--t2);line-height:1.6;margin-top:6px;word-break:keep-all}.fi em{font-style:normal;color:var(--t1);font-weight:600}.fi span{white-space:nowrap}
 </style></head><body>
 <div class="wrap" id="app"></div>
 <div class="modal" id="md"><div class="sheet"><div class="sh-h"><button class="x" data-act="fclose" aria-label="닫기">✕</button><b id="mdt"></b></div><div class="sh-b fm" id="mdb"></div></div></div>
@@ -799,7 +804,7 @@ function plSave(r,V){var key=plKey(r),nr=r.slice();nr[0]=V.d;nr[2]=V.t;nr[3]=V.a
   saveNow({close:false,show:function(){put(HH,nr[6]);},job:function(){var row=plSv(key)[6];
     return call('homeSave',[{row:+row,chk:plChk(r),date:V.d,kind:r[1],text:V.t,amt:V.am,pay:V.pay,who:r[9]||'',catSet:true,cat:r[7]==null?'':String(r[7]),sub:r[8]||'',ok:V.ok,memo:r[5]||''}]).then(function(){return {fn:function(S){put(S,row);}};});}});}
 function lvAsk(cb){popAsk('lvq','','<div class="lvb"><b>사랑일 입력</b><p>피임 하셨나요?</p><div><button data-v="n">아니요</button><button data-v="y" class="y">네</button></div></div>',cb);}   // 사랑일 넣기 전에 피임했는지 묻기(고르면 cb에 y·n)
-function apply(v){B=v;setTd(v.td);setHc(v.hc);setDd(v.dd);setPr(v.pr);setLv(v.lv);setDy(v.dy);setMo(v.mo);HH=v.hh||HH;['mats','fixed','plan','pdone','loan','off'].forEach(function(k){if(!Array.isArray(HH[k]))HH[k]=[];});HH.bills=HH.bills||{};
+function apply(v){B=v;setTd(v.td);setHc(v.hc);setDd(v.dd);setPr(v.pr);setLv(v.lv);setDy(v.dy);setMo(v.mo);setFr(v.fr);HH=v.hh||HH;['mats','fixed','plan','pdone','loan','off'].forEach(function(k){if(!Array.isArray(HH[k]))HH[k]=[];});HH.bills=HH.bills||{};
   XOFF={};HH.off.forEach(function(s){var x=parseD(s);if(x!=null)XOFF[x]=1;});}
 var BFX=0;function bizFixRun(){var L=HH.bizfix;if(!Array.isArray(L)||BFX||SV)return;BFX=1;var ch=[];   // 한 번만: 가계부의 지난 고정 거래 날짜를 영업일로(서버가 BIZFIX1 깃발로 막음)
   L.forEach(function(r){var x=parseD(r[1]);if(x==null)return;var y=payDay(r[3],x,r[2]);if(y!==x)ch.push([r[0],r[1],r[3],r[4],ymd(y)]);});
@@ -905,7 +910,7 @@ function head(){var p=ymdP(TODAY),tz=B&&B.tz&&B.tz!=='KST'?B.tz:'KST';
   return '<div class="top"><h1>할 일</h1><div class="r"><span>'+p[1]+'월 '+p[2]+'일 ('+WD[wd(TODAY)]+') · '+esc(tz)+'</span><a class="lk" href="../household/">📒 가계부</a><a class="lk" href="/stock-score/journal.html">📈 매매일지</a><button class="rf" data-act="srch" aria-label="검색">🔍</button><button class="rf'+(LOADING?' spin':'')+'" data-act="reload" aria-label="새로 불러오기">↻</button>'+
     '</div></div>'+
     (ERR?'<div class="err">'+esc(ERR)+(/키/.test(ERR)?'<button data-act="rekey">주소·키 다시 입력</button>':'<button data-act="reload">다시 불러오기</button>')+'</div>':'')+
-    '<div class="tabs">'+[['today','오늘'],['cal','달력'],['dd','디데이'],['pr','생리'],['dy','일기'],['mo','메모'],['all','전체'],['rp','답장']].map(function(t){return '<button data-tab="'+t[0]+'"'+(TAB===t[0]?' class="on"':'')+'>'+t[1]+'</button>';}).join('')+'</div>';}
+    '<div class="tabs">'+[['today','오늘'],['cal','달력'],['dd','디데이'],['pr','생리'],['dy','일기'],['mo','메모'],['fr','항공'],['all','전체'],['rp','답장']].map(function(t){return '<button data-tab="'+t[0]+'"'+(TAB===t[0]?' class="on"':'')+'>'+t[1]+'</button>';}).join('')+'</div>';}
 function foc(sel){return ' data-foc="'+esc(sel)+'"';}
 function focusOn(spec){var L=String(spec||'').split('|');for(var i=0;i<L.length;i++){var es=[];try{es=[].slice.call(app.querySelectorAll(L[i]));}catch(e){}
     if(!es.length)continue;es[0].scrollIntoView({behavior:'smooth',block:'center'});es.forEach(function(e){e.classList.remove('foc');void e.offsetWidth;e.classList.add('foc');});
@@ -1093,6 +1098,22 @@ function pregSet(){var S0=prStat(),on=S0.preg!=null,old=String(B.preg||''),v=on?
   saveNow({close:false,show:function(){B.preg=v;},job:function(){return call('prPregSet',[v]).catch(function(e){B.preg=old;throw e;});}});toast(v?'임신 중으로 바꿨어요':'임신 중을 껐어요');}
 function prCycSet(){pgAsk('예상에 쓸 주기(일). 비우면 자동(최근 6번 평균)',PRCYC||'',function(v){v=Math.round(v||0);
   if(v&&(v<15||v>60)){toast('15~60일로 적어 주세요');return;}PRCYC=v;if(v)LS.setItem('pr_cyc',String(v));else LS.removeItem('pr_cyc');render();toast(v?v+'일 주기로 예상해요':'자동(최근 6번 평균)으로 예상해요');});}
+var FR=[],FRHOME={'인천':1,'김포':1,'육로':1},FRUS=/뉴욕|워싱턴|시카고|보스턴|애틀랜타|댈러스|라스베이거스|로스앤젤레스|샌프란시스코|시애틀|하와이|호놀룰루|밴쿠버|토론토/;   // FRHOME = 떠나고 돌아오는 곳, FRUS = 날짜변경선 너머 미주 공항
+function setFr(rows){var hm=function(s){return s?('0'+s).slice(-5):'';};
+  FR=(Array.isArray(rows)?rows:[]).map(function(f){f=f.slice();f[3]=hm(f[3]);f[4]=hm(f[4]);return f;}).sort(function(a,b){var p=a[0]+a[3],q=b[0]+b[3];return p<q?-1:p>q?1:0;});}
+function frLate(f){var from=FRUS.test(f[1]),to=FRUS.test(f[2]);return !f[3]||!f[4]||to&&!from?0:(f[4]<f[3]?1:0)+(from&&!to?1:0);}   // 떠난 날에서 며칠 뒤에 닿나(시트에는 떠난 날만 있음): 시각이 더 이르면 다음날, 미주에서 오면 하루 더, 미주로 가면 같은 날
+function frTrips(){var T=[],t=null;FR.forEach(function(f){var x=parseD(f[0]);if(!t||FRHOME[f[1]])T.push(t={L:[],a:x});t.L.push(f);t.z=x;t.b=x+frLate(f);if(FRHOME[f[2]])t=null;});return T.reverse();}
+function frCity(s){var m=/^(.+?)\s*\((.+)\)$/.exec(s);return !m?s:/[가-힣]/.test(m[2])?m[2]:m[1];}   // 제목에 쓸 도시 이름: JFK(뉴욕) → 뉴욕, 홍콩(IST) → 홍콩
+function frUniq(L,i){return L.map(function(f){return f[i];}).filter(function(v,j,a){return v&&a.indexOf(v)===j;});}   // 편들의 i번째 칸에서 빈칸·겹친 것을 뺀 목록
+function frInfo(L){var fee=L.filter(function(f){return f[5];}).length>1,ml=L.reduce(function(s,f){return s+(+f[9]||0);},0),day=frUniq(L,8).sort(),em=function(n){return n?'<em>'+esc(n)+'</em>':'';},
+    all=frUniq(L.map(function(f){return f[6];}).join('·').split('·').map(function(n){return [n.trim()];}),0).join(' · '),
+    who=fee?L.map(function(f){return [em(f[6]),f[5]?won(f[5])+'원':''].filter(Boolean).join(' ');}):[em(all)];
+  return who.concat(day.length?'<span>예매 '+esc(day.join(', '))+'</span>':'',ml?'마일리지 '+won(ml):'',frUniq(L,10).map(esc)).filter(Boolean).join(' · ');}
+function frLeg(f){var n=frLate(f);return '<div class="leg"><span class="d">'+md(parseD(f[0]))+'</span><span><b>'+esc(f[1])+' → '+esc(f[2])+'</b> <span class="t">'+esc(f[3]+(f[4]?'–'+f[4]:''))+(n?' +'+n:'')+'</span></span><span class="a">'+esc(f[7])+'</span></div>';}
+function frCard(t){var L=t.L,to=FRHOME[L[0][2]]?L[0][1]:L[0][2],n=t.z-t.a,sum=L.reduce(function(s,f){return s+(+f[5]||0);},0),info=frInfo(L);
+  return '<div class="card fl"><div class="hd"><b>'+esc(frCity(to))+(L.length>1?'<i>'+(n?n+'박 '+(t.b-t.a+1)+'일':'당일')+'</i>':'')+'</b><span>'+(sum?won(sum)+'원':'')+'</span></div>'+L.map(frLeg).join('')+(info?'<div class="fi">'+info+'</div>':'')+'</div>';}
+function drawFr(){var T=frTrips(),n={},last=0,yr=function(t){return ymdP(t.a)[0];};T.forEach(function(t){n[yr(t)]=(n[yr(t)]||0)+1;});
+  return !T.length?'<div class="card empty">적어 둔 항공기록이 없어요</div>':'<div class="frg">'+T.map(function(t){var y=yr(t),h=y===last?'':'<div class="fy"><span>'+y+'년</span><span>여행 '+n[y]+'번</span></div>';last=y;return h+frCard(t);}).join('')+'</div>';}
 var SCR={},PSCR={};   // 탭마다 내려 본 위치·메모 칸 안 스크롤 위치(다시 그려도 그대로, 2026-12-13 사용자)
 try{(function(v){SCR=v.s||{};PSCR=v.p||{};if(v.n){NV.open=v.n[0];NV.on=v.n[1];NV.h=v.n[2];}})(JSON.parse(sessionStorage.getItem('td_scr')||'{}'));}catch(e){}   // n = 네이버 메모에서 펼친 것
 try{history.scrollRestoration='manual';}catch(e){}   // 브라우저가 자료 오기 전 짧은 화면에 맞춰 위치를 버리지 않게(되돌리기는 아래 render가)
@@ -1105,12 +1126,12 @@ function render(){var y0=window.scrollY;app.querySelectorAll('.mop[data-w]').for
   render0();app.querySelectorAll('details').forEach(function(d){var k=dk(d);if(dopen[k]!==undefined)d.open=dopen[k];});
   app.querySelectorAll('.mop[data-w]').forEach(function(d){if(PSCR[d.dataset.w])d.scrollTop=PSCR[d.dataset.w];});if(window.scrollY!==y0)window.scrollTo(0,y0);
   if(B&&!render.r){render.r=1;if(SCR[TAB])window.scrollTo(0,SCR[TAB]);}}   // 페이지를 새로 연 뒤 자료를 처음 그릴 때 이 탭에서 보던 자리로(td_scr)
-var WIDE=matchMedia('(min-width:1000px)').matches;window.addEventListener('resize',function(){var w=matchMedia('(min-width:1000px)').matches;if(w!==WIDE){WIDE=w;if(TAB==='today'||!/^(cal|dd|pr|all|dy|mo|rp)$/.test(TAB))render();}});   // 오늘 탭은 PC·폰 배치가 달라 넘을 때 다시 그림
+var WIDE=matchMedia('(min-width:1000px)').matches;window.addEventListener('resize',function(){var w=matchMedia('(min-width:1000px)').matches;if(w!==WIDE){WIDE=w;if(TAB==='today'||!/^(cal|dd|pr|all|dy|mo|fr|rp)$/.test(TAB))render();}});   // 오늘 탭은 PC·폰 배치가 달라 넘을 때 다시 그림
 function render0(){if(TAB==='rp'){var rc=app.querySelector('.rpcard');   // 답장 탭은 서버 자료 없이도, 이미 그려져 있으면 머리만 새로(rpRender 참고)
     if(rc){var t=document.createElement('div');t.innerHTML=head();while(app.firstChild&&app.firstChild!==rc)app.removeChild(app.firstChild);while(t.firstChild)app.insertBefore(t.firstChild,rc);return;}
     app.innerHTML=head()+drawRp();rpRestore(!RPDRAWN);RPDRAWN=true;return;}
   if(!B){app.innerHTML=head()+'<div class="card empty">'+(LOADING?'불러오는 중…':'자료가 없어요')+'</div>';return;}
-  app.innerHTML=head()+(TAB==='cal'?drawCal():TAB==='dd'?drawDD():TAB==='pr'?drawPr():TAB==='all'?drawAll():TAB==='dy'?drawDy():TAB==='mo'?drawMo()+nvCard():drawToday());
+  app.innerHTML=head()+(TAB==='cal'?drawCal():TAB==='dd'?drawDD():TAB==='pr'?drawPr():TAB==='all'?drawAll():TAB==='dy'?drawDy():TAB==='mo'?drawMo()+nvCard():TAB==='fr'?drawFr():drawToday());
   var yy=app.querySelector('.ympk .yy'),yb=yy&&yy.querySelector('button.on');if(yb){var c=yy.getBoundingClientRect(),r=yb.getBoundingClientRect();yy.scrollLeft+=(r.left+r.width/2)-(c.left+c.width/2);}}
 function setTab(t){SCR[TAB]=window.scrollY;if(TAB==='rp'){rpCur();rpSave();}TAB=t;try{sessionStorage.setItem('td_tab',t);if(t==='rp')LS.setItem('td_last','rp');else LS.removeItem('td_last');}catch(e){}render();window.scrollTo(0,SCR[t]||0);if(t==='mo')nvOpen();}   // 탭 바꾸기(보던 자리로)
 function toggle(row,date){var t=byRow(TD,row);if(!t)return;
