@@ -195,7 +195,7 @@ details.grp .tx{font-size:12.5px}
 <div class="modal" id="modal"><div class="sheet"><div class="sh-h"><button class="x" id="mx">✕</button><b id="mt"></b><div class="sh-sum" id="ms"></div><div class="chips" id="mc"></div></div><div class="sh-b" id="mb"></div></div></div>
 <script>
 (function(){
-  var ls=window.localStorage,U=ls.getItem('hh_u'),K=ls.getItem('hh_k'),HB='1052c68c';
+  var ls=window.localStorage,U=ls.getItem('hh_u'),K=ls.getItem('hh_k'),HB='cb807c42';
   function msg(t,btn){var bs='font-size:15px;padding:8px 14px;margin:0 8px 8px 0';
     document.body.insertAdjacentHTML('afterbegin','<div style="font:14px sans-serif;padding:16px;max-width:520px;margin:0 auto">'+t+(btn?'<p>'+(btn>1?'<button id="hhRl" style="'+bs+'">다시 불러오기</button>':'')+'<button id="hhRe" style="'+bs+'">주소·키 다시 입력</button></p>':'')+'</div>');
     var b=document.getElementById('hhRe');if(b)b.onclick=function(){ls.removeItem('hh_u');ls.removeItem('hh_k');location.reload();};
@@ -774,12 +774,17 @@ function fxmPut(memo,mark){var b=String(memo||'').replace(/(^|\s*·\s*)\d{1,2}�
 function fxmPaid(ym,rows){var o={},see=function(t){if(t[11]&&t[0].slice(0,7)>=prevYm(ym)&&t[0].slice(0,7)<=nextYm(ym)&&fxmOf(t[0],t[12])===ym)o[txKey(t)]=1;};(rows||[]).forEach(see);for(var k in TXC)TXC[k].forEach(see);return o;}
 function fxmAhead(x,ym){if(ym!==D.now&&ym!==nextYm(D.now))return false;var k=txKey([0].concat(x)),is=function(t){return t[11]&&t[0].slice(0,7)<ym&&t[12]&&fxmOf(t[0],t[12])===ym&&txKey(t)===k;},C=TXC||{0:(D.tx0||{}).rows||[]};
   for(var r in C)if(C[r].some(is))return true;return false;}
-function fxmDraw(){var w=$('fMonW');if(!w)return;var c=readForm(),ym=c.date.slice(0,7),d=Number(c.date.slice(8)),k=txKey([0,c.kind,c.text]);w.innerHTML='';
-  if(!d||!D.fixed.items.some(function(x){return txKey([0].concat(x))===k;}))return;
+function fxmIs(c){var k=txKey([0,c.kind,c.text]);return D.fixed.items.some(function(x){return txKey([0].concat(x))===k;});}   // 창에 적은 것이 고정 항목인지
+function fxmKeep(w){var s=w.dataset,m=$('fMemo'),c=readForm(),ym=c.date.slice(0,7);if(!s.ym||!ym)return;
+  if(s.mk&&m.value.indexOf(s.mk)<0){delete s.ym;return;}
+  var mk=fxmIs(c)&&(s.ym===nextYm(ym)||s.ym===prevYm(ym))?fxmMark(c.kind,s.ym,c.date):'';if(mk!==s.mk){m.value=fxmPut(m.value,mk);s.mk=mk;}}
+function fxmDraw(){var w=$('fMonW');if(!w)return;fxmKeep(w);var c=readForm(),ym=c.date.slice(0,7),d=Number(c.date.slice(8));w.innerHTML='';
+  if(!d||!fxmIs(c))return;
   if(ED&&!ED.ok&&ED.date.slice(0,7)!==ym){w.innerHTML='<div class="hint">'+Number(ED.date.slice(5,7))+'월 예정이라 '+Number(ED.date.slice(5,7))+'월분으로 저장돼요</div>';return;}   // 서버 fxCarry_가 적음
   var last=new Date(Number(ym.slice(0,4)),Number(ym.slice(5)),0).getDate(),to=fxmOf(c.date,c.memo),L=d>last-10||to>ym?[ym,nextYm(ym)]:d<=10||to<ym?[prevYm(ym),ym]:null;if(!L)return;
+  if(to!==ym){w.dataset.ym=to;w.dataset.mk=fxmMark(c.kind,to,c.date);}
   w.innerHTML='<label>몇 월분인가요</label><div class="pick" id="fMon">'+pickB(L,to,function(x){return Number(x.slice(5))+'월분';})+'</div>';
-  pickOn('fMon',function(b){var v=b.dataset.v;$('fMemo').value=fxmPut($('fMemo').value,v===ym?'':fxmMark(c.kind,v,c.date));});}
+  pickOn('fMon',function(b){var v=b.dataset.v;$('fMemo').value=fxmPut($('fMemo').value,v===ym?'':fxmMark(c.kind,v,c.date));fxmDraw();});}
 function nameKey(x){return String(x).normalize('NFKC').replace(/\(주\)|[\s()]/g,'');}   // 가게 이름 견주기용: ㈜·빈칸·괄호를 뺌(NFKC가 ㈜와 넓은 괄호를 '(주)'·'()'로 바꾸니 (주)부터)
 function orderTx(arr){var sal={};arr.forEach(function(t){if(t[1]==='수입'&&t[2]==='급여'&&sal[t[0]]===undefined)sal[t[0]]=t[10];});
   var ek=function(t){return t[1]==='수입'&&t[2]==='상여'&&sal[t[0]]!==undefined?sal[t[0]]+0.5:t[10];};
@@ -843,7 +848,7 @@ function formSet(c){var g=function(id){return $(id);},on=function(id,v){var w=g(
   if(c.kind==='지출'){on('fPay',c.pay);F.pay=c.pay||F.pay;}else{on('fWho',c.who||'기타');F.who=c.who;}
   if(fc){fc.value=c.catSel;subOpts(c.kind,c.catSel,c.sub);}if(g('fAll'))g('fAll').checked=c.all;
   EXC={on:!!c.exc,set:c.exc!==undefined};excDraw();if(c.acc===undefined)delete w.dataset.v;else w.dataset.v=c.acc;
-  cutDraw();accDraw();fxmDraw();hint();}
+  delete g('fMonW').dataset.ym;cutDraw();accDraw();fxmDraw();hint();}
 function planDraw(L){var many=L.length>1,sum=0;$('fOne').hidden=many;msg('');
   document.querySelectorAll('#fPlanL .prow').forEach(function(e,i){var x=PL.rows[i],c=many&&x.c,s=e.querySelector('small'),a=x.t[3];s.hidden=!c;
     if(c){a=cutPay(c)||0;sum+=a;s.textContent=[c.date.slice(5).replace('-','/'),c.nopay?'결제 없음':c.kind==='지출'?c.pay:c.who,accOf(c)].filter(function(v){return v;}).join(' · ');}
@@ -880,7 +885,8 @@ function formBind(k){var on=function(id,fn){var b=$(id);if(b)b.onclick=fn;};
   on('fExc',function(){EXC.on=!EXC.on;EXC.set=true;excDraw();});
   on('bSave',save);on('bCancel',function(){CLIPQ=[];closePop();});on('bDel',del);}
 function pickOn(id,fn){var g=$(id);if(g)onTap(g,'button',function(b){g.querySelectorAll('button').forEach(function(z){z.classList.toggle('on',z===b);});fn(b);});}
-function formKind(v){var cur=readForm();if(!ED){F.kind=v;drawForm();restore(cur);return;}
+function formKind(v){var cur=readForm();if($('fMonW').dataset.ym)cur.memo=fxmPut(cur.memo,'');   // 받음·냄이 바뀌므로 몇 월분은 다시 고름
+  if(!ED){F.kind=v;drawForm();restore(cur);return;}
   var a=pgAmt(cur.amt);cur.amt=isFinite(a)?a:'';ED=Object.assign({},ED,cur,{kind:v,cat:''});drawForm();}
 function clipParse(t){t=String(t||'').replace(/\s+/g,' ').trim();if(!t)return null;
   var am=t.replace(/누적\s*[\d,]+\s*원/g,'').match(/([\d,]+)\s*원/),dm=t.match(/(\d{1,2})\/(\d{1,2})(?:\s+(\d{1,2}:\d{2}))?/);if(!am||!dm)return null;
