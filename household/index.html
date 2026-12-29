@@ -261,7 +261,7 @@ details.grp .tx{font-size:12.5px}
 <div class="modal" id="modal"><div class="sheet"><div class="sh-h"><button class="x" id="mx">✕</button><b id="mt"></b><div class="sh-sum" id="ms"></div><div class="chips" id="mc"></div></div><div class="sh-b" id="mb"></div></div></div>
 <script>
 (function(){
-  var ls=window.localStorage,U=ls.getItem('hh_u'),K=ls.getItem('hh_k'),HB='8f6b5b86';
+  var ls=window.localStorage,U=ls.getItem('hh_u'),K=ls.getItem('hh_k'),HB='4e31b00e';
   function msg(t,btn){var bs='font-size:15px;padding:8px 14px;margin:0 8px 8px 0';
     document.body.insertAdjacentHTML('afterbegin','<div style="font:14px sans-serif;padding:16px;max-width:520px;margin:0 auto">'+t+(btn?'<p>'+(btn>1?'<button id="hhRl" style="'+bs+'">다시 불러오기</button>':'')+'<button id="hhRe" style="'+bs+'">주소·키 다시 입력</button></p>':'')+'</div>');
     var b=document.getElementById('hhRe');if(b)b.onclick=function(){ls.removeItem('hh_u');ls.removeItem('hh_k');location.reload();};
@@ -524,16 +524,22 @@ $('tileInc').onclick=function(){popTx('수입',function(t){return (t[1]==='수�
 $('tileExp').onclick=function(){popTx('지출 (자산 이동 제외)',function(t){return t[1]==='지출'&&!t[8];},7);};
 function popFixed(kind){
   openPop('고정 '+kind+' 항목');
-  var it=D.fixed.items.filter(function(x){return x[0]===kind&&fcAct(x,D.now);}).sort(function(a,b){return (a[2]||99)-(b[2]||99);}),tot=0;it.forEach(function(x){tot+=x[3];});
-  $('ms').textContent=it.length+'개 · 한 달 '+money(tot)+' · 날짜순';
-  $('mb').innerHTML=it.map(function(x,i){return '<div class="tx"><span>'+esc(x[1])+'</span><span class="a">'+pgNum(x[3])+'</span><small style="grid-column:1/3;display:flex;justify-content:space-between;align-items:center">'+(x[2]?'매월 '+x[2]+'일':'날짜 없음')+skipBtn(x,i)+'</small></div>';}).join('')||'<div class="note">항목 없음</div>';
-  onTap($('mb'),'[data-fs]',function(b){skipFix(it[Number(b.dataset.fs)],kind);});
+  var off=function(x){return !fcAct(x,D.now)&&(x[7]||[]).indexOf(D.now)>=0;},it=D.fixed.items.filter(function(x){return x[0]===kind&&(fcAct(x,D.now)||off(x)&&skipRun(x));}).sort(function(a,b){return off(a)-off(b)||(a[2]||99)-(b[2]||99);}),on=it.filter(function(x){return !off(x);}),tot=0;on.forEach(function(x){tot+=x[3];});   // 이번 달도 다음 달도 빼는 줄은 되돌릴 수 있게 맨 아래에(합계에는 안 넣음)
+  $('ms').textContent=on.length+'개 · 한 달 '+money(tot)+' · 날짜순';
+  $('mb').innerHTML=it.map(function(x,i){return '<div class="tx"><span>'+esc(x[1])+'</span><span class="a">'+pgNum(x[3])+'</span><small style="grid-column:1/3;display:flex;justify-content:space-between;align-items:center">'+(x[2]?'매월 '+x[2]+'일':'날짜 없음')+(off(x)?' · 이번 달 뺌':'')+skipBtn(x,i)+'</small></div>';}).join('')||'<div class="note">항목 없음</div>';
+  onTap($('mb'),'[data-fs]',function(b){skipTap(it[Number(b.dataset.fs)],b.dataset.k);});
 }
-function skipBtn(x,i){var ym=nextYm(D.now),m=Number(ym.slice(5)),on=(x[7]||[]).indexOf(ym)>=0;return on||fcSpan(x,ym)?'<button type="button" class="excb'+(on?' on':'')+'" style="margin:0" data-fs="'+i+'">'+(on?m+'월은 뺌 · 되돌리기':m+'월만 빼기')+'</button>':'';}
+function skipRun(x){var n=0,m=nextYm(D.now);while((x[7]||[]).indexOf(m)>=0){n++;m=nextYm(m);}return n;}   // 다음 달부터 이어서 몇 달을 뺐나
+function skipBtn(x,i){var ym=nextYm(D.now),m=Number(ym.slice(5)),n=skipRun(x),b=function(k,t){return '<button type="button" class="excb'+(n?' on':'')+'" style="margin:0 0 0 6px" data-fs="'+i+'" data-k="'+k+'">'+t+'</button>';};
+  return n?b('off',(n>1?m+'월부터 '+n+'개월':m+'월은')+' 뺌 · 되돌리기'):fcSpan(x,ym)?'<span style="white-space:nowrap">'+b('one',m+'월만 빼기')+b('ask','몇 달 빼기')+'</span>':'';}
+function skipTap(x,k){var go=function(n){skipFix(x,n,k!=='off');},m=Number(nextYm(D.now).slice(5));
+  if(k!=='ask'){go(k==='off'?skipRun(x):1);return;}
+  pgAsk(x[1]+' — '+m+'월부터 몇 달 뺄까요? (숫자)','',function(n){if(n===null)return;if(n>=1&&n<=60&&n%1===0)go(n);else toast('1부터 60까지의 숫자로 적어 주세요.');});}
 function skipDraw(c){var ym=nextYm(D.now),k=txKey([0,c.kind,c.text]),x=D.fixed.items.filter(function(x){return txKey([0].concat(x))===k&&skipBtn(x,0);})[0],w=$('fSkipW');
-  w.innerHTML=x&&!(c.date&&fxmOf(c.date,c.memo)===ym)&&!fxmAhead(x,ym)?skipBtn(x,0):'';onTap(w,'button',function(){skipFix(x,c.kind);});}
-function skipFix(x,kind){var now=function(){return D.fixed.items.filter(function(y){return y[0]===x[0]&&y[1]===x[1]&&y[2]===x[2];})[0]||x;},ym=nextYm(D.now),was=now()[7]||[],on=was.indexOf(ym)<0,put=function(L){now()[7]=L;if($('mt').textContent==='고정 '+kind+' 항목'&&modal.style.display!=='none')popFixed(kind);if($('fSkipW'))skipDraw(readForm());if(PAGE==='1')drawP1();};
-  saveNow({close:false,key:'fs'+x[0]+x[1]+x[2],fn:'fixSkip',args:[{kind:x[0],item:x[1],day:x[2],ym:ym,on:on}],show:function(){put(on?was.concat(ym):was.filter(function(y){return y!==ym;}));},undo:function(){put(was);},ok:function(r){FC=null;accsApply(r);}});}
+  w.innerHTML=x&&!(c.date&&fxmOf(c.date,c.memo)===ym)&&!fxmAhead(x,ym)?skipBtn(x,0):'';onTap(w,'button',function(b){skipTap(x,b.dataset.k);});}
+function skipFix(x,n,on){var now=function(){return D.fixed.items.filter(function(y){return y[0]===x[0]&&y[1]===x[1]&&y[2]===x[2];})[0]||x;},ym=nextYm(D.now),was=now()[7]||[],L=[],put=function(v){now()[7]=v;if($('mt').textContent==='고정 '+x[0]+' 항목'&&modal.style.display!=='none')popFixed(x[0]);if($('fSkipW'))skipDraw(readForm());if(PAGE==='1')drawP1();};
+  for(var i=0,m=ym;i<n;i++,m=nextYm(m))L.push(m);var rest=was.filter(function(y){return L.indexOf(y)<0;});
+  saveNow({close:false,key:'fs'+x[0]+x[1]+x[2],fn:'fixSkip',args:[{kind:x[0],item:x[1],day:x[2],ym:ym,n:n,on:on}],show:function(){put(on?rest.concat(L):rest);},undo:function(){put(was);},ok:function(r){FC=null;accsApply(r);}});}
 var asView=null;   // 보고 있는 기간(월 또는 연도의 마지막 달) — 자산 구성이 이 달 말 기준으로 바뀜
 function assetMonthFor(t){var best='',first='';D.ma.forEach(function(r){var x=r[0];if(!first||x<first)first=x;if(x<=t&&x>best)best=x;});return best||first||D.assetYm;}   // 그날의 자산을 볼 월말 자산 달(그달까지 가운데 가장 늦은 달)
 function drawAs(){var ay=asView?assetMonthFor(asView):D.assetYm,a=D.assets;
