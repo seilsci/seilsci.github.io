@@ -264,7 +264,7 @@ details.grp .tx{font-size:12.5px}
 <div class="modal" id="modal"><div class="sheet"><div class="sh-h"><button class="x" id="mx">✕</button><b id="mt"></b><div class="sh-sum" id="ms"></div><div class="chips" id="mc"></div></div><div class="sh-b" id="mb"></div></div></div>
 <script>
 (function(){
-  var ls=window.localStorage,U=ls.getItem('hh_u'),K=ls.getItem('hh_k'),HB='6d253d18';
+  var ls=window.localStorage,U=ls.getItem('hh_u'),K=ls.getItem('hh_k'),HB='290ac021';
   function msg(t,btn){var bs='font-size:15px;padding:8px 14px;margin:0 8px 8px 0';
     document.body.insertAdjacentHTML('afterbegin','<div style="font:14px sans-serif;padding:16px;max-width:520px;margin:0 auto">'+t+(btn?'<p>'+(btn>1?'<button id="hhRl" style="'+bs+'">다시 불러오기</button>':'')+'<button id="hhRe" style="'+bs+'">주소·키 다시 입력</button></p>':'')+'</div>');
     var b=document.getElementById('hhRe');if(b)b.onclick=function(){ls.removeItem('hh_u');ls.removeItem('hh_k');location.reload();};
@@ -875,16 +875,18 @@ function fxOwn(t,ym){return D.fixed.items.some(function(x){return x[0]===t[1]&&x
 function fxSame(a,b,ym){return txKey(a)===txKey(b)&&(a[2]===b[2]||!fxOwn(a,ym)||!fxOwn(b,ym));}   // 두 줄이 같은 고정 것인지
 function fxEq(a,b){return [0,1,2,5,6].every(function(i){return a[i]===b[i];});}   // 고정 항목 둘이 같은 줄인지(구분·이름·날·시작·끝)
 function fxTag(memo){var m=/고정 (\d{1,2})일분/.exec(memo||'');return m?Number(m[1]):0;}   // 메모의 '고정 20일분'(이름이 똑같은 고정이 둘일 때 고른 줄, fxDayTag). 사람이 적은 '3일분 결석 뺌'은 아님
-function fxFar(x,t,ym){var g=fxTag(t[12]),m=ym||t[0].slice(0,7),end=new Date(Number(m.slice(0,4)),Number(m.slice(5)),0).getDate();return g?((x[2]||0)===g?0:null):Math.abs(Math.min(x[2]||0,end)-(t[0].slice(0,7)<m?0:Number(t[0].slice(8))));}
+function fxTagOf(t,ym){var g=fxTag(t[12]),m=g?null:/(?:^|· )(\d{1,2})일분(?= ·| 통장:|$)/.exec(t[12]||'');if(!m)return g;var L=fxTwins(t,ym||t[0].slice(0,7));return L.length>1&&L.some(function(x){return x[2]===Number(m[1]);})?Number(m[1]):0;}
+function fxFar(x,t,ym){var g=fxTagOf(t,ym),m=ym||t[0].slice(0,7),end=new Date(Number(m.slice(0,4)),Number(m.slice(5)),0).getDate();return g?((x[2]||0)===g?0:null):Math.abs(Math.min(x[2]||0,end)-(t[0].slice(0,7)<m?0:Number(t[0].slice(8))));}
 function fxExact(x,t){return x[0]===t[1]&&x[1]===t[2];}   // 고정 항목 x와 거래 t의 이름이 글자까지 같은지
 function fxLoose(x,t){return txKey([0].concat(x))===txKey(t);}   // 띄어쓰기·(주)를 안 보고 같은지
-function fxPair(L,ts,ym,same){var P=[],a=[],b=[];ts.forEach(function(t){var at=fxTag(t[12])?-1:t[11]?(t[10]>0?t[10]:1e9):0;L.forEach(function(x){var far=same(x,t)?fxFar(x,t,ym):null;if(far!==null)P.push([x,t,at,far,Number(x[3])===Number(t[3])?0:1,P.length]);});});
+function fxPair(L,ts,ym,same){var P=[],a=[],b=[];ts.forEach(function(t){var at=fxTagOf(t,ym)?-1:t[11]?(t[10]>0?t[10]:1e9):0;L.forEach(function(x){var far=same(x,t)?fxFar(x,t,ym):null;if(far!==null)P.push([x,t,at,far,Number(x[3])===Number(t[3])?0:1,P.length]);});});
   P.sort(function(p,q){return p[2]-q[2]||p[3]-q[3]||p[4]-q[4]||p[5]-q[5];});return P.filter(function(p){if(a.indexOf(p[0])>=0||b.indexOf(p[1])>=0)return false;a.push(p[0]);b.push(p[1]);return true;});}
 function fxOwners(ym,used){var L=fxLive(ym),out=[],cut=function(ts,same){fxPair(L,ts,ym,same).forEach(function(p){out.push(p);L.splice(L.indexOf(p[0]),1);});};
   cut(used,fxExact);cut(used.filter(function(t){return !fxOwn(t,ym);}),fxLoose);return out;}
 function fxLive(ym){return D.fixed.items.filter(function(x){return fcSpan(x,ym);});}   // ym달에 쓰는 고정 항목들
 function fxmLeft(ym,used){var own=fxOwners(ym,used).map(function(p){return p[0];});return fxLive(ym).filter(function(x){return own.indexOf(x)<0;});}   // 그 가운데 아직 안 낸 것
-function fxmKeepRows(P,L,ym){var o={};L=L.slice();[fxExact,fxLoose].forEach(function(same){fxPair(L,P.filter(function(t){return !o[t[10]];}),ym,same).forEach(function(p){o[p[1][10]]=p[0];L.splice(L.indexOf(p[0]),1);});});return o;}
+function fxmKeepRows(P,L,ym){var o={},stray=fxPair(fxLive(ym),P,ym,fxExact).filter(function(p){return fxFar(p[0],p[1],ym)===0&&L.indexOf(p[0])<0;}).map(function(p){return p[1];});P=P.filter(function(t){return stray.indexOf(t)<0;});L=L.slice();   // stray = 날이 꼭 맞는 항목을 이미 낸 예정 줄: 남은 다른 날의 것으로 안 봄(서버 fxStray_와 같음)
+  [fxExact,fxLoose].forEach(function(same){fxPair(L,P.filter(function(t){return !o[t[10]];}),ym,same).forEach(function(p){o[p[1][10]]=p[0];L.splice(L.indexOf(p[0]),1);});});return o;}
 function fxmRows(ym,rows){var U={},P={},n=0,vals=function(o){return Object.keys(o).map(function(k){return o[k];});},see=function(t){if(t[0].slice(0,7)<prevYm(ym)||t[0].slice(0,7)>nextYm(ym))return;var k=t[10]||'새'+n++;if(!t[11]){if(inYm(t,ym))P[k]=t;}else if(fxmOf(t[0],t[12])===ym)U[k]=t;};
   (rows||[]).forEach(see);for(var k in TXC)TXC[k].forEach(see);return {used:vals(U),plan:vals(P)};}
 function fxTwins(t,ym){return fxLive(ym).filter(function(x){return fxExact(x,t);});}   // ym달에 거래 t와 이름이 똑같은 고정 항목들
@@ -1462,7 +1464,8 @@ function openAcc(rn){if(rn<0){toast('아직 시트에 저장하는 중이에요.
   h+='<div class="btns"><button class="b-cancel" id="bCancel">닫기</button>'+(r?'<button class="b-del" id="bDel">삭제</button>':'')+'<button class="b-save" id="bSave">저장</button></div><div class="msg" id="fMsg"></div></div>';
   $('mb').innerHTML=h;$('bCancel').onclick=closePop;
   H.forEach(function(hd,i){if(/자금/.test(hd))commaIn($('ac'+i));});
-  var chk=r?{name:r[0],bank:r[1]}:null,snap=JSON.stringify(D.accounts),undo=function(){D.accounts=JSON.parse(snap);drawP4();},
+  var chk=r?{name:r[0],bank:r[1]}:null,snap,undo=function(){D.accounts=JSON.parse(snap);drawP4();},at=function(x){return x[H.length]===rn;},   // 줄은 시트 행으로 찾고 되돌릴 목록은 저장할 때 뜸(keep): 창을 연 사이 새 자료가 오면 그것이 기준(2026-12-29 Duet이 찾음)
+    keep=function(){snap=JSON.stringify(D.accounts);},
     ok=function(res,last){if(!last)return;D.accounts=res.accounts;if(res.maYm&&res.ma)setMa(res.maYm,res.ma);drawP4();};
   $('bSave').onclick=function(){var vals=H.map(function(hd,i){return (mask&(1<<i))?null:$('ac'+i).value.trim();});
     if(!vals[0]){msg('통장 이름을 적어 주세요.');return;}
@@ -1470,9 +1473,9 @@ function openAcc(rn){if(rn<0){toast('아직 시트에 저장하는 중이에요.
     if((hv('종류')==='수시입출금'||hv('만기')==='수시입출금')&&pgAmt(hv('자금'))<0){msg('통장 잔고는 0 아래가 될 수 없어요.');return;}
     var nr=r?r.slice():H.map(function(){return '';}).concat([-(++ACCT),A.newMask]);
     vals.forEach(function(v,i){if(v===null)return;var n=Number(String(v).replace(/,/g,''));nr[i]=v!==''&&!isNaN(n)?n:v;});
-    saveNow({show:function(){if(r)D.accounts.rows=D.accounts.rows.map(function(x){return x===r?nr:x;});else D.accounts.rows=D.accounts.rows.concat([nr]);drawP4();},key:'acc',fn:'homeAccSave',args:[{row:r?rn:0,chk:chk,vals:vals}],undo:undo,ok:ok});};
+    saveNow({show:function(){keep();if(r)D.accounts.rows=D.accounts.rows.map(function(x){return at(x)?nr:x;});else D.accounts.rows=D.accounts.rows.concat([nr]);drawP4();},key:'acc',fn:'homeAccSave',args:[{row:r?rn:0,chk:chk,vals:vals}],undo:undo,ok:ok});};
   if(r)$('bDel').onclick=function(){if(!confirm(r[0]+' ('+r[1]+') 통장을 자산·부채 탭에서 지울까요?'))return;
-    saveNow({show:function(){D.accounts.rows=D.accounts.rows.filter(function(x){return x!==r;});drawP4();},key:'acc',fn:'homeAccDelete',args:[rn,chk],undo:undo,ok:ok});};
+    saveNow({show:function(){keep();D.accounts.rows=D.accounts.rows.filter(function(x){return !at(x);});drawP4();},key:'acc',fn:'homeAccDelete',args:[rn,chk],undo:undo,ok:ok});};
 }
 var LN=null,ACCT=0;
 function pct(x){return typeof x==='number'?(+(x*100).toFixed(3))+'%':'-';}   // 0.036 → 3.6%
