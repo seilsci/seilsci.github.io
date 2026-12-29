@@ -103,7 +103,7 @@ function pgFind(o){var S={q:'',ns:30,shown:[]},w=null,tx=null,asked='',tm=0,seq=
 <link rel="preconnect" href="https://script.google.com"><link rel="preconnect" href="https://script.googleusercontent.com">
 <script>/* 처음 열기 자료(tdBoot)를 화면 코드(약 150KB)를 읽기 전에 먼저 요청(2026-12-14, 주식점수 LITE_P·순위컷 __GK와 같음).
    TDA.post = 서버 부르기(공통 pgPost: 1.5초 뒤 두 번 더, once면 한 번만). TDA.B = 판 번호(build.py가 넣음) */
-var TDA={B:'99e21b78',boot:null,post:function(fn,args,u,k,once,ka){return pgPost(u,k,fn,args,once,null,ka);}};   // 서버 부르기 = 공통 pgPost(tools/pages/common.js)
+var TDA={B:'7cb4ee86',boot:null,post:function(fn,args,u,k,once,ka){return pgPost(u,k,fn,args,once,null,ka);}};   // 서버 부르기 = 공통 pgPost(tools/pages/common.js)
 /* 2026-12-18 시트 나누기: 할 일 탭(TDA.TS 함수)은 '할 일' 웹 앱(td_u·td_k), 가계부 부분(todoHh·검색·예정 줄 확정 등)은 가계부 웹 앱(hh_u·hh_k)에 동시에 물음.
    할 일을 먼저 그리고 가계부 부분은 오는 대로 채움, 가계부 쪽이 실패해도 할 일은 열림. td_u가 없으면 열 때 할 일 주소·키를 물음. */
 TDA.TS={tdBoot:1,todoSave:1,todoDel:1,todoDone:1,todoImport:1,todoOps:1,hcDone:1,ddSave:1,ddDel:1,ddImport:1,prSave:1,prDel:1,prImport:1,prPregSet:1,loveSet:1,dySave:1,dyDel:1,moSave:1,moDel:1,moOrder:1,frSave:1,frDel:1,rpNmSet:1,nvList:2,nvSave:2,nvDel:2};   // 2 = 처음 열기 자료(tdBoot)에 없는 것(네이버 메모)
@@ -1100,7 +1100,7 @@ function prPicked(text,rec){return '<div class="pinf"><div><b>'+dayKo(PSEL)+'</b
 function prNext(S){var T=TODAY,L=[];
   for(var k=0;k<4;k++){var P=prPred(S,k),ov=P-14,end=P+S.dur-1;
     if(ov+2>=T&&ov-3>(k?prPred(S,k-1)+S.dur-1:S.last.e))L.push({t:'가임기 '+md(ov-3)+' ~ '+md(ov+2),s:'배란일(추정) '+md(ov),c:'fe',d:ov-3,r:ov-3<=T?'가임기':dl(ov-3)});
-    if(end>=T)L.push({t:'생리 예정 '+md(P)+' ~ '+md(end),s:k===0&&S.cs.length&&P>=T?'빠르면 '+md(S.last.s+S.min)+' · 늦으면 '+md(S.last.s+S.max):'',c:'prl',d:P,r:P<=T?'예정일 지남':dl(P)});}
+    if(end>=T)L.push({t:'생리 예정 '+md(P)+' ~ '+md(end),s:k===0&&S.cs.length&&P>=T?'빠르면 '+md(S.last.s+S.min)+' · 늦으면 '+md(S.last.s+S.max):'',c:'prl',d:P,r:P<T?'예정일 지남':dl(P)});}
   return L.slice(0,5);}
 function prSoon(S){return S.next==null?'':card('앞으로',S.auto?'최근 '+S.cs.length+'번 평균 '+S.cyc+'일 주기':S.cyc+'일 주기(직접)',prNext(S).map(function(u){
   return itHtml('it',' data-pd="'+u.d+'" style="cursor:pointer"','<div class="dot"><i style="background:var(--'+u.c+')"></i></div>',esc(u.t),esc(u.s),'<b>'+esc(u.r)+'</b>');}).join(''),' style="order:1"');}   // 앞으로 카드
@@ -1448,13 +1448,14 @@ function tdInUse(){return !!(F||IMP||SV||pqSaving()||pgTyping());}
 function verCheck(){pgVer({ver:TDA.B,key:'tdBuild',busy:tdInUse});}   // 새 판이 나왔는지 확인(쓰는 중이면 미룸)
 var RLN=0,RLAFTER=false;   // 불러오기 차례: 가계부 부분이 늦게 와도 그 사이 새로 불러왔으면 버림
 function sameIn(v,b){for(var k in v)if(JSON.stringify(v[k])!==JSON.stringify(b[k]))return false;return true;}   // v의 칸이 모두 b와 같은가
-function spin(on){LOADING=on;var b=app.querySelector('button.rf[data-act="reload"]');if(b)b.classList.toggle('spin',on);}   // 받는 중 표시(↻)만 바꿈
+function spinB(on){var b=app.querySelector('button.rf[data-act="reload"]');if(b)b.classList.toggle('spin',on);}   // ↻ 단추가 도는 모양만
+function spin(on){LOADING=on;spinB(on);}   // 받는 중 표시(↻)만 바꿈
 function tdAt(){B.at=LAST;var e=app.querySelector('.asof');if(e)e.innerHTML=asof();}
 function tdGot(v){LAST=Date.now();var day=kstToday(),nm0;if(v.same){tdAt();if(day!==TODAY){TODAY=day;render();}return;}
   if(B)B.sg=v.sg;if(B&&day===TODAY&&sameIn(v,B)){tdAt();return;}
   TODAY=day;v.hh=HH;v.txv=B&&B.txv;v.build=B&&B.build;v.at=LAST;nm0=JSON.stringify(rpNm());apply(v);saveCache();render();if(TAB==='rp'&&JSON.stringify(rpNm())!==nm0)rpRender();}
 function tdLook(){var n=RLN,w=NW.t;call('tdBoot',[0,B.sg||'-']).then(function(v){if(n!==RLN)return;if(SV||pqSaving()||NW.t!==w){RLAFTER=RLAFTER||1;pqAfter();return;}delete v.fresh;tdGot(v);}).catch(function(){});}
-function reload(first){if(LOADING||SV)return;var e0=ERR;ERR='';if(first||e0||!B){LOADING=true;render();}else spin(true);if(!first&&TAB==='mo')nvSync();
+function reload(first){if(LOADING)return;if(SV){RLAFTER=RLAFTER||(first?2:1);spinB(true);return;}var e0=ERR;ERR='';if(first||e0||!B){LOADING=true;render();}else spin(true);if(!first&&TAB==='mo')nvSync();
   var P=first&&TDA.boot||TDA.boot2(U,K,TU,TK,first?'':B&&B.sg||'-'),n=++RLN,w={t:NW.t,h:NW.h};TDA.boot=null;
   P.t.then(unwrap).then(function(v){spin(false);if(SV||pqSaving()||NW.t!==w.t){RLAFTER=first?2:1;pqAfter();return;}   // 받는 사이 체크·저장을 했으면(이미 끝났어도) 이 자료(그 전 시트)는 버리고 저장이 끝난 뒤 다시(옛 자료가 덮어 줄이 올라갔다 내려가던 것, 2026-12-21 사용자 "남은일을 체크하면 바로 안내려가고 머뭇머뭇")
     var now=v.fresh;delete v.fresh;tdGot(v);rpNmUp();if(first&&IMP)showImport();if(first&&!now)tdLook();   // 할 일 먼저(가계부 부분은 지난 것으로). fresh = 방금 시트에서 읽은 답
@@ -1485,9 +1486,11 @@ function loadStock(){fetch(STK+'?lite=1').then(function(r){return r.json();}).th
 <script>/* 오른쪽 아래 ▲(맨 위로)·▼(맨 아래로) — 모바일(폭 999px 이하)에만, 매매일지와 같은 모양(2026-12-13 사용자) */(function(){
   var box=document.createElement('div');box.id='fab-ud';box.innerHTML='<button type="button" aria-label="맨 위로" data-d="up">▲</button><button type="button" aria-label="맨 아래로" data-d="down">▼</button>';document.body.appendChild(box);
   var up=box.children[0],dn=box.children[1],R=document.documentElement;
-  function place(){var b=document.getElementById('bqb'),off=b&&b.style.display!=='none'?b.offsetHeight+8:0;box.style.bottom=(14+off)+'px';
-    var y=window.pageYOffset||0,max=R.scrollHeight-window.innerHeight;up.classList.toggle('off',y<40);dn.classList.toggle('off',y>max-40);}
+  /* 맨 위에 있을 때 추가 단추(.addb)와 겹치면 그 위로 올림: 낮은 폰에서 ▼가 [거래 추가]의 오른쪽 끝을 덮었음(2026-12-29 Duet). 내려간 뒤에는 밀어서 비킬 수 있어 그대로 */
+  function lift(off){var H=window.innerHeight,n=box.offsetHeight,up=off;document.querySelectorAll('.addb button').forEach(function(e){var r=e.getBoundingClientRect();if(r.width&&r.right>window.innerWidth-52&&r.top<H-up&&r.bottom>H-up-n)up=Math.max(up,H-r.top+8);});return up;}
+  function place(){var b=document.getElementById('bqb'),off=14+(b&&b.style.display!=='none'?b.offsetHeight+8:0);
+    var y=window.pageYOffset||0,max=R.scrollHeight-window.innerHeight;box.style.bottom=(y<40?lift(off):off)+'px';up.classList.toggle('off',y<40);dn.classList.toggle('off',y>max-40);}
   box.addEventListener('click',function(e){var d=e.target.getAttribute&&e.target.getAttribute('data-d');if(!d)return;window.scrollTo({top:d==='up'?0:R.scrollHeight,behavior:'smooth'});});
-  window.addEventListener('scroll',place,{passive:true});window.addEventListener('resize',place);setInterval(place,800);place();})();</script>
+  window.addEventListener('scroll',place,{passive:true});window.addEventListener('resize',place);document.addEventListener('click',function(){setTimeout(place,60);});setInterval(place,800);place();})();</script>
 
 </body></html>
