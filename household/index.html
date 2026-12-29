@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ko"><head><meta charset="utf-8"><base target="_top"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow,noarchive"><title>가계부</title><link rel="preconnect" href="https://script.google.com"><link rel="preconnect" href="https://script.googleusercontent.com"><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="icon" href="icon-192.png" sizes="192x192"><link rel="apple-touch-icon" href="apple-touch-icon.png"><script>/*@common err,try,post,pill,ver,num,esc,tap,amt,save,ns,find,chart — 공통 화면 코드(원본 household-ledger tools/pages/common.js). 여기서 고치지 않음: page_ver.py·build.py가 채움 */
+<html lang="ko"><head><meta charset="utf-8"><base target="_top"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow,noarchive"><title>가계부</title><link rel="preconnect" href="https://script.google.com"><link rel="preconnect" href="https://script.googleusercontent.com"><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="icon" href="icon-192.png" sizes="192x192"><link rel="apple-touch-icon" href="apple-touch-icon.png"><script>/*@common err,try,post,pill,ver,top,num,esc,tap,amt,save,ns,find,chart — 공통 화면 코드(원본 household-ledger tools/pages/common.js). 여기서 고치지 않음: page_ver.py·build.py가 채움 */
 /* 화면 오류 상자: 화면 코드가 고장 났거나 화면 파일을 못 받았을 때만 맨 위에 원인을 보여 줌 */window.addEventListener("error",function(ev){var g=ev.target,f=g&&g.tagName==="SCRIPT"&&!g.onerror&&g.src.indexOf(location.origin+"/")===0?g.src.split("?")[0].split("/").pop():"",m=f||String(ev.message||"");if(!m||m==="Script error.")return;var t=f?"화면 파일을 못 받았어요: "+f:"화면 오류: "+m+(ev.lineno?" (줄 "+ev.lineno+")":"");function show(){if(document.getElementById("scrErr"))return;var d=document.createElement("div");d.id="scrErr";d.style.cssText="position:relative;z-index:99999;font:13px/1.5 sans-serif;padding:10px 14px;margin:8px;border-radius:10px;background:#fde8e8;color:#b42318;word-break:break-all";d.appendChild(document.createTextNode(t));d.appendChild(document.createElement("br"));d.appendChild(document.createTextNode((f?"새로고침해 보고, 그래도 같으면 ":"")+"이 글을 캡처해서 보내 주세요."));document.body.insertBefore(d,document.body.firstChild);}if(document.body)show();else document.addEventListener("DOMContentLoaded",show);},true);
 function pgTry(job,max,stop){var i=0;function one(){i++;return job(i).catch(function(e){if(i>=(max||3)||stop&&stop(e))throw e;return new Promise(function(z){setTimeout(z,1500);}).then(one);});}return one();}
 function pgPost(u,k,fn,args,once,onText,ka){var n=0;return pgTry(function(i){n=i;
@@ -18,6 +18,7 @@ function pgVer(o){if(location.protocol==='file:'||!/^[0-9a-f]{8}$/.test(o.ver)||
     if(!/^[0-9a-f]{8}$/.test(t)||t===o.ver)return;
     try{if(sessionStorage.getItem(o.key)===t)return;sessionStorage.setItem(o.key,t);}catch(e){return;}
     if(o.before)o.before();pgSoon(o.busy,pgFresh);}).catch(function(){});}
+function pgTop(){var t=document.querySelector('.top'),r=t&&t.querySelector('.r');if(!r)return;t.classList.remove('wr');if(r.firstElementChild.getBoundingClientRect().left<t.querySelector('h1').getBoundingClientRect().right)t.classList.add('wr');}
 function pgNum(n){n=+n;return Number.isInteger(n)?String(n).replace(/\B(?=(\d{3})+(?!\d))/g,','):n.toLocaleString()}
 function pgEsc(s){return String(s).replace(/[&<>"']/g,function(c){return '&#'+c.charCodeAt(0)+';';});}
 function $(id){return document.getElementById(id);}
@@ -134,7 +135,7 @@ function pgChartOut(){if(pgChart.out)return;pgChart.out=1;
 html{scrollbar-gutter:stable}   /* 칸을 열고 닫아 세로 스크롤바가 생겼다 사라져도 가로 폭·단 위치가 안 움직이게(2026-12-16 사용자) */
 body{margin:0;background:var(--bg);font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;color:var(--t1)}
 .wrap{max-width:560px;margin:0 auto;padding:0 12px 28px;box-sizing:border-box}.wrap.hd{padding:14px 12px 0}
-.top{display:flex;justify-content:space-between;align-items:center;gap:8px}.top h1{font-size:19px;margin:0;white-space:nowrap}.top .r{display:flex;align-items:center;justify-content:flex-end;min-width:0}.top .asof{font-variant-numeric:tabular-nums;font-size:11px;line-height:13px;color:var(--t2);text-align:right;white-space:normal;overflow:visible}.top .asof span{display:inline-block;white-space:nowrap}.top .lk{font-size:11.5px;color:var(--c1);text-decoration:none;background:var(--s);border-radius:12px;padding:3px 8px;font-weight:600;margin-left:5px;white-space:nowrap;flex:0 0 auto}#pg-pill{top:auto!important;right:auto!important;left:12px;bottom:12px}.rf{border:0;background:var(--s);color:var(--t2);border-radius:12px;width:26px;height:22px;font-size:13px;margin-left:6px;padding:0;vertical-align:middle}.rf.spin{animation:sp 1s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}.top .rf{flex:0 0 auto;font-family:inherit}.top .lk i{font-style:normal}.top .lk.wd{text-align:center}.top .lk.wd::after{content:'📒 가계부';display:block;height:0;overflow:hidden;visibility:hidden}@media (max-width:560px){.top .r{flex-wrap:wrap;row-gap:3px}.top .asof{width:min-content}}@media (max-width:430px){.top{gap:4px}.top .r .lk{margin-left:4px;padding:3px 6px}.top .r .rf{margin-left:4px}}@media (max-width:380px){.top .lk i{display:none}.top .lk.wd::after{content:'가계부'}}   /* .wd = 안 보이는 글로 폭을 할 일 화면의 '가계부' 단추와 같게 → 두 화면을 오가도 날짜 글자가 안 움직임(2026-12-29 사용자 "크기 똑같이 해서 글자도 안움직이게") */
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px}.top h1{font-size:19px;margin:0;white-space:nowrap}.top .r{display:flex;align-items:center;justify-content:flex-end;min-width:0}.top .asof{font-variant-numeric:tabular-nums;font-size:11px;line-height:13px;color:var(--t2);text-align:right;white-space:normal;overflow:visible}.top .asof span{display:inline-block;white-space:nowrap}.top .lk{font-size:11.5px;color:var(--c1);text-decoration:none;background:var(--s);border-radius:12px;padding:3px 8px;font-weight:600;margin-left:5px;white-space:nowrap;flex:0 0 auto}#pg-pill{top:auto!important;right:auto!important;left:12px;bottom:12px}.rf{border:0;background:var(--s);color:var(--t2);border-radius:12px;width:26px;height:22px;font-size:13px;margin-left:6px;padding:0;vertical-align:middle}.rf.spin{animation:sp 1s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}.top .rf{flex:0 0 auto;font-family:inherit}.top .lk i{font-style:normal}.top .lk.wd{text-align:center}.top .lk.wd::after{content:'📒 가계부';display:block;height:0;overflow:hidden;visibility:hidden}.top.wr .r.r{flex-wrap:wrap;row-gap:3px}.top.wr .asof{width:min-content;line-height:1.3}@media (max-width:430px){.top{gap:4px}.top .r .lk{margin-left:4px;padding:3px 6px}.top .r .rf{margin-left:4px}}@media (max-width:380px){.top .lk i{display:none}.top .lk.wd::after{content:'가계부'}}   /* .wd = 안 보이는 글로 폭을 할 일 화면의 '가계부' 단추와 같게 → 두 화면을 오가도 날짜 글자가 안 움직임(2026-12-29 사용자 "크기 똑같이 해서 글자도 안움직이게") */
 #made{font-size:11px;color:var(--c2);text-align:right}
 .card{background:var(--s);border-radius:12px;padding:12px 13px;margin-bottom:10px}
 .lbl{font-size:12px;color:var(--t2)}.hero{font-size:30px;font-weight:700;letter-spacing:-.5px;margin:2px 0}.delta{font-size:12px;color:var(--t2)}
@@ -263,7 +264,7 @@ details.grp .tx{font-size:12.5px}
 <div class="modal" id="modal"><div class="sheet"><div class="sh-h"><button class="x" id="mx">✕</button><b id="mt"></b><div class="sh-sum" id="ms"></div><div class="chips" id="mc"></div></div><div class="sh-b" id="mb"></div></div></div>
 <script>
 (function(){
-  var ls=window.localStorage,U=ls.getItem('hh_u'),K=ls.getItem('hh_k'),HB='9381e10c';
+  var ls=window.localStorage,U=ls.getItem('hh_u'),K=ls.getItem('hh_k'),HB='6b3bd96f';
   function msg(t,btn){var bs='font-size:15px;padding:8px 14px;margin:0 8px 8px 0';
     document.body.insertAdjacentHTML('afterbegin','<div style="font:14px sans-serif;padding:16px;max-width:520px;margin:0 auto">'+t+(btn?'<p>'+(btn>1?'<button id="hhRl" style="'+bs+'">다시 불러오기</button>':'')+'<button id="hhRe" style="'+bs+'">주소·키 다시 입력</button></p>':'')+'</div>');
     var b=document.getElementById('hhRe');if(b)b.onclick=function(){ls.removeItem('hh_u');ls.removeItem('hh_k');location.reload();};
@@ -307,9 +308,9 @@ details.grp .tx{font-size:12.5px}
   }).catch(function(e){INFL=0;var l=document.getElementById('hhLoad');if(l)l.remove();var m=String(e&&e.message||e);
     if(old){pgPill('↻ 최신 자료를 못 받음 · 눌러서 다시',true);stamp('지난 자료 · 연결하지 못했어요: '+m);return;}msg('연결하지 못했어요: '+m.replace(/</g,'&lt;'),2);});
   function again(now,ka){if(INFL){if(now)NEXT=Math.max(NEXT,now);return;}var w=window.HHW||0;if(!now&&(busy()||(NEWP?w===KEPT:Date.now()-LAST<1e4)))return;INFL=1;
-    boot(w!==KEPT?[1,'-']:[0,BASE.length<40?BASE:'-'],ka).then(function(j){INFL=0;setTimeout(next,0);hand(j&&j.ok?'':String(j&&j.err||'?'));if(!j||!j.ok)return;LAST=Date.now();var v=j.v,s=v.same?BASE:sig(v);if(!v.same)keep(v,w);if(NEWP)return;   // 새로고침은 이미 정해짐(기기 저장본만 새로)
+    boot(w!==KEPT?[1,'-']:[0,!NEWP&&BASE.length<40?BASE:'-'],ka).then(function(j){INFL=0;setTimeout(next,0);hand(j&&j.ok?'':String(j&&j.err||'?'));if(!j||!j.ok)return;LAST=Date.now();var v=j.v,s=v.same?BASE:sig(v);if(!v.same)keep(v,w);if(NEWP){if(window.HHLIST&&!v.same&&(window.HHW||0)===w&&!busy())HHLIST(v);return;}   // 새로고침은 이미 정해짐(기기 저장본과, 검색이 떠 있으면 그 목록만 새로)
       if(s!==BASE){if((window.HHW||0)!==w||busy())return;   // 받는 사이 저장함 → 그 저장이 끝나면 또 받아 봄(HHWARM)
-        if(w===HW0){renew();return;}if(window.HHODD&&HHODD(v))s='-';}
+        if(w===HW0){if(window.HHLIST)HHLIST(v);renew();return;}if(window.HHODD&&HHODD(v))s='-';}
       BASE=s;HW0=w;calm();},function(e){INFL=0;setTimeout(next,0);hand(String(e&&e.message||e));});}
   var SAY=null;function hand(bad){var f=SAY;SAY=null;if(f)f(false,bad);}
   var WAIT=false;window.HHNOW=function(say){if(WAIT)return;WAIT=true;say(true);
@@ -332,7 +333,7 @@ function eok(v){return (v/1e8).toFixed(2)+'억';}   // 억으로
 function money(v){return Math.abs(v)>=1e8?eok(v):man(v);}   // 1억부터는 억, 그 아래는 만원으로
 var SEEN='';   // 시트와 같다고 확인한 시각
 function drawMade(){var m=String(SEEN||D.made).split(' '),w=/[^·]*실패[^·]*/.exec(D.diag||'');$('day').innerHTML='<span>'+esc(m[0])+'</span> <span>'+esc(m[1]||'')+' 기준 '+esc(D.tz||'KST')+'</span>';$('made').textContent=w?'⚠ '+w[0].trim():'';}
-drawMade();
+drawMade();pgTop();window.addEventListener('resize',pgTop);
 window.HHSEEN=function(){SEEN=new Date(Date.now()+9*36e5).toISOString().slice(0,16).replace('T',' ');drawMade();};
 $('reload').onclick=function(){if(window.HHNOW)HHNOW(function(on,bad){$('reload').classList.toggle('spin',on);if(bad)toast('새로 불러오지 못했어요: '+bad);});};   // ↻(2026-12-29 사용자 "가계부도 검색과 새로고침 똑같이 만들어줘")
 $('srch').onclick=function(){SQ.open();};
@@ -542,9 +543,9 @@ function skipTap(x,k){var go=function(n){skipFix(x,n,k!=='off');},m=Number(nextY
 function skipDraw(c){var ym=nextYm(D.now),k=txKey([0,c.kind,c.text]),day=Number(c.date.slice(8)),far=function(x){return Math.abs((x[2]||0)-day);},w=$('fSkipW'),
     L=D.fixed.items.filter(function(x){return txKey([0].concat(x))===k&&skipBtn(x,0);}).sort(function(a,b){return far(a)-far(b);}),x=L[0];
   w.innerHTML=x&&!(c.date&&fxmOf(c.date,c.memo)===ym)&&!fxmAhead(x,ym)?(L.length>1?'<small style="color:var(--t2)">'+x[2]+'일 것</small>':'')+skipBtn(x,0):'';onTap(w,'button',function(b){skipTap(x,b.dataset.k);});}
-function skipFix(x,n,on){var now=function(){return D.fixed.items.filter(function(y){return y[0]===x[0]&&y[1]===x[1]&&y[2]===x[2];})[0]||x;},ym=nextYm(D.now),was=now()[7]||[],L=[],put=function(v){now()[7]=v;if($('mt').textContent==='고정 '+x[0]+' 항목'&&modal.style.display!=='none')popFixed(x[0]);if($('fSkipW'))skipDraw(readForm());if(PAGE==='1')drawP1();};
+function skipFix(x,n,on){var now=function(){return D.fixed.items.filter(function(y){return [0,1,2,5,6].every(function(i){return y[i]===x[i];});})[0]||x;},ym=nextYm(D.now),was=now()[7]||[],L=[],put=function(v){now()[7]=v;if($('mt').textContent==='고정 '+x[0]+' 항목'&&modal.style.display!=='none')popFixed(x[0]);if($('fSkipW'))skipDraw(readForm());if(PAGE==='1')drawP1();};
   for(var i=0,m=ym;i<n;i++,m=nextYm(m))L.push(m);var rest=was.filter(function(y){return L.indexOf(y)<0;});
-  saveNow({close:false,key:'fs'+x[0]+x[1]+x[2],fn:'fixSkip',args:[{kind:x[0],item:x[1],day:x[2],ym:ym,n:n,on:on}],show:function(){put(on?rest.concat(L):rest);},undo:function(){put(was);},ok:function(r){FC=null;accsApply(r);}});}
+  saveNow({close:false,key:'fs'+[x[0],x[1],x[2],x[5],x[6]],fn:'fixSkip',args:[{kind:x[0],item:x[1],day:x[2],span:[x[5]||'',x[6]||''],ym:ym,n:n,on:on}],show:function(){put(on?rest.concat(L):rest);},undo:function(){put(was);},ok:function(r){FC=null;accsApply(r);}});}
 var asView=null;   // 보고 있는 기간(월 또는 연도의 마지막 달) — 자산 구성이 이 달 말 기준으로 바뀜
 function assetMonthFor(t){var best='',first='';D.ma.forEach(function(r){var x=r[0];if(!first||x<first)first=x;if(x<=t&&x>best)best=x;});return best||first||D.assetYm;}   // 그날의 자산을 볼 월말 자산 달(그달까지 가운데 가장 늦은 달)
 function drawAs(){var ay=asView?assetMonthFor(asView):D.assetYm,a=D.assets;
@@ -649,7 +650,7 @@ function drawP1(){var el=$('p1'),ym=mOpts[tIdx],pym=prevYm(ym);
 function p1Calc(ym,both){var pym=prevYm(ym),all=both.filter(function(t){return inYm(t,ym);}),ok=all.filter(function(t){return t[11];}),sj=stockAdjRow(ym,pym);if(sj)ok.push(sj);
   var okKey=fxmPaid(ym,both);
   var C={ym:ym,now:ym===D.now,both:both,all:all,am:maOf(ym),ap:maOf(pym),bill:billOf(ym,both),
-    plan:all.filter(function(t){return !t[11]&&!okKey[txKey(t)];}),
+    plan:all.filter(function(t){return !t[11]&&!okKey(t);}),
     inc:ok.filter(function(t){return (t[1]==='수입'||t[1]==='조정')&&!t[9]&&t[6]!=='구리 이동';}),
     exp:ok.filter(function(t){return t[1]==='지출'&&!t[8];}),
     mv:ok.filter(function(t){return t[8];}),
@@ -869,8 +870,11 @@ function fxmOf(day,memo){var ym=day.slice(0,7),m=/(\d{1,2})월분 (미리|늦게
 function fxmMark(kind,ym,day){return Number(ym.slice(5))+'월분 '+(ym>day.slice(0,7)?'미리':'늦게')+(kind==='수입'?' 받음':' 냄');}
 var FXMK=/[\s·,]*\d{1,2}월분 (?:미리|늦게)(?: ?(?:받음|냄))?[\s·,]*/;   // 몇 월분 글과 그 앞뒤. fxmOf가 알아보는 글은 모두 들어감
 function fxmPut(memo,mark){var b=String(memo||'').split(FXMK).map(function(x){return x.trim();}).filter(function(x){return x;}).join(' · ');if(b.indexOf('예정')===0&&mark)b='';return mark?mark+(b?' · '+b:''):b;}
-function fxmPaid(ym,rows){var o={},see=function(t){if(t[11]&&t[0].slice(0,7)>=prevYm(ym)&&t[0].slice(0,7)<=nextYm(ym)&&fxmOf(t[0],t[12])===ym)o[txKey(t)]=1;};(rows||[]).forEach(see);for(var k in TXC)TXC[k].forEach(see);return o;}
-function fxmAhead(x,ym){if(ym!==D.now&&ym!==nextYm(D.now))return false;var k=txKey([0].concat(x)),is=function(t){return t[11]&&t[0].slice(0,7)<ym&&t[12]&&fxmOf(t[0],t[12])===ym&&txKey(t)===k;},C=TXC||{0:(D.tx0||{}).rows||[]};
+function fxOwn(t){return D.fixed.items.some(function(x){return x[0]===t[1]&&x[1]===t[2];});}   // 어느 고정 줄과 글자까지 똑같은 이름인지
+function fxSame(a,b){return txKey(a)===txKey(b)&&(a[2]===b[2]||!fxOwn(a)||!fxOwn(b));}   // 두 줄이 같은 고정 것인지
+function fxmPaid(ym,rows){var o={},see=function(t){if(t[11]&&t[0].slice(0,7)>=prevYm(ym)&&t[0].slice(0,7)<=nextYm(ym)&&fxmOf(t[0],t[12])===ym){var k=txKey(t);(o[k]=o[k]||{})[t[2]]=t;}};(rows||[]).forEach(see);for(var k in TXC)TXC[k].forEach(see);
+  return function(t){var m=o[txKey(t)];return !!m&&Object.keys(m).some(function(n){return fxSame(m[n],t);});};}
+function fxmAhead(x,ym){if(ym!==D.now&&ym!==nextYm(D.now))return false;var X=[0].concat(x),is=function(t){return t[11]&&t[0].slice(0,7)<ym&&t[12]&&fxmOf(t[0],t[12])===ym&&fxSame(t,X);},C=TXC||{0:(D.tx0||{}).rows||[]};
   for(var r in C)if(C[r].some(is))return true;return false;}
 function fxmIs(c){var k=txKey([0,c.kind,c.text]);return D.fixed.items.some(function(x){return txKey([0].concat(x))===k;});}   // 창에 적은 것이 고정 항목인지
 function fxmKeep(w){var s=w.dataset,m=$('fMemo'),c=readForm(),ym=c.date.slice(0,7);if(!s.ym||!ym)return;
@@ -915,9 +919,9 @@ function openTx(ed,defDate){PLAMT=null;if(ed&&ed.row<0){toast('자동 계산 줄
   $('mb').innerHTML='<div class="fm" id="inForm"></div>';drawForm();}
 var PL={rows:[],base:null,ym:''};   // PL.ym = 목록을 연 달(창에 적은 날짜의 달)
 function planOn(){return PL.rows.filter(function(x){return x.c;});}   // 고른 예정 줄들
-function planMonth(ym,k,got,pend){var paid=fxmPaid(ym,got.concat(pend)),free=function(t){return !paid[txKey(t)];},L=got.filter(function(t){return inYm(t,ym)&&!t[11]&&t[1]===k&&!t.pend&&free(t);});
+function planMonth(ym,k,got,pend){var paid=fxmPaid(ym,got.concat(pend)),free=function(t){return !paid(t);},L=got.filter(function(t){return inYm(t,ym)&&!t[11]&&t[1]===k&&!t.pend&&free(t);});
   if(ym>D.now){var last=new Date(Number(ym.slice(0,4)),Number(ym.slice(5)),0).getDate(),have={};L.forEach(function(t){have[txKey(t)]=1;});
-    D.fixed.items.forEach(function(x){var key=txKey([0].concat(x));if(x[0]!==k||!fcAct(x,ym)||have[key]||paid[key])return;var s=got.filter(function(t){return txKey(t)===key;}).pop()||[];
+    D.fixed.items.forEach(function(x){var key=txKey([0].concat(x));if(x[0]!==k||!fcAct(x,ym)||have[key]||paid([0].concat(x)))return;var s=got.filter(function(t){return txKey(t)===key;}).pop()||[];
       L.push([ym+'-'+String(Math.min(Number(x[2])||1,last)).padStart(2,'0'),k,x[1],x[3],x[4],s[5]||'',s[6]===undefined?'':s[6],s[7]||'',0,0,0,0,'']);});}
   return L.sort(byDay);}
 function planLeft(got){var pend=PEND.map(function(it){return it.tuple;}),pm=prevYm(D.now);return planMonth(pm,'지출',got,pend).concat(planMonth(pm,'수입',got,pend)).sort(byDay);}
@@ -1236,6 +1240,7 @@ function sqPick(id){var k=id.slice(0,2),v=id.slice(3),n=Number(v),t;
   else if(k==='ac')openAcc(n);
   else if(k==='ns')nsEdit(n);
   else if((t=(D.pc||[]).filter(function(x){return x[7]===n;})[0])&&!rowWait(n))pcForm(t);}
+window.HHLIST=function(v){if(!SQ.on())return;['accounts','pc','fixed'].forEach(function(k){if(v[k])D[k]=v[k];});if(PAGE==='4'||PAGE==='8')redraw();SQ.draw();};
 var FIXF=null;
 function openFix(){FIXF=null;openPop('엑셀 보정 파일 적용');$('ms').textContent='채팅으로 받은 보정 파일(hh-fix-….json)을 골라요';
   $('mb').innerHTML='<div class="fm"><label>보정 파일</label><input type="file" id="fxFile" accept=".json,application/json,text/plain" style="font-size:13px;margin:6px 0">'+
