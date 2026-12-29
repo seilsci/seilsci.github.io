@@ -195,7 +195,7 @@ details.grp .tx{font-size:12.5px}
 <div class="modal" id="modal"><div class="sheet"><div class="sh-h"><button class="x" id="mx">✕</button><b id="mt"></b><div class="sh-sum" id="ms"></div><div class="chips" id="mc"></div></div><div class="sh-b" id="mb"></div></div></div>
 <script>
 (function(){
-  var ls=window.localStorage,U=ls.getItem('hh_u'),K=ls.getItem('hh_k'),HB='cb656c3c';
+  var ls=window.localStorage,U=ls.getItem('hh_u'),K=ls.getItem('hh_k'),HB='d0dc0a2a';
   function msg(t,btn){var bs='font-size:15px;padding:8px 14px;margin:0 8px 8px 0';
     document.body.insertAdjacentHTML('afterbegin','<div style="font:14px sans-serif;padding:16px;max-width:520px;margin:0 auto">'+t+(btn?'<p>'+(btn>1?'<button id="hhRl" style="'+bs+'">다시 불러오기</button>':'')+'<button id="hhRe" style="'+bs+'">주소·키 다시 입력</button></p>':'')+'</div>');
     var b=document.getElementById('hhRe');if(b)b.onclick=function(){ls.removeItem('hh_u');ls.removeItem('hh_k');location.reload();};
@@ -1580,6 +1580,7 @@ function nsSend(fn,args,mut){var old=NS.d;
   saveNow({key:'ns',fn:fn,args:args,show:function(){NS.n++;NS.d={v:'',rows:old.rows.slice()};mut(NS.d.rows);nsDraw();},undo:function(){NS.n++;NS.d=old;nsDraw();NS.load(1);},ok:function(r,last){NS.n++;if(last)NS.set(r);}});}
 function rowCut(L,c,row){for(var i=L.length-1;i>=0;i--){if(L[i][c]===row)L.splice(i,1);else if(L[i][c]>row){L[i]=L[i].slice();L[i][c]--;}}}   // 목록 L에서 시트 row행의 줄을 뺌(c = 행 번호가 든 칸). 지우면 아래 줄 번호가 하나씩 당겨짐(시트와 같게)
 function rowWait(row){if(row<0)toast('아직 시트에 저장하는 중이에요. 잠시 뒤 다시 눌러 주세요.');return row<0;}   // 시트 행이 아직 없는 새 줄을 누름
+function tooLong(id,name,max){var n=$(id).value.trim().length;if(n>max)msg(name+' 칸에는 '+max+'자까지 적을 수 있어요(지금 '+n+'자).');return n>max;}   // 글 칸이 max자를 넘으면 창을 닫기 전에 알림(서버 mayText_와 같은 글) — 닫은 뒤에 멈추면 적은 글이 사라짐
 var NSBTN=function(del){return '<div class="btns"><button class="b-cancel" id="bCancel">닫기</button>'+(del?'<button class="b-del" id="bDel">삭제</button>':'')+'<button class="b-save" id="bSave">저장</button></div><div class="msg" id="fMsg"></div>';};   // 뉴스킨·컴퓨터 창의 맨 아래 단추
 function nsSugg(inp,box,pick){var q=inp.value.trim(),L=q?nsItems().filter(function(x){return x.n!==q&&nsHit(x.n,q);}).slice(0,5):[];
   box.hidden=!L.length;box.innerHTML=L.map(function(x,i){return '<button type="button" class="prow" data-i="'+i+'"><span>'+esc(x.n)+'</span><small>지난번 '+(x.L[0][4]?'정가 '+won(x.L[0][4]/x.L[0][2]):won(x.one))+'</small></button>';}).join('');
@@ -1611,6 +1612,7 @@ function nsEdit(row){var r=NS.d.rows.filter(function(x){return x[6]===row;})[0];
   $('bDel').onclick=function(){if(!confirm('이 줄을 지울까요?\n'+nsD(r[0])+' '+r[1]))return;nsSend('nsDelete',[row,chk],function(rows){rowCut(rows,6,row);});};
   $('bSave').onclick=function(){var d=$('nsDt').value,n=$('nsNm').value.trim().replace(/\s+/g,' '),p=pgAmt($('nsPr').value),l=pgAmt($('nsLs').value),q=pgAmt($('nsQt').value);
     if(!d||!n||!isFinite(p)){msg('날짜·제품명·가격을 적어 주세요.');return;}if(!(q>=1&&q<=999&&q%1===0)){msg('수량을 확인해 주세요.');return;}
+    if(tooLong('nsMm','메모',200))return;
     var x={name:n,qty:q,price:Math.round(p),list:isFinite(l)?Math.round(l):'',memo:$('nsMm').value.trim()};
     nsSend('nsSave',[{date:d,items:[x],row:row,chk:chk}],function(rows){rows.forEach(function(z,i){if(z[6]===row)rows[i]=[d,x.name,x.qty,x.price,x.list,x.memo,row];});});};}
 function pcRow(r,day){var sm=[day&&r[0],r[6]].filter(Boolean).map(esc).join(' · ');return '<div class="pcr" data-pc="'+r[7]+'"><span class="k">'+esc(r[1])+'</span><span>'+esc(r[2])+(r[5]?'<i>'+esc(r[5])+'</i>':'')+'</span><span class="a">'+won(r[3])+'</span>'+(sm?'<small>'+sm+'</small>':'')+'</div>';}   // 부품 한 줄(day면 산 날도)
@@ -1630,7 +1632,7 @@ function pcForm(r){var x=r||[today(),'','','',1,'',''],kinds=PCK.concat((D.pc||[
   commaIn($('pcPr'));pickOn('pcK',function(){});$('bCancel').onclick=closePop;$('bSave').onclick=function(){pcPut(r);};if(r)$('bDel').onclick=function(){pcCut(r);};}
 function pcChk(r){return {date:r[0],name:r[2],price:r[3]};}   // 고치거나 지울 줄: 서버가 같은 줄인지 확인할 값
 function pcPut(r){var d=$('pcDt').value,k=$('pcK').querySelector('.on'),n=$('pcNm').value.trim().replace(/\s+/g,' '),p=pgAmt($('pcPr').value),now=$('pcNow').checked?1:0,who=$('pcWho').value.trim(),mm=$('pcMm').value.trim();
-  if(!d||!k||!n||!isFinite(p)){msg('산 날·가격·종류·제품을 적어 주세요.');return;}
+  if(!d||!k||!n||!isFinite(p)){msg('산 날·가격·종류·제품을 적어 주세요.');return;}if(tooLong('pcWho','누구 것',20)||tooLong('pcMm','메모',200))return;
   var o={date:d,kind:k.dataset.v,name:n,price:Math.round(p),now:now,who:who,memo:mm},nr=[d,o.kind,n,o.price,now,who,mm,r?r[7]:--PCN];if(r){o.row=r[7];o.chk=pcChk(r);}
   pcSend('pcSave',[o],function(L){if(!r)L.push(nr);else L.forEach(function(z,i){if(z[7]===r[7])L[i]=nr;});});}
 function pcCut(r){if(confirm('이 줄을 지울까요?\n'+r[0]+' '+r[2]))pcSend('pcDelete',[r[7],pcChk(r)],function(L){rowCut(L,7,r[7]);});}   // 한 줄 지우기
