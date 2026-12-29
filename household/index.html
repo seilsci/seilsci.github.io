@@ -195,7 +195,7 @@ details.grp .tx{font-size:12.5px}
 <div class="modal" id="modal"><div class="sheet"><div class="sh-h"><button class="x" id="mx">✕</button><b id="mt"></b><div class="sh-sum" id="ms"></div><div class="chips" id="mc"></div></div><div class="sh-b" id="mb"></div></div></div>
 <script>
 (function(){
-  var ls=window.localStorage,U=ls.getItem('hh_u'),K=ls.getItem('hh_k'),HB='cb807c42';
+  var ls=window.localStorage,U=ls.getItem('hh_u'),K=ls.getItem('hh_k'),HB='18608388';
   function msg(t,btn){var bs='font-size:15px;padding:8px 14px;margin:0 8px 8px 0';
     document.body.insertAdjacentHTML('afterbegin','<div style="font:14px sans-serif;padding:16px;max-width:520px;margin:0 auto">'+t+(btn?'<p>'+(btn>1?'<button id="hhRl" style="'+bs+'">다시 불러오기</button>':'')+'<button id="hhRe" style="'+bs+'">주소·키 다시 입력</button></p>':'')+'</div>');
     var b=document.getElementById('hhRe');if(b)b.onclick=function(){ls.removeItem('hh_u');ls.removeItem('hh_k');location.reload();};
@@ -770,19 +770,20 @@ function refresh(){TXC={};TXV++;if(DRAW[PAGE])DRAW[PAGE]();}   // 받아 둔 거
 function txKey(t){return t[1]+'|'+nameKey(t[2]);}   // 같은 거래 이름인지(구분|내용, 띄어쓰기·괄호·(주)는 안 봄)
 function fxmOf(day,memo){var ym=day.slice(0,7),m=/(\d{1,2})월분 (미리|늦게)/.exec(memo||'');if(!m)return ym;var to=ymAdd(ym,m[2]==='미리'?1:-1);return Number(to.slice(5))===Number(m[1])?to:ym;}
 function fxmMark(kind,ym,day){return Number(ym.slice(5))+'월분 '+(ym>day.slice(0,7)?'미리':'늦게')+(kind==='수입'?' 받음':' 냄');}
-function fxmPut(memo,mark){var b=String(memo||'').replace(/(^|\s*·\s*)\d{1,2}월분 (미리|늦게) (받음|냄)/,'').replace(/^\s*·\s*/,'').trim();if(b.indexOf('예정')===0&&mark)b='';return mark?mark+(b?' · '+b:''):b;}
+var FXMK=/[\s·,]*\d{1,2}월분 (?:미리|늦게)(?: ?(?:받음|냄))?[\s·,]*/;   // 몇 월분 글과 그 앞뒤. fxmOf가 알아보는 글은 모두 들어감
+function fxmPut(memo,mark){var b=String(memo||'').split(FXMK).map(function(x){return x.trim();}).filter(function(x){return x;}).join(' · ');if(b.indexOf('예정')===0&&mark)b='';return mark?mark+(b?' · '+b:''):b;}
 function fxmPaid(ym,rows){var o={},see=function(t){if(t[11]&&t[0].slice(0,7)>=prevYm(ym)&&t[0].slice(0,7)<=nextYm(ym)&&fxmOf(t[0],t[12])===ym)o[txKey(t)]=1;};(rows||[]).forEach(see);for(var k in TXC)TXC[k].forEach(see);return o;}
 function fxmAhead(x,ym){if(ym!==D.now&&ym!==nextYm(D.now))return false;var k=txKey([0].concat(x)),is=function(t){return t[11]&&t[0].slice(0,7)<ym&&t[12]&&fxmOf(t[0],t[12])===ym&&txKey(t)===k;},C=TXC||{0:(D.tx0||{}).rows||[]};
   for(var r in C)if(C[r].some(is))return true;return false;}
 function fxmIs(c){var k=txKey([0,c.kind,c.text]);return D.fixed.items.some(function(x){return txKey([0].concat(x))===k;});}   // 창에 적은 것이 고정 항목인지
 function fxmKeep(w){var s=w.dataset,m=$('fMemo'),c=readForm(),ym=c.date.slice(0,7);if(!s.ym||!ym)return;
-  if(s.mk&&m.value.indexOf(s.mk)<0){delete s.ym;return;}
+  if(s.mk&&!FXMK.test(m.value)){delete s.ym;return;}
   var mk=fxmIs(c)&&(s.ym===nextYm(ym)||s.ym===prevYm(ym))?fxmMark(c.kind,s.ym,c.date):'';if(mk!==s.mk){m.value=fxmPut(m.value,mk);s.mk=mk;}}
 function fxmDraw(){var w=$('fMonW');if(!w)return;fxmKeep(w);var c=readForm(),ym=c.date.slice(0,7),d=Number(c.date.slice(8));w.innerHTML='';
   if(!d||!fxmIs(c))return;
   if(ED&&!ED.ok&&ED.date.slice(0,7)!==ym){w.innerHTML='<div class="hint">'+Number(ED.date.slice(5,7))+'월 예정이라 '+Number(ED.date.slice(5,7))+'월분으로 저장돼요</div>';return;}   // 서버 fxCarry_가 적음
   var last=new Date(Number(ym.slice(0,4)),Number(ym.slice(5)),0).getDate(),to=fxmOf(c.date,c.memo),L=d>last-10||to>ym?[ym,nextYm(ym)]:d<=10||to<ym?[prevYm(ym),ym]:null;if(!L)return;
-  if(to!==ym){w.dataset.ym=to;w.dataset.mk=fxmMark(c.kind,to,c.date);}
+  if(to!==ym){w.dataset.ym=to;w.dataset.mk=fxmMark(c.kind,to,c.date);}else if(w.dataset.mk)delete w.dataset.ym;   // 메모의 글을 손으로 이 달 것으로 바꿨으면 고른 것도 잊음
   w.innerHTML='<label>몇 월분인가요</label><div class="pick" id="fMon">'+pickB(L,to,function(x){return Number(x.slice(5))+'월분';})+'</div>';
   pickOn('fMon',function(b){var v=b.dataset.v;$('fMemo').value=fxmPut($('fMemo').value,v===ym?'':fxmMark(c.kind,v,c.date));fxmDraw();});}
 function nameKey(x){return String(x).normalize('NFKC').replace(/\(주\)|[\s()]/g,'');}   // 가게 이름 견주기용: ㈜·빈칸·괄호를 뺌(NFKC가 ㈜와 넓은 괄호를 '(주)'·'()'로 바꾸니 (주)부터)
