@@ -264,7 +264,7 @@ details.grp .tx{font-size:12.5px}
 <div class="modal" id="modal"><div class="sheet"><div class="sh-h"><button class="x" id="mx">✕</button><b id="mt"></b><div class="sh-sum" id="ms"></div><div class="chips" id="mc"></div></div><div class="sh-b" id="mb"></div></div></div>
 <script>
 (function(){
-  var ls=window.localStorage,U=ls.getItem('hh_u'),K=ls.getItem('hh_k'),HB='9f645338';
+  var ls=window.localStorage,U=ls.getItem('hh_u'),K=ls.getItem('hh_k'),HB='b6cb9bcf';
   function msg(t,btn){var bs='font-size:15px;padding:8px 14px;margin:0 8px 8px 0';
     document.body.insertAdjacentHTML('afterbegin','<div style="font:14px sans-serif;padding:16px;max-width:520px;margin:0 auto">'+t+(btn?'<p>'+(btn>1?'<button id="hhRl" style="'+bs+'">다시 불러오기</button>':'')+'<button id="hhRe" style="'+bs+'">주소·키 다시 입력</button></p>':'')+'</div>');
     var b=document.getElementById('hhRe');if(b)b.onclick=function(){ls.removeItem('hh_u');ls.removeItem('hh_k');location.reload();};
@@ -421,7 +421,7 @@ function drawMonth(){
 function drawAvg(){
   var yr=view==='y'?yOpts[yIdx]:exYear,past=!!yr&&yr<D.now.slice(0,4),A=exAvg(exMonths(past?yr:null)),n=A.n;
   var who=past?(view==='y'?'':yr+'년 '):'최근 '+n+'개월 ',per=past||view==='y'?'월 평균 ':'평균 ';
-  var put=function(id,p,v){$(id).innerHTML=n&&v?'('+(who?'<i>'+who+'</i>':'')+'<i>'+p+v+')</i>':'';};
+  var put=function(id,p,v){$(id).innerHTML=n&&v?(who?'<i>('+who+'</i><i>':'<i>(')+p+v+')</i>':'';};
   put('tincA',per,money(A.inc));put('texpA',per,money(A.exp));put('trateA','평균 ',A.inc>0&&!(past&&view==='y')?Math.round((1-A.exp/A.inc)*100)+'%':'');}
 function step(d){if(view==='m')mIdx+=d;else yIdx+=d;drawMonth();}   // 앞뒤 달(해)로
 function centerYr(root){(root||document).querySelectorAll('.ympk .yy').forEach(function(yy){var on=yy.querySelector('.on');if(!on||!yy.clientWidth)return;
@@ -870,19 +870,21 @@ function txKey(t){return t[1]+'|'+nameKey(t[2]);}   // 같은 거래 이름인�
 function fxmOf(day,memo){var ym=day.slice(0,7),m=/(\d{1,2})월분 (미리|늦게)/.exec(memo||'');if(!m)return ym;var to=ymAdd(ym,m[2]==='미리'?1:-1);return Number(to.slice(5))===Number(m[1])?to:ym;}
 function fxmMark(kind,ym,day){return Number(ym.slice(5))+'월분 '+(ym>day.slice(0,7)?'미리':'늦게')+(kind==='수입'?' 받음':' 냄');}
 var FXMK=/[\s·,]*\d{1,2}월분 (?:미리|늦게)(?: ?(?:받음|냄))?[\s·,]*/;   // 몇 월분 글과 그 앞뒤. fxmOf가 알아보는 글은 모두 들어감
-function planMemo(m){return /^예정( —|$)/.test(m);}   // 예정 줄에 저절로 적힌 안내 글인지(서버 fxGuide_와 같음). '예정보다 비쌈'처럼 사람이 적은 것은 아님
-function fxmPut(memo,mark){var b=String(memo||'').split(FXMK).map(function(x){return x.trim();}).filter(function(x){return x;}).join(' · ');if(planMemo(b)&&mark)b='';return mark?mark+(b?' · '+b:''):b;}
+function planCut(m){return m.replace(/^예정(?: — (?:.*?확정 체크|[^·]*)|$)\s*(?:· *)?/,'');}   // 예정 줄에 저절로 적힌 안내 글인지(서버 fxGuide_와 같음). '예정보다 비쌈'처럼 사람이 적은 것은 아님
+function fxmPut(memo,mark){var b=String(memo||'').split(FXMK).map(function(x){return x.trim();}).filter(function(x){return x;}).join(' · ');if(mark)b=planCut(b);return mark?mark+(b?' · '+b:''):b;}
 function fxOwn(t,ym){return D.fixed.items.some(function(x){return x[0]===t[1]&&x[1]===t[2]&&(!x[5]||x[5]<=ym)&&(!x[6]||x[6]>=ym);});}   // ym달에 어느 고정 줄과 글자까지 똑같은 이름인지(이미 끝났거나 아직 시작 안 한 줄은 안 봄)
 function fxSame(a,b,ym){return txKey(a)===txKey(b)&&(a[2]===b[2]||!fxOwn(a,ym)||!fxOwn(b,ym));}   // 두 줄이 같은 고정 것인지
 function fxEq(a,b){return [0,1,2,5,6].every(function(i){return a[i]===b[i];});}   // 고정 항목 둘이 같은 줄인지(구분·이름·날·시작·끝)
 function fxHas(L,x){return L.indexOf(x)>=0||(D.fixed.items.indexOf(x)<0&&L.some(function(y){return fxEq(x,y);}));}   // 항목들 L에 x가 있나. 이름과 날이 똑같은 둘은 그 줄인지까지 봄(값만 보면 하나를 내도 둘 다 안 낸 것으로 보임), 목록이 새로 바뀐 뒤의 옛 줄이면 값으로
-function fxTag(memo){var m=/고정 (\d{1,2})일분/.exec(memo||'');return m?Number(m[1]):0;}   // 메모의 '고정 20일분'(이름이 똑같은 고정이 둘일 때 고른 줄, fxDayTag). 사람이 적은 '3일분 결석 뺌'은 아님
+function fxTag(memo){var m=/고정 (\d{1,2})일분(?:\((\d{1,2})번째\))?/.exec(memo||'');return m?Number(m[1])+Number(m[2]||0)/100:0;}   // 메모의 '고정 20일분'(이름이 똑같은 고정이 둘일 때 고른 줄, fxDayTag). 사람이 적은 '3일분 결석 뺌'은 아님
 function fxTagOf(t,ym){var g=fxTag(t[12]),m=g?null:/(?:^|· )(\d{1,2})일분(?= ·| 통장:|$)/.exec(t[12]||'');if(!m)return g;var L=fxTwins(t,ym||t[0].slice(0,7));return L.length>1&&L.some(function(x){return x[2]===Number(m[1]);})?Number(m[1]):0;}
-function fxFar(x,t,ym){var g=fxTagOf(t,ym),m=ym||t[0].slice(0,7),end=new Date(Number(m.slice(0,4)),Number(m.slice(5)),0).getDate();return g?((x[2]||0)===g?0:null):Math.abs(Math.min(x[2]||0,end)-(t[0].slice(0,7)<m?0:Number(t[0].slice(8))));}
+function fxFar(x,t,ym){var g=fxTagOf(t,ym),m=ym||t[0].slice(0,7),end=new Date(Number(m.slice(0,4)),Number(m.slice(5)),0).getDate();return g?(g===fxNo(x)||g===(x[2]||0)?0:null):Math.abs(Math.min(x[2]||0,end)-(t[0].slice(0,7)<m?0:Number(t[0].slice(8))));}
+function fxNo(x){var I=D.fixed.items;if(I.nthOf!==I.length){var L={};I.nthOf=I.length;I.forEach(function(y){var k=[y[0],y[1],y[2]].join('|');(L[k]=L[k]||[]).push(y);});Object.keys(L).forEach(function(k){L[k].forEach(function(y,i){y.nth=L[k].length>1?i+1:0;});});}return (x[2]||0)+(x.nth||0)/100;}
+function fxTagText(no){var n=Math.round(no%1*100);return '고정 '+Math.floor(no)+'일분'+(n?'('+n+'번째)':'');}   // 번호 → 메모 글(서버 fxTagText_와 같음)
 function fxExact(x,t){return x[0]===t[1]&&x[1]===t[2];}   // 고정 항목 x와 거래 t의 이름이 글자까지 같은지
 function fxLoose(x,t){return txKey([0].concat(x))===txKey(t);}   // 띄어쓰기·(주)를 안 보고 같은지
 function fxNamed(o){return D.fixed.items.filter(function(x){return fxLoose(x,[0,o.kind,o.text]);});}   // 거래 o(창의 값이나 보낼 거래)와 이름이 같은 고정 항목들
-function fxPair(L,ts,ym,same){var P=[],a=[],b=[];ts.forEach(function(t){var at=!t[11]?0:fxTagOf(t,ym)?-1:t[10]>0?t[10]:1e9;L.forEach(function(x){var far=same(x,t)?fxFar(x,t,ym):null;if(far!==null)P.push([x,t,at,far,Number(x[3])===Number(t[3])?0:1,P.length]);});});
+function fxPair(L,ts,ym,same){var P=[],a=[],b=[];ts.forEach(function(t){var at=!t[11]?0:fxTagOf(t,ym)?-1:t[10]>0?t[10]:1e9;L.forEach(function(x){var far=same(x,t)?fxFar(x,t,ym):null;if(far!==null)P.push([x,t,at,far,Math.abs(Number(x[3])-Number(t[3]))||0,P.length]);});});
   P.sort(function(p,q){return p[2]-q[2]||p[3]-q[3]||p[4]-q[4]||(p[1][10]||1e9)-(q[1][10]||1e9)||p[5]-q[5];});return P.filter(function(p){if(a.indexOf(p[0])>=0||b.indexOf(p[1])>=0)return false;a.push(p[0]);b.push(p[1]);return true;});}
 function fxTake(L,ts,ym,same){var P=fxPair(L,ts,ym,same);P.forEach(function(p){L.splice(L.indexOf(p[0]),1);});return P;}
 function fxOwners(ym,used){var L=fxLive(ym);return fxTake(L,used,ym,fxExact).concat(fxTake(L,used.filter(function(t){return !fxOwn(t,ym);}),ym,fxLoose));}
@@ -899,7 +901,7 @@ function fxmRows(ym,rows){var U={},P={},n=0,vals=function(o){return Object.keys(
 function fxTwins(t,ym){return fxLive(ym).filter(function(x){return fxExact(x,t);});}   // ym달에 거래 t와 이름이 똑같은 고정 항목들
 function fxOf(t,ym){if(t.fx)return t.fx;var R=fxmRows(ym),U=R.used.filter(function(u){return u[10]!==t[10];}),x=t[11]?(fxOwners(ym,U.concat([t])).filter(function(p){return p[1]===t;})[0]||[])[0]:fxmKeepRows(R.plan,fxmLeft(ym,R.used),ym)[t[10]];
   return x||(fxPair(fxTwins(t,ym),[t],ym,fxExact)[0]||[])[0];}
-function fxDayTag(t,memo){var ym=t[0].slice(0,7),x=fxTwins(t,ym).length>1&&!fxTag(memo)?fxOf(t,ym):null;return x&&x[2]?'고정 '+x[2]+'일분'+(memo?' · '+memo:''):memo;}
+function fxDayTag(t,memo){var ym=t[0].slice(0,7),x=fxTwins(t,ym).length>1&&!fxTag(memo)?fxOf(t,ym):null;return x&&x[2]?fxTagText(fxNo(x))+(memo?' · '+memo:''):memo;}
 function fxmPaid(ym,rows){var R=fxmRows(ym,rows),U=R.used,left=null,keep;
   return function(t,x){t=t||[0].concat(x);if(!U.some(function(u){return fxSame(u,t,ym);}))return false;if(!left){left=fxmLeft(ym,U);keep=fxmKeepRows(R.plan,left,ym);}
     return x?!fxHas(left,x):!keep[t[10]];};}
@@ -985,7 +987,7 @@ function planVal(t){var b=PL.base,k=t[1],d=null,cat=t[6]===''||t[6]==null?b.catS
   if(fc&&![].some.call(fc.options,function(o){return o.value===cat;}))cat='__auto';
   var pay=d?d[0]:t[4],acc=d&&cashAccs().some(function(a){return a.name===d[1];})?d[1]:b.acc;
   return {kind:k,date:day,text:t[2].trim(),amt:pgNum(t[3]),pay:k!=='지출'?'':pay?(FM.pays.indexOf(pay)<0?'':pay):b.pay,nopay:k==='지출'&&!pay,who:k==='수입'&&FM.whos.indexOf(t[5])>=0?t[5]:'',
-    catSel:cat,sub:t[6]===''||t[6]==null?b.sub:t[7]||'',memo:fxmPut(m?(planMemo(m)?'':m):b.memo,off),acc:acc,all:b.all,exc:b.exc,ok:true,pl:CUTS[t[4]]?{a:Number(t[3])||0,p:cutRate({pay:t[4],text:t[2]}),pay:t[4]}:null};}
+    catSel:cat,sub:t[6]===''||t[6]==null?b.sub:t[7]||'',memo:fxmPut(m?planCut(m):b.memo,off),acc:acc,all:b.all,exc:b.exc,ok:true,pl:CUTS[t[4]]?{a:Number(t[3])||0,p:cutRate({pay:t[4],text:t[2]}),pay:t[4]}:null};}
 function formSet(c){var g=function(id){return $(id);},on=function(id,v){var w=g(id);if(w)w.querySelectorAll('button').forEach(function(z){z.classList.toggle('on',z.dataset.v===v);});},w=g('fAccW'),fc=g('fCat');
   PLAMT=c.pl;CUTV=c.cut;g('fDate').value=c.date;g('fText').value=c.text;g('fAmt').value=c.amt;g('fMemo').value=c.memo;
   if(c.kind==='지출'){on('fPay',c.pay);F.pay=c.pay||F.pay;}else{on('fWho',c.who||'기타');F.who=c.who;}
