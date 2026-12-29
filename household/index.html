@@ -264,7 +264,7 @@ details.grp .tx{font-size:12.5px}
 <div class="modal" id="modal"><div class="sheet"><div class="sh-h"><button class="x" id="mx">✕</button><b id="mt"></b><div class="sh-sum" id="ms"></div><div class="chips" id="mc"></div></div><div class="sh-b" id="mb"></div></div></div>
 <script>
 (function(){
-  var ls=window.localStorage,U=ls.getItem('hh_u'),K=ls.getItem('hh_k'),HB='3d72a348';
+  var ls=window.localStorage,U=ls.getItem('hh_u'),K=ls.getItem('hh_k'),HB='a8529360';
   function msg(t,btn){var bs='font-size:15px;padding:8px 14px;margin:0 8px 8px 0';
     document.body.insertAdjacentHTML('afterbegin','<div style="font:14px sans-serif;padding:16px;max-width:520px;margin:0 auto">'+t+(btn?'<p>'+(btn>1?'<button id="hhRl" style="'+bs+'">다시 불러오기</button>':'')+'<button id="hhRe" style="'+bs+'">주소·키 다시 입력</button></p>':'')+'</div>');
     var b=document.getElementById('hhRe');if(b)b.onclick=function(){ls.removeItem('hh_u');ls.removeItem('hh_k');location.reload();};
@@ -307,15 +307,16 @@ details.grp .tx{font-size:12.5px}
     stamp(renew()?'지난 자료로 띄움 · 최신 자료가 달라 새로고침해요':'지난 자료로 띄움 · 최신 자료가 계속 달라 새로고침을 멈춤(확인 '+f(T1)+')'+why);
   }).catch(function(e){INFL=0;var l=document.getElementById('hhLoad');if(l)l.remove();var m=String(e&&e.message||e);
     if(old){pgPill('↻ 최신 자료를 못 받음 · 눌러서 다시',true);stamp('지난 자료 · 연결하지 못했어요: '+m);return;}msg('연결하지 못했어요: '+m.replace(/</g,'&lt;'),2);});
+  var MUST=false,TM=0;function must(){MUST=true;clearTimeout(TM);if(busy()){TM=setTimeout(must,300);return;}HW0=window.HHW||0;again(2);}
   function again(now,ka){if(INFL){if(now)NEXT=Math.max(NEXT,now);return;}var w=window.HHW||0;if(!now&&(busy()||(NEWP?w===KEPT:Date.now()-LAST<1e4)))return;INFL=1;
     boot(w!==KEPT?[1,'-']:[0,!NEWP&&BASE.length<40?BASE:'-'],ka).then(function(j){INFL=0;setTimeout(next,0);hand(j&&j.ok?'':String(j&&j.err||'?'));if(!j||!j.ok)return;LAST=Date.now();var v=j.v,s=v.same?BASE:sig(v);if(!v.same)keep(v,w);if(NEWP){if(window.HHLIST&&!v.same&&(window.HHW||0)===w&&!busy())HHLIST(v);return;}   // 새로고침은 이미 정해짐(기기 저장본과, 검색이 떠 있으면 그 목록만 새로)
-      if(s!==BASE){if((window.HHW||0)!==w||busy())return;   // 받는 사이 저장함 → 그 저장이 끝나면 또 받아 봄(HHWARM)
-        if(w===HW0){if(window.HHLIST)HHLIST(v);renew();return;}if(window.HHODD&&HHODD(v))s='-';}
-      BASE=s;HW0=w;calm();},function(e){INFL=0;setTimeout(next,0);hand(String(e&&e.message||e));});}
+      if(s!==BASE){if((window.HHW||0)!==w||busy()){if(MUST)must();return;}   // 받는 사이 저장함 → 그 저장이 끝나면 또 받아 봄(HHWARM)
+        if(w===HW0||MUST){MUST=false;if(window.HHLIST)HHLIST(v);renew();return;}if(window.HHODD&&HHODD(v))s='-';}
+      if((window.HHW||0)===w&&!busy())MUST=false;BASE=s;HW0=w;calm();},function(e){INFL=0;setTimeout(next,0);hand(String(e&&e.message||e));});}
   var SAY=null;function hand(bad){var f=SAY;SAY=null;if(f)f(false,bad);}
   var WAIT=false;window.HHNOW=function(say){if(WAIT)return;WAIT=true;say(true);
-    (function go(){if(busy()){setTimeout(go,300);return;}WAIT=false;try{sessionStorage.removeItem('hh_rt');}catch(e){}SAY=say;HW0=window.HHW||0;again(2);})();};
-  window.HHSYNC=function(){HW0=window.HHW||0;again(2);};
+    (function go(){if(busy()){setTimeout(go,300);return;}WAIT=false;try{sessionStorage.removeItem('hh_rt');}catch(e){}SAY=say;must();})();};
+  window.HHSYNC=must;
   window.HHSG=function(g){var w=window.HHW||0;if(g&&HW0===w-1){HW0=w;if(BASE===g[0])BASE=g[1];}};
   window.HHWARM=function(){pgRest(function(ka){if((window.HHW||0)!==KEPT&&!busy())again(1,ka);});};
   function verCheck(){pgVer({ver:HB,key:'hhBuild',busy:inUse,before:function(){NEWP=true;pgPill('');}});}
@@ -870,21 +871,21 @@ function fxmOf(day,memo){var ym=day.slice(0,7),m=/(\d{1,2})월분 (미리|늦게
 function fxmMark(kind,ym,day){return Number(ym.slice(5))+'월분 '+(ym>day.slice(0,7)?'미리':'늦게')+(kind==='수입'?' 받음':' 냄');}
 var FXMK=/[\s·,]*\d{1,2}월분 (?:미리|늦게)(?: ?(?:받음|냄))?[\s·,]*/;   // 몇 월분 글과 그 앞뒤. fxmOf가 알아보는 글은 모두 들어감
 function fxmPut(memo,mark){var b=String(memo||'').split(FXMK).map(function(x){return x.trim();}).filter(function(x){return x;}).join(' · ');if(b.indexOf('예정')===0&&mark)b='';return mark?mark+(b?' · '+b:''):b;}
-function fxOwn(t){return D.fixed.items.some(function(x){return x[0]===t[1]&&x[1]===t[2];});}   // 어느 고정 줄과 글자까지 똑같은 이름인지
-function fxSame(a,b){return txKey(a)===txKey(b)&&(a[2]===b[2]||!fxOwn(a)||!fxOwn(b));}   // 두 줄이 같은 고정 것인지
+function fxOwn(t,ym){return D.fixed.items.some(function(x){return x[0]===t[1]&&x[1]===t[2]&&(!x[5]||x[5]<=ym)&&(!x[6]||x[6]>=ym);});}   // ym달에 어느 고정 줄과 글자까지 똑같은 이름인지(이미 끝났거나 아직 시작 안 한 줄은 안 봄)
+function fxSame(a,b,ym){return txKey(a)===txKey(b)&&(a[2]===b[2]||!fxOwn(a,ym)||!fxOwn(b,ym));}   // 두 줄이 같은 고정 것인지
 function fxEq(a,b){return [0,1,2,5,6].every(function(i){return a[i]===b[i];});}   // 고정 항목 둘이 같은 줄인지(구분·이름·날·시작·끝)
 function fxNear(L,d,is){var b=-1;L.forEach(function(x,i){if(is(x)&&(b<0||Math.abs((x[2]||0)-d)<Math.abs((L[b][2]||0)-d)))b=i;});return b;}   // 고정 항목들 L에서 is인 것 가운데 날이 d와 가장 가까운 것의 자리(없으면 -1)
 function fxDay(t,ym){return t[0].slice(0,7)<ym?0:Number(t[0].slice(8));}   // 견줄 날: 지난달에 미리 낸 것은 0(맨 앞 줄 것으로)
 function fxmLeft(ym,used){var L=D.fixed.items.filter(function(x){return fcSpan(x,ym);}),cut=function(t,is){var i=fxNear(L,fxDay(t,ym),is);if(i>=0)L.splice(i,1);};
   used.forEach(function(t){cut(t,function(x){return x[0]===t[1]&&x[1]===t[2];});});
-  used.forEach(function(t){if(!fxOwn(t))cut(t,function(x){return txKey([0].concat(x))===txKey(t);});});return L;}
+  used.forEach(function(t){if(!fxOwn(t,ym))cut(t,function(x){return txKey([0].concat(x))===txKey(t);});});return L;}
 function fxmKeepRows(P,L,ym){var o={};L=L.slice();[1,0].forEach(function(same){P.forEach(function(t){if(o[t[10]])return;var i=fxNear(L,fxDay(t,ym),function(x){return x[0]===t[1]&&(same?x[1]===t[2]:txKey([0].concat(x))===txKey(t));});if(i>=0){o[t[10]]=1;L.splice(i,1);}});});return o;}
 function fxmPaid(ym,rows){var U={},P={},left=null,keep,see=function(t){if(t[0].slice(0,7)<prevYm(ym)||t[0].slice(0,7)>nextYm(ym))return;if(!t[11]){if(inYm(t,ym))P[t[10]]=t;}else if(fxmOf(t[0],t[12])===ym)U[t[10]]=t;},vals=function(o){return Object.keys(o).map(function(k){return o[k];});};
   (rows||[]).forEach(see);for(var k in TXC)TXC[k].forEach(see);U=vals(U);
-  return function(t,x){t=t||[0].concat(x);if(!U.some(function(u){return fxSame(u,t);}))return false;if(!left){left=fxmLeft(ym,U);keep=fxmKeepRows(vals(P),left,ym);}
+  return function(t,x){t=t||[0].concat(x);if(!U.some(function(u){return fxSame(u,t,ym);}))return false;if(!left){left=fxmLeft(ym,U);keep=fxmKeepRows(vals(P),left,ym);}
     return x?!left.some(function(y){return fxEq(x,y);}):!keep[t[10]];};}
 function fxmAhead(x,ym){if(ym!==D.now&&ym!==nextYm(D.now))return false;var X=[0].concat(x),U={},is=false,C=TXC||{0:(D.tx0||{}).rows||[]};
-  for(var r in C)C[r].forEach(function(t){if(t[11]&&t[12]&&t[0].slice(0,7)<ym&&fxmOf(t[0],t[12])===ym){U[t[10]]=t;if(fxSame(t,X))is=true;}});
+  for(var r in C)C[r].forEach(function(t){if(t[11]&&t[12]&&t[0].slice(0,7)<ym&&fxmOf(t[0],t[12])===ym){U[t[10]]=t;if(fxSame(t,X,ym))is=true;}});
   return is&&!fxmLeft(ym,Object.keys(U).map(function(k){return U[k];})).some(function(y){return fxEq(x,y);});}
 function fxShare(x,T,L){T=T.filter(function(y){return y[0]===x[0]&&nameKey(y[1])===nameKey(x[1]);});if(T.length<2)return L;var rest=T.slice(),all=function(){return true;};
   return L.filter(function(t){var P=rest.length?rest:T,i=fxNear(P,Number(t[0].slice(8)),all),y=P[i];if(P===rest)rest.splice(i,1);return y===x;});}
