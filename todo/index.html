@@ -35,7 +35,7 @@ function pgNsKey(s){return String(s).normalize('NFKC').toLowerCase().replace(/(\
 <link rel="preconnect" href="https://script.google.com"><link rel="preconnect" href="https://script.googleusercontent.com">
 <script>/* 처음 열기 자료(tdBoot)를 화면 코드(약 150KB)를 읽기 전에 먼저 요청(2026-12-14, 주식점수 LITE_P·순위컷 __GK와 같음).
    TDA.post = 서버 부르기(공통 pgPost: 1.5초 뒤 두 번 더, once면 한 번만). TDA.B = 판 번호(build.py가 넣음) */
-var TDA={B:'6e8c3c22',boot:null,post:function(fn,args,u,k,once,ka){return pgPost(u,k,fn,args,once,null,ka);}};   // 서버 부르기 = 공통 pgPost(tools/pages/common.js)
+var TDA={B:'8825d9ba',boot:null,post:function(fn,args,u,k,once,ka){return pgPost(u,k,fn,args,once,null,ka);}};   // 서버 부르기 = 공통 pgPost(tools/pages/common.js)
 /* 2026-12-18 시트 나누기: 할 일 탭(TDA.TS 함수)은 '할 일' 웹 앱(td_u·td_k), 가계부 부분(todoHh·검색·예정 줄 확정 등)은 가계부 웹 앱(hh_u·hh_k)에 동시에 물음.
    할 일을 먼저 그리고 가계부 부분은 오는 대로 채움, 가계부 쪽이 실패해도 할 일은 열림. td_u가 없으면 열 때 할 일 주소·키를 물음. */
 TDA.TS={tdBoot:1,todoSave:1,todoDel:1,todoDone:1,todoImport:1,todoOps:1,hcDone:1,ddSave:1,ddDel:1,ddImport:1,prSave:1,prDel:1,prImport:1,prPregSet:1,loveSet:1,dySave:1,dyDel:1,moSave:1,moDel:1,moOrder:1,frSave:1,frDel:1,rpNmSet:1,nvList:2,nvSave:2,nvDel:2};   // 2 = 처음 열기 자료(tdBoot)에 없는 것(네이버 메모)
@@ -602,6 +602,7 @@ function rpPaste(w){var c=navigator.clipboard;if(!(c&&c.readText)){toast('이 �
     rpSave();rpRender();toast('붙여넣었어요');},function(){toast('클립보드를 못 읽었어요(권한)');});}
 function rpNmFill(r){var c=$('rp_nc'),n=$('rp_nn');if(c)c.value=r[0];if(n){n.value=r[1];n.focus();}}
 function rpNmAdd(){var val=function(id){return (($(id)||{}).value||'').trim();},c=val('rp_nc'),n=val('rp_nn');if(!c||!n){toast('품목과 표시를 둘 다 적어 주세요');return;}
+  var long=[['품목',c,100],['표시',n,200]].filter(function(x){return x[1].length>x[2];})[0];if(long){toast(long[0]+' 칸에는 '+long[2]+'자까지 적을 수 있어요(지금 '+long[1].length+'자).');return;}   // 서버(rpNmSet)와 같은 한도. 적은 글은 칸에 그대로
   rpNmSet(rpNm().filter(function(r){return r[0].toLowerCase()!==c.toLowerCase();}).concat([[c,n]]),'규칙을 넣었어요');}
 function rpNmDel(i){var d=rpNm()[+i];if(d&&confirm(d[0]+' → '+d[1]+' 규칙을 지울까요?'))rpNmSet(rpNm().filter(function(r){return r!==d;}),'규칙을 지웠어요');}   // 표시 규칙 지우기
 app.addEventListener('click',function(e){var b=e.target.closest('[data-rp]');if(b)rpAct(b.dataset.rp);});
