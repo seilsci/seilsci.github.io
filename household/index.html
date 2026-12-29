@@ -195,7 +195,7 @@ details.grp .tx{font-size:12.5px}
 <div class="modal" id="modal"><div class="sheet"><div class="sh-h"><button class="x" id="mx">✕</button><b id="mt"></b><div class="sh-sum" id="ms"></div><div class="chips" id="mc"></div></div><div class="sh-b" id="mb"></div></div></div>
 <script>
 (function(){
-  var ls=window.localStorage,U=ls.getItem('hh_u'),K=ls.getItem('hh_k'),HB='41c39fa5';
+  var ls=window.localStorage,U=ls.getItem('hh_u'),K=ls.getItem('hh_k'),HB='8dc7877f';
   function msg(t,btn){var bs='font-size:15px;padding:8px 14px;margin:0 8px 8px 0';
     document.body.insertAdjacentHTML('afterbegin','<div style="font:14px sans-serif;padding:16px;max-width:520px;margin:0 auto">'+t+(btn?'<p>'+(btn>1?'<button id="hhRl" style="'+bs+'">다시 불러오기</button>':'')+'<button id="hhRe" style="'+bs+'">주소·키 다시 입력</button></p>':'')+'</div>');
     var b=document.getElementById('hhRe');if(b)b.onclick=function(){ls.removeItem('hh_u');ls.removeItem('hh_k');location.reload();};
@@ -650,6 +650,7 @@ function p1Bind(el,C){var ym=C.ym,on=function(sel,fn){onTap(el,sel,fn);},flip=fu
   on('#imgHH',function(){openImg('hh',ym,C.both);});on('#imgCard',function(){openImg('card',ym,C.both);});
   on('.cardrow',function(r){flip(el.querySelector('.cdet[data-c="'+r.dataset.c+'"]'));});
   el.querySelectorAll('.hhrow').forEach(function(r){var d=r.nextElementSibling;if(d&&d.classList.contains('hhdet'))r.onclick=function(){flip(d);};});
+  C.left.forEach(function(t){on('#leftC .tx[data-r="'+t[10]+'"]',function(){leftOpen(t);});});   // bindTx가 이어 둔 보통 고치기 대신
   on('[data-ld]',function(b){var t=C.left.filter(function(x){return x[10]===Number(b.dataset.ld);})[0];if(t)leftDel(t);});
   on('#planH',function(){flip(el.querySelector('#planB'));});
   on('[data-cw]',function(b){openCardPay(ym,Number(b.dataset.cw)||0);});
@@ -751,12 +752,13 @@ function redraw(){if(DRAW[PAGE])DRAW[PAGE]();}   // 지금 탭만 다시 그림(
 function bqBadge(){var b=$('bqb'),n=BQ.length+(BQrun?1:0);if(!b){b=document.createElement('div');b.id='bqb';b.style.cssText='position:fixed;right:12px;bottom:12px;z-index:60;background:var(--s,#fff);color:var(--t2,#555);border:1px solid var(--grid,#ddd);border-radius:999px;padding:5px 11px;font-size:12px;box-shadow:0 2px 8px rgba(0,0,0,.12);display:none';document.body.appendChild(b);}
   b.textContent='☁ 시트에 저장 중 '+n;b.style.display=n?'block':'none';}
 var LOST=false;   // 답을 못 받은 저장이 있었음 → 저장 줄이 비면 시트와 맞춰 봄(HHSYNC, 불러오기 코드). 안 맞추면 적힌 것이 화면에 안 보여 또 적게 됨
-function bqGo(){if(BQrun)return;if(!BQ.length){if(LOST){LOST=false;if(window.HHSYNC)HHSYNC();}return;}BQrun=true;var j=BQ.shift();bqBadge();
+function moved(m){return /시트가 바뀌었어요/.test(m||'');}   // 다른 기기가 먼저 고쳐 서버가 거절한 것인지(precheck.gs needSame_의 글)
+function bqGo(){if(BQrun)return;if(!BQ.length){if(LOST){var w=LOST===true?0:LOST;LOST=false;if(window.HHSYNC){if(w)setTimeout(HHSYNC,w);else HHSYNC();}}return;}BQrun=true;var j=BQ.shift();bqBadge();
   var args=typeof j.args==='function'?j.args():j.args;
   run(j.fn,args,function(r){BQrun=false;var last=!BQ.some(function(x){return x.key&&x.key===j.key;});try{j.ok&&j.ok(r,last);}catch(e){}bqBadge();bqGo();},
     function(e){BQrun=false;var m=String(e&&e.message||e);
       if(j.add){j.fail&&j.fail(m,e&&e.net);bqBadge();bqGo();return;}   // 새 거래 실패는 그 줄만 '저장 못 함'(↻로 다시)
-      if(e&&e.net&&!ALONE[j.fn])LOST=true;
+      if(!ALONE[j.fn]){if(e&&e.net)LOST=true;else if(moved(m)&&!LOST)LOST=3000;}   // 시트가 바뀌었다고 거절됐으면 화면의 통장·월말 자산도 옛것 → 알림(3초)을 읽은 뒤에 맞춤
       var rest=BQ.filter(function(x){return !x.add;});BQ=BQ.filter(function(x){return x.add;});
       rest.reverse().forEach(function(x){try{x.undo&&x.undo(e);}catch(z){}});try{j.undo&&j.undo(e);}catch(z){}
       bqBadge();toast('저장 못 했어요: '+m+(rest.length?' (뒤 작업 '+rest.length+'건도 되돌림)':''));bqGo();});}
@@ -771,7 +773,7 @@ function today(){var d=new Date(Date.now()+9*36e5);return d.getUTCFullYear()+'-'
 function cursor(id){setTimeout(function(){var e=$(id);if(e)e.focus();},50);}   // 창이 열린 뒤 그 칸에 커서(그사이 창을 닫았으면 그만 — 전에는 화면 오류 상자가 떴음, 2026-12-23)
 function toast(t){var d=$('toast');d.textContent=t;d.style.display='block';clearTimeout(d._t);d._t=setTimeout(function(){d.style.display='none';},3000);}   // 아래에 3초 뜨는 알림
 function txObj(t){return {row:t[10],date:t[0],kind:t[1],text:t[2],amt:t[3],pay:t[4],who:t[5],cat:t[6],sub:t[7],move:t[8],ok:!!t[11],memo:t[12]||''};}   // 거래 줄(배열) → 이름 붙은 값
-function chkOf(x){return {date:x.date,text:x.text,amt:x.amt,kind:x.kind,pay:x.pay,memo:x.memo,ok:!!x.ok};}   // 고치거나 지울 줄: 앞 셋(지울 때는 확정했는지 ok도)은 서버가 같은 줄인지 확인, 뒤 셋은 어느 탭을 한 번에 읽을지 고르는 데
+function chkOf(x){return {date:x.date,text:x.text,amt:x.amt,kind:x.kind,pay:x.pay,memo:x.memo,ok:!!x.ok};}   // 고치거나 지울 줄: 앞 셋과 ok(확정했는지)는 서버가 같은 줄인지 확인, 뒤 셋은 어느 탭을 한 번에 읽을지 고르는 데
 function lastTx(){var m=0;for(var k in TXC)TXC[k].forEach(function(t){if(t[10]>m)m=t[10];});return m;}   // 화면이 아는 거래 탭 마지막 줄(어림) → 서버가 그 아래만 읽어 새 줄 자리를 앎
 function refresh(){TXC={};TXV++;if(DRAW[PAGE])DRAW[PAGE]();}   // 받아 둔 거래를 버리고 다시 받아 그림
 function txKey(t){return t[1]+'|'+nameKey(t[2]);}   // 같은 거래 이름인지(구분|내용, 띄어쓰기·괄호·(주)는 안 봄)
@@ -831,6 +833,7 @@ function planMonth(ym,k,got,pend){var paid=fxmPaid(ym,got.concat(pend)),free=fun
       L.push([ym+'-'+String(Math.min(Number(x[2])||1,last)).padStart(2,'0'),k,x[1],x[3],x[4],s[5]||'',s[6]===undefined?'':s[6],s[7]||'',0,0,0,0,'']);});}
   return L.sort(byDay);}
 function planLeft(got){var pend=PEND.map(function(it){return it.tuple;}),pm=prevYm(D.now);return planMonth(pm,'지출',got,pend).concat(planMonth(pm,'수입',got,pend)).sort(byDay);}
+function leftOpen(t){openTx(txObj(t));$('fDate').value=today();$('fOk').checked=true;fxmDraw();}
 function leftDel(t,back){if(!confirm('이 예정을 시트에서 지울까요?\n'+t[0]+' '+t[2]+' '+won(t[3])+'원'))return false;txDel(t[10],chkOf(txObj(t)),t,{keep:1,back:back});return true;}
 function planDrop(x,e){var show=function(on){x.gone=!on;e.style.display=on?'':'none';var h=e.previousElementSibling;while(h&&!h.classList.contains('plm'))h=h.previousElementSibling;var any=false,n=h&&h.nextElementSibling;while(n&&!n.classList.contains('plm')){if(n.style.display!=='none')any=true;n=n.nextElementSibling;}if(h)h.style.display=any?'':'none';};
   if(!leftDel(x.t,function(){show(true);}))return;if(x.c){e.querySelector('input').checked=false;planTick(x,false);}show(false);}
@@ -1116,7 +1119,7 @@ function pendJob(it){it.o.last=lastTx();return {add:1,fn:'homeSave',args:[it.o],
     fail:function(m,net){it.q=0;if(it.o.row)it.o.row=adjRow(it.o.row);it.state='fail';it.err=m;it.net=net;pendDraw(1);}};}
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-pa]');if(!b)return;e.stopPropagation();e.preventDefault();
   var id=Number(b.dataset.pid),it=PEND.filter(function(x){return x.id===id;})[0];if(!it)return;
-  if(b.dataset.pa==='del'){PEND=PEND.filter(function(x){return x!==it;});pendDraw();if(it.net){LOST=true;bqGo();}}   // 답을 못 받은 것이면 시트에는 있을 수 있음 → 맞춰 봐서 있으면 다시 보임
+  if(b.dataset.pa==='del'){PEND=PEND.filter(function(x){return x!==it;});pendDraw();if(it.net||moved(it.err)){LOST=true;bqGo();}}   // 답을 못 받은 것이면 시트에는 있을 수 있음 → 맞춰 봐서 있으면 다시 보임
   else{it.state='wait';pendDraw();pendPump();}},true);
 function del(){if(!ED)return;var k=ED.chk,o0=findTx(ED.row),e0=o0?accEffT(o0[1],o0[4],Number(o0[3])||0,!!o0[11],accTag(o0[12])):null,ng=e0?accNeg([{name:e0.name,d:-e0.d}]):'';if(ng){msg(ng);return;}if(!confirm('이 거래를 시트에서 지울까요?\n'+k.date+' '+k.text+' '+pgNum(k.amt)+'원'))return;
   var dr=ED.row;ED=null;txDel(dr,k,o0);}
