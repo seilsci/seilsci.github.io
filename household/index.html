@@ -195,7 +195,7 @@ details.grp .tx{font-size:12.5px}
 <div class="modal" id="modal"><div class="sheet"><div class="sh-h"><button class="x" id="mx">✕</button><b id="mt"></b><div class="sh-sum" id="ms"></div><div class="chips" id="mc"></div></div><div class="sh-b" id="mb"></div></div></div>
 <script>
 (function(){
-  var ls=window.localStorage,U=ls.getItem('hh_u'),K=ls.getItem('hh_k'),HB='1e3a3ac3';
+  var ls=window.localStorage,U=ls.getItem('hh_u'),K=ls.getItem('hh_k'),HB='41c39fa5';
   function msg(t,btn){var bs='font-size:15px;padding:8px 14px;margin:0 8px 8px 0';
     document.body.insertAdjacentHTML('afterbegin','<div style="font:14px sans-serif;padding:16px;max-width:520px;margin:0 auto">'+t+(btn?'<p>'+(btn>1?'<button id="hhRl" style="'+bs+'">다시 불러오기</button>':'')+'<button id="hhRe" style="'+bs+'">주소·키 다시 입력</button></p>':'')+'</div>');
     var b=document.getElementById('hhRe');if(b)b.onclick=function(){ls.removeItem('hh_u');ls.removeItem('hh_k');location.reload();};
@@ -764,14 +764,14 @@ window.addEventListener('beforeunload',function(e){if(BQrun||BQ.length||PEND.som
 function adjRow(row){return row-BQ.filter(function(x){return x.fn==='homeDelete'&&Number(x.args[0])<row;}).length;}
 function adjT(t){if(!t||adjRow(t[10])===t[10])return t;t=t.slice();t[10]=adjRow(t[10]);return t;}
 function pendShift(row,d){PL.rows.forEach(function(x){if(x.gone||!(x.t[10]>=row)||(d<0&&x.t[10]===row))return;x.t=x.t.slice();x.t[10]+=d;});   // 열려 있는 고르기 목록의 줄 번호도
-  PEND.forEach(function(it){var o=it.o;if(it.q||!o.row)return;if(d<0&&o.row===row){delete o.row;delete o.chk;}else if(d<0?o.row>row:o.row>=row)o.row+=d;});}
+  PEND.forEach(function(it){var o=it.o;if(it.q||!o.row)return;if(d<0&&o.row===row){delete o.row;delete o.chk;delete o.plan;}else if(d<0?o.row>row:o.row>=row)o.row+=d;});}
 function findTx(row){var t=null;for(var k in TXC)TXC[k].forEach(function(x){if(x[10]===row)t=x;});if(!t)for(var m in OLD)OLD[m].forEach(function(x){if(x[10]===row)t=x;});return t;}   // 시트 행 번호로 받아 둔 거래 찾기
 function kstDay(){return today();}   // 함수 안에 today라는 변수가 있는 곳에서 쓰는 이름
 function today(){var d=new Date(Date.now()+9*36e5);return d.getUTCFullYear()+'-'+String(d.getUTCMonth()+1).padStart(2,'0')+'-'+String(d.getUTCDate()).padStart(2,'0');}   // 한국 날짜(GMT+9, 기기 시간대와 상관없이)
 function cursor(id){setTimeout(function(){var e=$(id);if(e)e.focus();},50);}   // 창이 열린 뒤 그 칸에 커서(그사이 창을 닫았으면 그만 — 전에는 화면 오류 상자가 떴음, 2026-12-23)
 function toast(t){var d=$('toast');d.textContent=t;d.style.display='block';clearTimeout(d._t);d._t=setTimeout(function(){d.style.display='none';},3000);}   // 아래에 3초 뜨는 알림
 function txObj(t){return {row:t[10],date:t[0],kind:t[1],text:t[2],amt:t[3],pay:t[4],who:t[5],cat:t[6],sub:t[7],move:t[8],ok:!!t[11],memo:t[12]||''};}   // 거래 줄(배열) → 이름 붙은 값
-function chkOf(x){return {date:x.date,text:x.text,amt:x.amt,kind:x.kind,pay:x.pay,memo:x.memo};}   // 고치거나 지울 줄: 앞 셋은 서버가 같은 줄인지 확인, 뒤 셋은 어느 탭을 한 번에 읽을지 고르는 데
+function chkOf(x){return {date:x.date,text:x.text,amt:x.amt,kind:x.kind,pay:x.pay,memo:x.memo,ok:!!x.ok};}   // 고치거나 지울 줄: 앞 셋(지울 때는 확정했는지 ok도)은 서버가 같은 줄인지 확인, 뒤 셋은 어느 탭을 한 번에 읽을지 고르는 데
 function lastTx(){var m=0;for(var k in TXC)TXC[k].forEach(function(t){if(t[10]>m)m=t[10];});return m;}   // 화면이 아는 거래 탭 마지막 줄(어림) → 서버가 그 아래만 읽어 새 줄 자리를 앎
 function refresh(){TXC={};TXV++;if(DRAW[PAGE])DRAW[PAGE]();}   // 받아 둔 거래를 버리고 다시 받아 그림
 function txKey(t){return t[1]+'|'+nameKey(t[2]);}   // 같은 거래 이름인지(구분|내용, 띄어쓰기·괄호·(주)는 안 봄)
@@ -862,7 +862,7 @@ function formSet(c){var g=function(id){return $(id);},on=function(id,v){var w=g(
   if(fc){fc.value=c.catSel;subOpts(c.kind,c.catSel,c.sub);}if(g('fAll'))g('fAll').checked=c.all;
   EXC={on:!!c.exc,set:c.exc!==undefined};excDraw();if(c.acc===undefined)delete w.dataset.v;else w.dataset.v=c.acc;
   delete g('fMonW').dataset.ym;cutDraw();accDraw();fxmDraw();hint();}
-function planInto(x,o){var t=x.t;if(t[10]>0&&txKey([0,o.kind,o.text])===txKey(t)&&fxmOf(o.date,o.memo)===t[0].slice(0,7)){o.row=t[10];o.chk=chkOf(txObj(t));}return o;}
+function planInto(x,o){var t=x.t;if(t[10]>0&&txKey([0,o.kind,o.text])===txKey(t)&&fxmOf(o.date,o.memo)===t[0].slice(0,7)){o.row=t[10];o.chk=chkOf(txObj(t));o.plan=1;}return o;}   // plan = 줄이 밀렸으면 서버가 같은 예정 줄을 찾음(planAt_)
 function planDraw(L){var many=L.length>1,sum=0;$('fOne').hidden=many;msg('');
   document.querySelectorAll('#fPlanL .prow').forEach(function(e,i){var x=PL.rows[i],c=many&&x.c,s=e.querySelector('small'),a=x.t[3];s.hidden=!c;
     if(c){a=cutPay(c)||0;sum+=a;s.textContent=[c.date.slice(5).replace('-','/'),c.nopay?'결제 없음':c.kind==='지출'?c.pay:c.who,accOf(c)].filter(function(v){return v;}).join(' · ');}
@@ -1110,7 +1110,9 @@ function pendPump(){PEND.forEach(function(it){if(it.state!=='wait'||it.q)return;
 function pendKey(o){return [o.date,o.kind,o.text,o.amt,o.pay||'',o.memo||'',o.acc||''].join('|');}   // 같은 거래를 두 번 보내지 않게 견주는 글
 function pendJob(it){it.o.last=lastTx();return {add:1,fn:'homeSave',args:[it.o],ok:function(r){accsApply(r);if(r.dup===2||(it.o.row&&it.o.again))LOST=true;   // 앞에서 이미 적힌 거래 → 그때 같이 바뀐 잔액도 시트와 맞춤. 예정 줄 확정을 다시 보낸 것은 서버가 되돌리고 다시 더해 '바뀐 통장 없음'으로 답하므로 늘 맞춤(2026-12-29 Duet이 찾음)
       PEND=PEND.filter(function(x){return x!==it;});PEND.forEach(function(x){if(x.o.last&&pendKey(x.o)===pendKey(it.o))x.o.twin=(x.o.twin||0)+1;});
-      if(r.ma)for(var my in r.ma)setMa(my,r.ma[my]);var at=adjT(r.tuple);if(at)patchTx(at);else refresh();pendDraw();if(at)focusTx(at[10]);},
+      if(r.ma)for(var my in r.ma)setMa(my,r.ma[my]);
+      if(it.o.row&&r.saved!==it.o.row){LOST=true;oldClear();refresh();pendDraw();return;}   // 화면의 줄 번호가 시트와 달랐음 → 그 줄만 끼우면 딴 줄을 덮으므로 목록을 새로 받음
+      var at=adjT(r.tuple);if(at)patchTx(at);else refresh();pendDraw();if(at)focusTx(at[10]);},
     fail:function(m,net){it.q=0;if(it.o.row)it.o.row=adjRow(it.o.row);it.state='fail';it.err=m;it.net=net;pendDraw(1);}};}
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-pa]');if(!b)return;e.stopPropagation();e.preventDefault();
   var id=Number(b.dataset.pid),it=PEND.filter(function(x){return x.id===id;})[0];if(!it)return;
@@ -1119,7 +1121,7 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
 function del(){if(!ED)return;var k=ED.chk,o0=findTx(ED.row),e0=o0?accEffT(o0[1],o0[4],Number(o0[3])||0,!!o0[11],accTag(o0[12])):null,ng=e0?accNeg([{name:e0.name,d:-e0.d}]):'';if(ng){msg(ng);return;}if(!confirm('이 거래를 시트에서 지울까요?\n'+k.date+' '+k.text+' '+pgNum(k.amt)+'원'))return;
   var dr=ED.row;ED=null;txDel(dr,k,o0);}
 function txDel(dr,k,o0,opt){opt=opt||{};
-  saveNow({close:!opt.keep,show:function(){dropTx(dr);},key:'txdel',fn:'homeDelete',args:[dr,k],undo:function(e){if(o0&&(!e||e.net))undropTx(o0);else{oldClear();refresh();}if(opt.back)opt.back();},ok:function(r){accsApply(r);if(r&&r.ma)for(var my in r.ma)setMa(my,r.ma[my]);}});}
+  saveNow({close:!opt.keep,show:function(){dropTx(dr);},key:'txdel',fn:'homeDelete',args:[dr,k],undo:function(e){if(o0&&(!e||e.net))undropTx(o0);else{pendShift(dr,1);oldClear();refresh();}if(opt.back)opt.back();},ok:function(r){accsApply(r);if(r&&r.ma)for(var my in r.ma)setMa(my,r.ma[my]);}});}
 var FIXF=null;
 function openFix(){FIXF=null;openPop('엑셀 보정 파일 적용');$('ms').textContent='채팅으로 받은 보정 파일(hh-fix-….json)을 골라요';
   $('mb').innerHTML='<div class="fm"><label>보정 파일</label><input type="file" id="fxFile" accept=".json,application/json,text/plain" style="font-size:13px;margin:6px 0">'+

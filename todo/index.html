@@ -35,7 +35,7 @@ function pgNsKey(s){return String(s).normalize('NFKC').toLowerCase().replace(/(\
 <link rel="preconnect" href="https://script.google.com"><link rel="preconnect" href="https://script.googleusercontent.com">
 <script>/* 처음 열기 자료(tdBoot)를 화면 코드(약 150KB)를 읽기 전에 먼저 요청(2026-12-14, 주식점수 LITE_P·순위컷 __GK와 같음).
    TDA.post = 서버 부르기(공통 pgPost: 1.5초 뒤 두 번 더, once면 한 번만). TDA.B = 판 번호(build.py가 넣음) */
-var TDA={B:'5d26086a',boot:null,post:function(fn,args,u,k,once,ka){return pgPost(u,k,fn,args,once,null,ka);}};   // 서버 부르기 = 공통 pgPost(tools/pages/common.js)
+var TDA={B:'b84f057d',boot:null,post:function(fn,args,u,k,once,ka){return pgPost(u,k,fn,args,once,null,ka);}};   // 서버 부르기 = 공통 pgPost(tools/pages/common.js)
 /* 2026-12-18 시트 나누기: 할 일 탭(TDA.TS 함수)은 '할 일' 웹 앱(td_u·td_k), 가계부 부분(todoHh·검색·예정 줄 확정 등)은 가계부 웹 앱(hh_u·hh_k)에 동시에 물음.
    할 일을 먼저 그리고 가계부 부분은 오는 대로 채움, 가계부 쪽이 실패해도 할 일은 열림. td_u가 없으면 열 때 할 일 주소·키를 물음. */
 TDA.TS={tdBoot:1,todoSave:1,todoDel:1,todoDone:1,todoImport:1,todoOps:1,hcDone:1,ddSave:1,ddDel:1,ddImport:1,prSave:1,prDel:1,prImport:1,prPregSet:1,loveSet:1,dySave:1,dyDel:1,moSave:1,moDel:1,moOrder:1,frSave:1,frDel:1,rpNmSet:1,nvList:2,nvSave:2,nvDel:2};   // 2 = 처음 열기 자료(tdBoot)에 없는 것(네이버 메모)
@@ -816,7 +816,7 @@ function plHtml(r){var exp=r[1]==='지출';
     (exp?'<label>결제<select id="pl_p">'+PLPAY.map(function(p){return '<option'+(p===String(r[4]||'')?' selected':'')+' value="'+p+'">'+(p||'(고정 이체)')+'</option>';}).join('')+'</select></label>':'')+
     '<label class="cb"><input id="pl_ok" type="checkbox" checked> 확정 (실제로 '+(exp?'나간':'들어온')+' 돈)</label><button type="button" data-v="rep" class="rpb">🔁 할 일로 매달 추가</button><div class="pb"><button data-v="del" class="dl">지우기</button><span></span><button data-v="no">취소</button><button data-v="save" class="y">저장</button></div></div>';}
 function plVals(r){return {d:$('pl_d').value,t:$('pl_t').value.trim(),am:pgAmt($('pl_a').value),pay:r[1]==='지출'?$('pl_p').value:'',ok:$('pl_ok').checked};}   // 창에 적힌 값
-function plChk(r){return {date:r[0],text:String(r[2]),amt:String(r[3]),kind:r[1],pay:r[4]||'',memo:r[5]||''};}   // 앞 셋 = 같은 줄인지 확인, 뒤 셋 = 서버가 어느 탭을 읽을지 고르는 데
+function plChk(r){return {date:r[0],text:String(r[2]),amt:String(r[3]),kind:r[1],pay:r[4]||'',memo:r[5]||'',ok:false};}   // 앞 셋과 ok(확정 전) = 같은 줄인지 확인, 나머지 = 서버가 어느 탭을 읽을지 고르는 데
 function plSv(key){var s=SV.plan.filter(function(q){return plKey(q)===key;}).pop();if(!s)throw new Error(MOVED);return s;}   // 저장할 때 서버 쪽 목록에서 같은 줄 찾기
 function plRep(r,V){var f=newTd(parseD(V.d)||parseD(r[0])||TODAY);f.title=V.t||String(r[2]);f.rep='매월';f.ms='d';f.memo=r[1]+' 예정 '+(V.am?won(V.am)+'원':'')+(V.pay?' · '+V.pay:'');F=f;showForm();}
 function plDel(r){var key=plKey(r);
