@@ -195,7 +195,7 @@ details.grp .tx{font-size:12.5px}
 <div class="modal" id="modal"><div class="sheet"><div class="sh-h"><button class="x" id="mx">✕</button><b id="mt"></b><div class="sh-sum" id="ms"></div><div class="chips" id="mc"></div></div><div class="sh-b" id="mb"></div></div></div>
 <script>
 (function(){
-  var ls=window.localStorage,U=ls.getItem('hh_u'),K=ls.getItem('hh_k'),HB='18608388';
+  var ls=window.localStorage,U=ls.getItem('hh_u'),K=ls.getItem('hh_k'),HB='89458e58';
   function msg(t,btn){var bs='font-size:15px;padding:8px 14px;margin:0 8px 8px 0';
     document.body.insertAdjacentHTML('afterbegin','<div style="font:14px sans-serif;padding:16px;max-width:520px;margin:0 auto">'+t+(btn?'<p>'+(btn>1?'<button id="hhRl" style="'+bs+'">다시 불러오기</button>':'')+'<button id="hhRe" style="'+bs+'">주소·키 다시 입력</button></p>':'')+'</div>');
     var b=document.getElementById('hhRe');if(b)b.onclick=function(){ls.removeItem('hh_u');ls.removeItem('hh_k');location.reload();};
@@ -1054,7 +1054,7 @@ function hint(){var c=readForm(),h=$('fHint');if(!h)return;if(!c.text||c.kind===
 function msg(t,ok){var m=$('fMsg');if(m){m.textContent=t;m.className='msg '+(ok?'ok':'err');}}   // 창 아래 알림 글
 function busy(id,t){var b=$(id);if(b){b.disabled=!!t;if(t){b.dataset.t=b.textContent;b.textContent=t;}else if(b.dataset.t)b.textContent=b.dataset.t;}}   // 단추를 잠그고 글을 바꿈(t가 없으면 되돌림)
 function accOf(c){return (c.kind==='지출'&&c.pay==='현금')||c.kind==='수입'?(c.acc===undefined?accDef():c.acc):'';}   // 통장을 쓰는 거래(현금 지출·수입)일 때만, 고른 적 없으면 첫째 통장
-function fixOf(o){var k=txKey([0,o.kind,o.text]),ym=o.date.slice(0,7),row=ED?ED.row:0,x=(D.fixed.items||[]).filter(function(x){return txKey([0].concat(x))===k&&fcAct(x,ym);})[0];
+function fixOf(o){var k=txKey([0,o.kind,o.text]),ym=o.date.slice(0,7),row=ED?ED.row:0,x=(D.fixed.items||[]).filter(function(x){return txKey([0].concat(x))===k&&fcSpan(x,fxmOf(o.date,o.memo));})[0];   // 그 달에 쓰는 줄인지는 몇 월분으로(1월에 시작하는 줄을 12월에 미리 내도)
   if(!x||!(Number(o.amt)>0)||ym<prevYm(today().slice(0,7)))return '';
   var c=ED&&ED.ok?ED.chk:null;if(c&&txKey([0,c.kind,c.text])===k&&Number(c.amt)===Number(o.amt)&&c.pay===o.pay)return '';
   for(var r in TXC)if(TXC[r].some(function(t){return t[11]&&t[10]!==row&&t[0]>o.date&&txKey(t)===k;}))return '';
@@ -1397,7 +1397,8 @@ function fcStart(){var ym=fcStartYm(),a=maOf(D.assetYm),s={ym:ym,stock:a['주식
   var L=FC.loan||{},R=L.rows||[];s.loan=-s.loanMa;
   if(R.length&&L.first&&L.first[0]<=D.now){s.loan=L.first[1];R.forEach(function(r){if(!fcDue(r))s.loan=r[3];});}
   return s;}
-function fcAct(x,ym){return (!x[5]||x[5]<=ym)&&(!x[6]||x[6]>=ym)&&!fxmAhead(x,ym);}   // 고정 항목이 그 달에 살아 있는지(시작·끝 달, 지난달에 미리 받거나 낸 달은 뺌)
+function fcSpan(x,ym){return (!x[5]||x[5]<=ym)&&(!x[6]||x[6]>=ym);}   // 고정 항목의 시작·끝 달 안인지
+function fcAct(x,ym){return fcSpan(x,ym)&&!fxmAhead(x,ym);}   // 고정 항목이 그 달에 예정으로 남았는지(시작·끝 달, 지난달에 미리 받거나 낸 달은 뺌)
 function fcReal(){var l=fcWins()['12'],b=fcAvg(l),by={};l.forEach(function(m){var sp=m.sp||0;by[m.ym.slice(5)]={ym:m.ym,sal:m.sal,oth:m.inc,sp:sp,inc:m.sal+m.inc+sp,exp:m.exp};});return b.n?{by:by,n:b.n,from:b.from,to:b.to,sal:b.sal,oth:b.inc+b.sp,sp:b.sp,inc:b.sal+b.inc+b.sp,exp:b.exp,adj:b.adj+b.lint}:null;}   // 실제 평균: 지난 거래가 하나도 없으면 null → 가정으로
 function fcRun(r){var S=fcPlan(),st=fcStart(),rest=fcRest(),sv=fcSav(),rm=Math.pow(1+r,1/12)-1;
   sv.forEach(function(x){x.bal=x.ym>st.ym?x.amt:0;});
