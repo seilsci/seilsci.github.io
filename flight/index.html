@@ -53,7 +53,7 @@ function pgChartOut(){if(pgChart.out)return;pgChart.out=1;
 <meta name="robots" content="noindex,nofollow,noarchive"><title>항공권</title><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="icon" href="icon-192.png" sizes="192x192"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://script.google.com"><link rel="preconnect" href="https://script.googleusercontent.com">
 <script>
-var FL={T0:0,boot:null,B:'57d80258',post:function(fn,args,u,k,ka){return pgPost(u,k,fn,args,false,null,ka);}};
+var FL={T0:0,boot:null,B:'edf55d4b',post:function(fn,args,u,k,ka){return pgPost(u,k,fn,args,false,null,ka);}};
 (function(){try{var u=localStorage.getItem('fl_u'),k=localStorage.getItem('fl_k');if(u&&k){FL.T0=performance.now();FL.boot=FL.post('flightBoot',[],u,k);FL.boot.catch(function(){});}}catch(e){}})();
 </script>
 <style>
@@ -299,9 +299,9 @@ function render(){
 function sparkIn(P,t0){var i=0;while(i<P.length&&P[i].t<t0)i++;var q=P.slice(i);if(i>0&&q.length){var p0=P[i-1],p1=q[0];q.unshift({t:t0,amt:p0.amt+(p1.amt-p0.amt)*(t0-p0.t)/(p1.t-p0.t),was:p0});}return q;}
 var SPK=[];
 function sparkSpan(P,t1){var t0=P.reduce(function(m,p){return Math.min(m,p.t);},t1),d=Math.max(1,Math.ceil((t1-t0)/864e5));return d>=30?{t0:t1-30*864e5,hint:'최근 1달'}:{t0:Math.min(t0,t1-36e5),hint:'최근 '+d+'일'};}
-function spark(DT,G,paid){var t1=Date.now(),sp=sparkSpan(DT.concat(G),t1),t0=sp.t0,a=sparkIn(DT,t0),b=sparkIn(G,t0),all=[];a.concat(b).forEach(function(p){all.push(p.amt);});if(paid)all.push(paid);
+function spark(DT,G,paid){var t1=DT.concat(G).reduce(function(m,p){return Math.max(m,p.t);},0)||Date.now(),sp=sparkSpan(DT.concat(G),t1),t0=sp.t0,a=sparkIn(DT,t0),b=sparkIn(G,t0),all=[];a.concat(b).forEach(function(p){all.push(p.amt);});if(paid)all.push(paid);
   if(all.length<2)return '';var lo=Math.min.apply(null,all),hi=Math.max.apply(null,all),pd=Math.max((hi-lo)*.15,hi*.003);lo-=pd;hi+=pd;
-  var x=function(t){return (300*(t-t0)/(t1-t0)).toFixed(1);},y=function(v){return (4+38*(1-(v-lo)/(hi-lo))).toFixed(1);},ln=function(q,c){return q.length>1?'<polyline fill="none" stroke="'+c+'" stroke-width="2" points="'+q.map(function(p){return x(p.t)+','+y(p.amt);}).join(' ')+'"/>':q.length?'<circle cx="'+x(q[0].t)+'" cy="'+y(q[0].amt)+'" r="2.5" fill="'+c+'"/>':'';};
+  var x=function(t){return (300*(t-t0)/(t1-t0)).toFixed(1);},y=function(v){return (4+38*(1-(v-lo)/(hi-lo))).toFixed(1);},ln=function(q,c){return q.length>1||q.length&&q[0].t<t1?'<polyline fill="none" stroke="'+c+'" stroke-width="2" points="'+q.map(function(p){return x(p.t)+','+y(p.amt);}).concat('300.0,'+y(last(q).amt)).join(' ')+'"/>':q.length?'<circle cx="297" cy="'+y(q[0].amt)+'" r="2.5" fill="'+c+'"/>':'';};
   var at={},T=[];[[a,'Duet',DU],[b,'Google','#2563eb']].forEach(function(z){z[0].forEach(function(p){var r=p.was||p;if(!at[p.t]){at[p.t]=[];T.push(p.t);}at[p.t].push([r.t,'<b style="color:'+z[2]+'">'+z[1]+'</b> '+won(r.amt)+'원']);});});T.sort(function(p,q){return p-q;});
   SPK.push({n:T.length,x:function(i){return +x(T[i]);},w:8,left:0,right:300,top:0,bottom:46,hint:sp.hint,html:function(i){var h='',was=0;   // 시각이 같으면 날짜는 한 번, 다르면 기록마다 한 덩이(폰에서 넘치면 덩이째 다음 줄로)
     at[T[i]].forEach(function(r){h+=r[0]===was?' · '+r[1]:(was?'</span> · ':'')+'<span>'+kst(r[0]).slice(5).replace('-','.')+' · '+r[1];was=r[0];});return h+'</span>';}});
