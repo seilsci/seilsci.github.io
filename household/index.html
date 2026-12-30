@@ -233,7 +233,7 @@ details.grp .tx{font-size:12.5px}
 @media (min-width:1000px){.nsd{column-count:2;column-gap:32px}.nsg{break-inside:avoid}.nsl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:32px;align-items:start}}
 .stamp{text-align:center;font-size:10.5px;color:var(--t2);margin-top:6px}
 </style></head>
-<body><div class="wrap hd"><div class="top"><h1>가계부</h1><div class="r"><span id="day" class="asof"></span><a class="lk wd" href="../todo/"><i>✅ </i>할 일</a><a class="lk" href="/stock-score/journal.html"><i>📈 </i>매매일지</a><button class="rf" id="srch" aria-label="검색">🔍</button><button class="rf" id="reload" aria-label="새로 불러오기">↻</button></div></div><div id="made"></div></div>
+<body><div class="wrap hd"><div class="top"><h1>가계부</h1><div class="r"><span id="day" class="asof"></span><a class="lk wd" href="../todo/"><i>✅ </i>할 일</a><a class="lk" href="/stock-score/journal.html?x=1"><i>📈 </i>매매일지</a><button class="rf" id="srch" aria-label="검색">🔍</button><button class="rf" id="reload" aria-label="새로 불러오기">↻</button></div></div><div id="made"></div></div>
 <div class="wrap">
 <div class="tabs" id="tabs"><button data-p="0" class="on">한눈에</button><button data-p="1">가계부</button><button data-p="2">주간</button><button data-p="3">자산표</button><button data-p="4">통장</button><button data-p="5">대출</button><button data-p="6">미래</button><button data-p="7">뉴스킨</button><button data-p="8">컴퓨터</button></div>
 <div id="pend"></div>
@@ -265,7 +265,7 @@ details.grp .tx{font-size:12.5px}
 <div class="modal" id="modal"><div class="sheet"><div class="sh-h"><button class="x" id="mx">✕</button><b id="mt"></b><div class="sh-sum" id="ms"></div><div class="chips" id="mc"></div></div><div class="sh-b" id="mb"></div></div></div>
 <script>
 (function(){
-  var ls=window.localStorage,U=ls.getItem('hh_u'),K=ls.getItem('hh_k'),HB='6791e5de';
+  var ls=window.localStorage,U=ls.getItem('hh_u'),K=ls.getItem('hh_k'),HB='194f6e26';
   function msg(t,btn){var bs='font-size:15px;padding:8px 14px;margin:0 8px 8px 0';
     document.body.insertAdjacentHTML('afterbegin','<div style="font:14px sans-serif;padding:16px;max-width:520px;margin:0 auto">'+t+(btn?'<p>'+(btn>1?'<button id="hhRl" style="'+bs+'">다시 불러오기</button>':'')+'<button id="hhRe" style="'+bs+'">주소·키 다시 입력</button></p>':'')+'</div>');
     var b=document.getElementById('hhRe');if(b)b.onclick=function(){ls.removeItem('hh_u');ls.removeItem('hh_k');location.reload();};

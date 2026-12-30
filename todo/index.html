@@ -103,7 +103,7 @@ function pgFind(o){var S={q:'',ns:30,shown:[]},w=null,tx=null,asked='',tm=0,seq=
 <link rel="preconnect" href="https://script.google.com"><link rel="preconnect" href="https://script.googleusercontent.com">
 <script>/* 처음 열기 자료(tdBoot)를 화면 코드(약 150KB)를 읽기 전에 먼저 요청(2026-12-14, 주식점수 LITE_P·순위컷 __GK와 같음).
    TDA.post = 서버 부르기(공통 pgPost: 1.5초 뒤 두 번 더, once면 한 번만). TDA.B = 판 번호(build.py가 넣음) */
-var TDA={B:'8c8a631a',boot:null,post:function(fn,args,u,k,once,ka){return pgPost(u,k,fn,args,once,null,ka);}};   // 서버 부르기 = 공통 pgPost(tools/pages/common.js)
+var TDA={B:'4fb26f8d',boot:null,post:function(fn,args,u,k,once,ka){return pgPost(u,k,fn,args,once,null,ka);}};   // 서버 부르기 = 공통 pgPost(tools/pages/common.js)
 /* 2026-12-18 시트 나누기: 할 일 탭(TDA.TS 함수)은 '할 일' 웹 앱(td_u·td_k), 가계부 부분(todoHh·검색·예정 줄 확정 등)은 가계부 웹 앱(hh_u·hh_k)에 동시에 물음.
    할 일을 먼저 그리고 가계부 부분은 오는 대로 채움, 가계부 쪽이 실패해도 할 일은 열림. td_u가 없으면 열 때 할 일 주소·키를 물음. */
 TDA.TS={tdBoot:1,todoSave:1,todoDel:1,todoDone:1,todoImport:1,todoOps:1,hcDone:1,ddSave:1,ddDel:1,ddImport:1,prSave:1,prDel:1,prImport:1,prPregSet:1,loveSet:1,dySave:1,dyDel:1,moSave:1,moDel:1,moOrder:1,frSave:1,frDel:1,rpNmSet:1,nvList:2,nvSave:2,nvDel:2};   // 2 = 처음 열기 자료(tdBoot)에 없는 것(네이버 메모)
@@ -868,7 +868,7 @@ function nextStock(){var best=null;   // 다음 주식 매매: '거래일' 규�
   TD.forEach(function(t){if(!t.td)return;var x=nextUndone(t,TODAY);if(x!=null&&(!best||x<best.x))best={x:x,time:t.time};});
   if(!best){var p=ymdP(TODAY),x2=lastTrade(p[0],p[1]);if(x2<TODAY){var mi=p[0]*12+p[1];x2=lastTrade(Math.floor(mi/12),mi%12+1);}best={x:x2,time:''};}
   return best;}
-var JNL='/stock-score/journal.html';   // 매매일지 주소(맨 위 단추와 주식 매매 줄이 같이 씀. 따로 적었더니 한쪽이 없는 파일로 갔음, 2026-12-29)
+var JNL='/stock-score/journal.html?x=1';   // 매매일지 주소(맨 위 단추와 주식 매매 줄이 같이 씀. 따로 적었더니 한쪽이 없는 파일로 갔음, 2026-12-29)
 function stockNote(t,x){var p=ymdP(x),y=p[0],m=p[1],nm=[],z,h;
   if(t.td==='lt'){for(z=x+1;z<=dayOf(y,m,mlen(y,m));z++){h=holOf(z);if(h&&wd(z)%6)nm.push(ymdP(z)[2]+'일 '+h[0]);}}
   else for(z=dayOf(y,m,1);z<x;z++){h=holOf(z);if(h&&wd(z)%6)nm.push(ymdP(z)[2]+'일 '+h[0]);}
