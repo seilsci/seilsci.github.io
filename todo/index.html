@@ -103,7 +103,7 @@ function pgFind(o){var S={q:'',ns:30,shown:[]},w=null,tx=null,asked='',tm=0,seq=
 <link rel="preconnect" href="https://script.google.com"><link rel="preconnect" href="https://script.googleusercontent.com">
 <script>/* 처음 열기 자료(tdBoot)를 화면 코드(약 150KB)를 읽기 전에 먼저 요청(2026-12-14, 주식점수 LITE_P·순위컷 __GK와 같음).
    TDA.post = 서버 부르기(공통 pgPost: 1.5초 뒤 두 번 더, once면 한 번만). TDA.B = 판 번호(build.py가 넣음) */
-var TDA={B:'765a42bb',boot:null,post:function(fn,args,u,k,once,ka){return pgPost(u,k,fn,args,once,null,ka);}};   // 서버 부르기 = 공통 pgPost(tools/pages/common.js)
+var TDA={B:'8c8a631a',boot:null,post:function(fn,args,u,k,once,ka){return pgPost(u,k,fn,args,once,null,ka);}};   // 서버 부르기 = 공통 pgPost(tools/pages/common.js)
 /* 2026-12-18 시트 나누기: 할 일 탭(TDA.TS 함수)은 '할 일' 웹 앱(td_u·td_k), 가계부 부분(todoHh·검색·예정 줄 확정 등)은 가계부 웹 앱(hh_u·hh_k)에 동시에 물음.
    할 일을 먼저 그리고 가계부 부분은 오는 대로 채움, 가계부 쪽이 실패해도 할 일은 열림. td_u가 없으면 열 때 할 일 주소·키를 물음. */
 TDA.TS={tdBoot:1,todoSave:1,todoDel:1,todoDone:1,todoImport:1,todoOps:1,hcDone:1,ddSave:1,ddDel:1,ddImport:1,prSave:1,prDel:1,prImport:1,prPregSet:1,loveSet:1,dySave:1,dyDel:1,moSave:1,moDel:1,moOrder:1,frSave:1,frDel:1,rpNmSet:1,nvList:2,nvSave:2,nvDel:2};   // 2 = 처음 열기 자료(tdBoot)에 없는 것(네이버 메모)
@@ -1000,7 +1000,7 @@ function calLegend(){return '<div class="lg">'+[['st','주식'],['c1','가계부
 function calPicked(x,L){return card(dayKo(x),x===TODAY?'오늘':dl(x),holNote('',holOf(x))+fLines(x)+
   (L.length?L.map(function(o){return itemRow(o,{nodate:1,memo:1,past:o.x<TODAY});}).join(''):'<div class="empty">이 날은 일정이 없어요</div>')+
   '<div class="addb" style="margin:10px 0 0"><button data-act="addon">＋ 이 날에 추가</button></div>',' id="dsel"');}
-function holNote(pre,h){return h?'<div class="holn">'+pre+esc(h[0])+(h[1]?' · 증시 휴장':' · 공휴일(증시 휴장)')+'</div>':'';}   // 공휴일·휴장 알림 줄
+function holNote(pre,h){return h?'<div class="holn">'+FLAG.kr+' '+pre+esc(h[0])+(h[1]?' · 증시 휴장':' · 공휴일(증시 휴장)')+'</div>':'';}   // 한국 공휴일·휴장 알림 줄(국기는 아래 해외 줄과 같게, 2026-12-31 사용자 "한국 국기도 그려야")
 function fLines(x){return (fHol(ymdP(x)[0])[x]||[]).map(function(q){return '<div class="mkl">'+FLAG[q[0]]+' '+CNM[q[0]]+' 증시 휴장 · '+esc(q[1])+'</div>';}).join('');}   // 그 날의 해외 증시 휴장 알림 줄
 function drawAll(){var L=allRows(),near=HH.loan.filter(function(l){return parseD(l[0])>=TODAY-40;}),live=HH.fixed.filter(function(f){return !fxEnded(f)&&!(f[5]>nowYm());});
   return '<div class="addb"><button data-act="addtd">＋ 할 일 추가</button></div>'+
