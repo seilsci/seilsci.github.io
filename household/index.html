@@ -265,7 +265,7 @@ details.grp .tx{font-size:12.5px}
 <div class="modal" id="modal"><div class="sheet"><div class="sh-h"><button class="x" id="mx">✕</button><b id="mt"></b><div class="sh-sum" id="ms"></div><div class="chips" id="mc"></div></div><div class="sh-b" id="mb"></div></div></div>
 <script>
 (function(){
-  var ls=window.localStorage,U=ls.getItem('hh_u'),K=ls.getItem('hh_k'),HB='7ceab722';
+  var ls=window.localStorage,U=ls.getItem('hh_u'),K=ls.getItem('hh_k'),HB='7266a8a7';
   function msg(t,btn){var bs='font-size:15px;padding:8px 14px;margin:0 8px 8px 0';
     document.body.insertAdjacentHTML('afterbegin','<div style="font:14px sans-serif;padding:16px;max-width:520px;margin:0 auto">'+t+(btn?'<p>'+(btn>1?'<button id="hhRl" style="'+bs+'">다시 불러오기</button>':'')+'<button id="hhRe" style="'+bs+'">주소·키 다시 입력</button></p>':'')+'</div>');
     var b=document.getElementById('hhRe');if(b)b.onclick=function(){ls.removeItem('hh_u');ls.removeItem('hh_k');location.reload();};
@@ -624,7 +624,9 @@ function diagHtml(am,ap,both){   // 차이가 있는 달: 자산 항목별 증�
     '<div style="margin-top:8px"><button class="fixBtn" style="font-size:12px;border:0;border-radius:12px;padding:6px 11px;background:var(--grid);color:var(--t1)">📄 엑셀 보정 파일 적용</button>'+
     '<div class="note">옛 엑셀을 옮길 때 짐작한 결제·날짜를 엑셀 가계부에 맞추는 파일(2016~2026-11)을 고르면, 미리보기 뒤 한 번에 고쳐요.</div></div></details>';}
 function noCar(o){var t=0;for(var k in o)if(k.indexOf('자동차')!==0)t+=o[k];return t;}   // 자동차를 뺀 합
-function stkPut(ym){var v=null;D.ma.forEach(function(r){if(r[0]===ym&&r[1]==='주식'&&typeof r[3]==='number')v=r[3];});return v;}   // 그 달 '주식' 줄까지 주식에 넣은 돈의 합(산 돈 − 판 돈, 안 적혔으면 null)
+function stkRow(ym){var v=null;D.ma.forEach(function(r){if(r[0]===ym&&r[1]==='주식')v=r;});return v;}   // 그 달 '주식' 줄 [달, '주식', 금액, 넣은 돈, 원금, 평가 기준 날]
+function stkSub(ym){var r=stkRow(ym);return !r||typeof r[4]!=='number'?'':'투자원금 '+won(r[4])+'<br>평가수익 '+won(r[2]-r[4])+(r[5]?'<br>'+Number(r[5].slice(5,7))+'/'+Number(r[5].slice(8))+' 종가 '+(ym<D.now?'마감':'기준'):'');}
+function stkPut(ym){var r=stkRow(ym);return r&&typeof r[3]==='number'?r[3]:null;}   // 그 달 '주식' 줄까지 주식에 넣은 돈의 합(산 돈 − 판 돈, 안 적혔으면 null)
 function stkDay(ym){var m=String(D.diag||'').match(/종가 (\d{4}-\d{2}-\d{2})/);if(m&&m[1].slice(0,7)===ym)return m[1];
   var y=+ym.slice(0,4),mo=+ym.slice(5),d=new Date(Date.UTC(y,mo,0)),t0=today(),off=['01-01','03-01','05-01','05-05','06-06','08-15','10-03','10-09','12-25','12-31'];
   if(ym===t0.slice(0,7))d=new Date(t0+'T00:00:00Z');   // 이번 달인데 종가 날짜를 못 받았으면 오늘까지의 마지막 거래일
@@ -700,7 +702,7 @@ function p1Sheet(C){var ym=C.ym,HC=hhCalc(ym,C.both),n=HC.L.length-1,gray=functi
 function p1SheetDet(d){return d.t?txRow(d.t,true):kvRow((d.sub?'└ ':'')+esc(d[1]),won(d[2]),{css:'font-size:'+(d.sub?'12px;color:var(--t2);padding-left:10px':'13px')});}   // 가계부 표의 줄을 눌렀을 때 나오는 줄
 function p1Assets(C){var ym=C.ym,a=C.am,ks=Object.keys(a).sort(function(p,q){return Math.abs(a[q])-Math.abs(a[p]);}),tot=sumO(a),y=Number(ym.slice(0,4)),diff=function(old){return old?won(tot-old):'-';};
   return '<div class="card"><h2>'+Number(ym.slice(5))+'월 기준 총자산</h2><p class="cap">월말 자산 탭 · 누르면 금액을 고칠 수 있어요</p>'+
-    ks.map(function(k){return kvRow(esc(k),won(a[k]),{at:' data-k="'+esc(k)+'"'});}).join('')+
+    ks.map(function(k){return kvRow(esc(k),won(a[k]),{at:' data-k="'+esc(k)+'"',sm:k==='주식'?stkSub(ym):''});}).join('')+
     (ks.length?kvRow('합계',won(tot),{cls:'sum'})+kvRow('지난달 대비',diff(sumO(C.ap)))+kvRow((y-1)+'/12/31 대비',diff(sumO(maOf((y-1)+'-12'))))+p1Year(ym)
       :'')+'</div>';}
 function p1Year(ym){var h='<div class="kv sec"><span>올해 달마다 (괄호 = 지난달 대비)</span></div>';
@@ -1489,11 +1491,22 @@ function itemPop(title,sub,item,val,ask,go,bad){
   cursor(item?'aVal':'aItem');
 }
 function openAsset(ym,item){if(item==='구리수철'||item==='구리이화'){openGuri();return;}
-  var orig=D.ma.filter(function(r){return r[0]===ym;}),go=function(it,val){
+  var orig=D.ma.filter(function(r){return r[0]===ym;}),stk=item==='주식'&&stkRow(ym),go=function(it,val,cost){
     var rows=orig.filter(function(r){return r[1]!==item;}).map(function(r){return r.slice();});
-    if(val!==null){var base=null;orig.forEach(function(r){if(r[1]===item)base=r;});var c=base?base.slice():[ym,it,0];c[0]=ym;c[1]=it;c[2]=val;rows.push(c);}
-    saveNow({show:function(){setMa(ym,rows);redraw();},key:'ma'+ym,fn:'homeAssetSave',args:[ym,it,val,val===null?'':item],undo:function(){setMa(ym,orig);if(DRAW[PAGE])DRAW[PAGE]();},ok:function(r,last){if(last){setMa(ym,r);if(DRAW[PAGE])DRAW[PAGE]();}}});};
+    if(val!==null){var base=null;orig.forEach(function(r){if(r[1]===item)base=r;});var c=base?base.slice():[ym,it,0];c[0]=ym;c[1]=it;c[2]=val;if(cost!==undefined&&it==='주식'){if(typeof c[3]==='number')c[3]+=cost-c[4];c[4]=cost;c.length=5;}rows.push(c);}
+    saveNow({show:function(){setMa(ym,rows);redraw();},key:'ma'+ym,fn:'homeAssetSave',args:[ym,it,val,val===null?'':item].concat(cost===undefined?[]:[cost]),undo:function(){setMa(ym,orig);if(DRAW[PAGE])DRAW[PAGE]();},ok:function(r,last){if(last){setMa(ym,r);if(DRAW[PAGE])DRAW[PAGE]();}}});};
+  if(stk&&typeof stk[4]==='number'){stockPop(ym,stk,go);return;}
   itemPop(Number(ym.slice(5))+'월 자산 고치기','월말 자산 탭 · '+ym+' · 부채(대출)는 − 금액',item,maOf(ym)[item],ym+' '+item+' 항목을 지울까요?',go);
+}
+function stockPop(ym,r,go){var day=r[5]?' · '+r[5]+' 종가 기준':'';
+  openPop(Number(ym.slice(5))+'월 주식 고치기');$('ms').textContent='월말 자산 탭 · '+ym+day;
+  $('mb').innerHTML='<div class="fm"><label>투자원금</label><input class="amt" id="aCost" inputmode="numeric" value="'+pgNum(r[4])+'"><label>평가수익 (손실은 −)</label><input class="amt" id="aGain" value="'+pgNum(r[2]-r[4])+'">'+
+    '<div class="kv sum"><span>현재가치 = 투자원금 + 평가수익</span><span class="a" id="aSum"></span></div><div class="note">투자원금을 고친 만큼은 주식변동에 안 들어가요. 손으로 고치면 그 달은 더는 저절로 안 바뀌어요.</div>'+
+    '<div class="btns"><button class="b-cancel" id="bCancel">닫기</button><button class="b-del" id="bDel">삭제</button><button class="b-save" id="bSave">저장</button></div><div class="msg" id="fMsg"></div></div>';
+  var c=$('aCost'),g=$('aGain'),num=function(e){return pgAmt(e.value);},draw=function(){var v=num(c)+num(g);$('aSum').textContent=isFinite(v)?pgNum(v):'—';};
+  [c,g].forEach(function(e){commaIn(e);e.oninput=draw;});draw();$('bCancel').onclick=closePop;
+  $('bSave').onclick=function(){var a=num(c),b=num(g);if(!isFinite(a)||!isFinite(b)){msg('원금과 평가수익을 적어 주세요.');return;}go('주식',a+b,a);};
+  $('bDel').onclick=function(){if(confirm(ym+' 주식 항목을 지울까요?'))go('주식',null);};cursor('aCost');
 }
 function openGoods(ym,item){var was=D.goodsBy,list=goodsOf(ym),cur=null;list.forEach(function(r){if(!cur&&r[0]===item)cur=r;});
   var put=function(rows){D.goodsBy=Object.assign({},D.goodsBy);D.goodsBy[ym]=rows;redraw();},go=function(it,val){
