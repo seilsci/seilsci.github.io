@@ -193,7 +193,8 @@ details.grp .tx{font-size:12.5px}
 .tw{overflow-x:auto;margin:0 -13px;padding:0 13px}.tb{border-collapse:collapse;font-size:11.5px;white-space:nowrap;font-variant-numeric:tabular-nums}
 .tb th,.tb td{padding:5px 7px;text-align:right;border-bottom:1px solid var(--grid)}.tb th{font-size:10.5px;color:var(--t2);font-weight:600;position:sticky;top:0;background:var(--s)}
 .tb td:first-child,.tb th:first-child{position:sticky;left:0;background:var(--s);text-align:left;font-weight:600}.tb .ng{color:var(--neg)}.tb tr.tot td{font-weight:700;border-top:2px solid var(--t1)}.tb.ctr{margin:0 auto}.tb.ctr th,.tb.ctr td,.tb.ctr td:first-child,.tb.ctr th:first-child{text-align:center}.tb tr.avg td{color:var(--t2);font-weight:600}.tb tr.avg .ng{color:var(--neg)}
-.acc{border-bottom:1px solid var(--grid);padding:8px 0;display:grid;grid-template-columns:1fr auto;align-items:baseline;line-height:20px;gap:1px 8px}.acc b{font-size:13.5px}.acc .a{text-align:right;font-weight:700;font-size:13.5px}.acc small{line-height:17px;letter-spacing:-.4px;font-size:11px;color:var(--t2)}.acc .dd{text-align:right}.acc .soon{color:var(--c2);font-weight:700}
+.accs{display:grid;grid-template-columns:repeat(6,auto);justify-content:space-between;column-gap:5px}.acc{grid-column:1/-1;border-bottom:1px solid var(--grid);padding:8px 0;display:grid;grid-template-columns:subgrid;align-items:baseline;line-height:20px;row-gap:1px}.acc b{grid-column:1/4}.acc .a{grid-column:4/7}.acc small{grid-column:1/-1;word-break:keep-all;font-variant-numeric:tabular-nums}.acc .c1{grid-column:1}.acc .c2{grid-column:2}.acc .c3{grid-column:3}.acc .c4{grid-column:4}.acc .c5{grid-column:5}.acc .c6{grid-column:6}.acc .cw{grid-column:5/7}   /* 통장: 연·세후·이자·지급·만기·D-가 통장마다 같은 자리에서 시작(2027-01-01 사용자). 폰은 통장들이 여섯 칸을 같이 씀, PC는 칸 비율이 같음 */
+.acc b{font-size:13.5px}.acc .a{text-align:right;font-weight:700;font-size:13.5px}.acc small{line-height:17px;letter-spacing:-.4px;font-size:11px;color:var(--t2)}.acc .soon{color:var(--c2);font-weight:700}
 @media (min-width:1000px){
  .wrap{max-width:1516px;padding:0 28px 30px}.wrap.hd{max-width:none;padding:18px 28px 0}   /* 맨 위 줄은 할 일과 같은 자리(창 끝에서 28px, 2026-12-29 사용자 "오른쪽 위 위치를 맞춰줘"), 본문은 넓은 창에서 가운데 */
  #p0.wide{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}#p0.wide>div>.card:first-child{margin-top:0!important}
@@ -201,7 +202,7 @@ details.grp .tx{font-size:12.5px}
  .cols3{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}.cols3>div{min-width:0}   /* PC도 같은 너비 2단(통장·대출·미래 등, 2026-12-14 사용자) */.cols3>div>.card{margin-bottom:12px}
  #p2 .body>.card{margin:10px 0 0}   /* 주간: 모바일처럼 위아래로, 주 카드만 같은 너비 2개씩(.wkg) */
  #p1 .mon,#p2 .mon{max-width:560px;margin-left:auto;margin-right:auto}
- .accs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:24px}
+ .accs{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:24px}.acc{grid-column:auto;grid-template-columns:3.6fr 5.6fr 5.6fr 4fr 7.5fr 3.8fr;column-gap:5px}
  .tabs{justify-content:center}
  .chips.yc{display:flex;flex-wrap:wrap;justify-content:center}   /* PC는 연도를 한 줄로(모자라면 두 줄, 2026-12-14 사용자) */
  #p3 .tb{margin:0 auto}#p3 .card{text-align:center}   /* 자산표 가운데 */
@@ -270,7 +271,7 @@ details.grp .tx{font-size:12.5px}
 <div class="modal" id="modal"><div class="sheet"><div class="sh-h"><button class="x" id="mx">✕</button><b id="mt"></b><div class="sh-sum" id="ms"></div><div class="chips" id="mc"></div></div><div class="sh-b" id="mb"></div></div></div>
 <script>
 (function(){
-  var ls=window.localStorage,U=ls.getItem('hh_u'),K=ls.getItem('hh_k'),HB='27bcb48b';
+  var ls=window.localStorage,U=ls.getItem('hh_u'),K=ls.getItem('hh_k'),HB='ad5a52b0';
   function msg(t,btn){var bs='font-size:15px;padding:8px 14px;margin:0 8px 8px 0';
     document.body.insertAdjacentHTML('afterbegin','<div style="font:14px sans-serif;padding:16px;max-width:520px;margin:0 auto">'+t+(btn?'<p>'+(btn>1?'<button id="hhRl" style="'+bs+'">다시 불러오기</button>':'')+'<button id="hhRe" style="'+bs+'">주소·키 다시 입력</button></p>':'')+'</div>');
     var b=document.getElementById('hhRe');if(b)b.onclick=function(){ls.removeItem('hh_u');ls.removeItem('hh_k');location.reload();};
@@ -826,9 +827,11 @@ function drawP4(){var el=$('p4'),A=D.accounts||{head:[],rows:[]},H=A.head;
   live.sort(function(a,b){var ca=isCash(a),cb=isCash(b);if(ca!==cb)return ca?-1:1;if(ca)return g(b,'m')-g(a,'m');var x=dday(a),y=dday(b);if(isOpen(a[0])!==isOpen(b[0]))return isOpen(a[0])?1:-1;if(x===null&&y===null)return g(b,'m')-g(a,'m');if(x===null)return 1;if(y===null)return -1;return x-y;});
   var tot=0,ty=0,tc=0,tsv=0;live.forEach(function(r){if(yen(r))ty+=g(r,'m');else{tot+=g(r,'m');if(isCash(r))tc+=g(r,'m');else if(dday(r)!==null)tsv+=g(r,'m');}});
   var card=function(r){var dd=dday(r),mat=String(g(r,'mat')||''),rate=g(r,'r');if(typeof rate!=='number'||rate>30||yen(r))rate='';
-    var sub=[rate!==''&&rate!==null?('연 '+rate+'%'+(typeof g(r,'re')==='number'?' (세후 '+(+Number(g(r,'re')).toFixed(2))+'%)':'')):'',g(r,'it')!==''&&g(r,'it')!==null?'이자 '+won(g(r,'it')):'',g(r,'lim')!==''?'한도 '+esc(g(r,'lim')):'',g(r,'pay')!==''?'지급 '+esc(g(r,'pay')):''].filter(function(x){return x;}).join(' · ');
+    var has=function(v){return v!==''&&v!==null&&v!==undefined;},soon=dd!==null&&dd<=90&&!isOpen(r[0])?' soon':'',cell=function(c,t){return t?'<small class="c'+c+'">'+t+'</small>':'';};   // cell = 정해진 칸(c1~c6)에 넣음 → 통장이 달라도 같은 자리에서 시작
     return '<div class="acc" data-a="'+r[H.length]+'"><b>'+esc(r[0])+' <span style="font-weight:400;color:var(--t2);font-size:12px">'+esc(g(r,'b'))+'</span></b><span class="a">'+(typeof g(r,'m')==='number'?signed((yen(r)?'¥':'')+won(g(r,'m'))):esc(g(r,'m')))+'</span>'+
-      '<small>'+sub+'</small><small class="dd'+(dd!==null&&dd<=90&&!isOpen(r[0])?' soon':'')+'">'+(dd!==null&&isOpen(r[0])?'계속 · 최소 기간 '+mat:dd!==null?('만기 '+mat+' · '+(dd>=0?'D-'+dd:'지남')):esc(mat))+'</small></div>';};
+      cell(1,has(rate)?'연 '+rate+'%':'')+cell(2,has(rate)&&typeof g(r,'re')==='number'?'(세후 '+(+Number(g(r,'re')).toFixed(2))+'%)':'')+cell(3,has(g(r,'it'))?'이자 '+won(g(r,'it')):'')+
+      cell(4,[has(g(r,'lim'))?'한도 '+esc(g(r,'lim')):'',has(g(r,'pay'))?'지급 '+esc(g(r,'pay')):''].filter(function(x){return x;}).join(' '))+
+      (dd===null||isOpen(r[0])?cell('w dd',dd===null?esc(mat):'계속 · 최소 기간 '+mat):cell('5 dd'+soon,'만기 '+mat)+cell('6 dd'+soon,dd>=0?'D-'+dd:'지남'))+'</div>';};
   var h='<div class="card"><h2>통장</h2><p class="cap">자산·부채 탭 · 수시입출금 먼저, 그다음 만기 가까운 순 · 90일 안은 주황 · 누르면 고치거나 지울 수 있어요</p><div class="addb"><button id="savMv">정기적금 이체</button><button id="addAcc">＋ 통장 추가</button></div>'+'<div class="accs">'+live.map(card).join('')+'</div>'+kvRow('수시입출금 합계',won(tc))+kvRow('적금 합계 (만기 있는 통장)',won(tsv))+kvRow('합계 (원화)',won(tot),{cls:'sum'})+(ty?kvRow('엔화 통장(유초) 합계','¥'+won(ty)):'')+'<div class="note">부모님·아이 통장은 합계에서 빼요. 수시입출금 합계·적금 합계는 월말 자산의 가장 최근 달 수시입출금·정기예금에 자동으로 들어가요.</div></div>';
   if(!H.length)h='<div class="card"><div class="note">자산·부채 탭을 읽지 못했어요.</div></div>';
   h+='<div class="card"><h2>현금</h2><p class="cap">계좌가 아닌 지갑 · 엔화는 원화로 바꾸지 않고 엔끼리만 계산 · 누르면 잔액을 고쳐요(환전해서 넣었을 때)</p><div class="accs"><div class="acc" id="jpyW"><b>엔화 현금 <span style="font-weight:400;color:var(--t2);font-size:12px">지갑</span></b><span class="a">'+signed('¥'+won(jpyW()))+'</span><small>엔화 지출은 저장할 때 자동으로 빠져요</small></div><div class="acc" id="usdW"><b>달러 현금 <span style="font-weight:400;color:var(--t2);font-size:12px">지갑</span></b><span class="a">'+signed('$'+pgNum(jpyD().usd||0))+'</span><small>잔액만 적어 둬요(지출 기록 없음)</small></div></div></div>';   // 엔화 통장 합계 바로 아래(2026-12-23 사용자)
