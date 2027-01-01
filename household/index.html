@@ -265,7 +265,7 @@ details.grp .tx{font-size:12.5px}
 <div class="modal" id="modal"><div class="sheet"><div class="sh-h"><button class="x" id="mx">✕</button><b id="mt"></b><div class="sh-sum" id="ms"></div><div class="chips" id="mc"></div></div><div class="sh-b" id="mb"></div></div></div>
 <script>
 (function(){
-  var ls=window.localStorage,U=ls.getItem('hh_u'),K=ls.getItem('hh_k'),HB='7266a8a7';
+  var ls=window.localStorage,U=ls.getItem('hh_u'),K=ls.getItem('hh_k'),HB='6bf5999e';
   function msg(t,btn){var bs='font-size:15px;padding:8px 14px;margin:0 8px 8px 0';
     document.body.insertAdjacentHTML('afterbegin','<div style="font:14px sans-serif;padding:16px;max-width:520px;margin:0 auto">'+t+(btn?'<p>'+(btn>1?'<button id="hhRl" style="'+bs+'">다시 불러오기</button>':'')+'<button id="hhRe" style="'+bs+'">주소·키 다시 입력</button></p>':'')+'</div>');
     var b=document.getElementById('hhRe');if(b)b.onclick=function(){ls.removeItem('hh_u');ls.removeItem('hh_k');location.reload();};
@@ -1556,7 +1556,7 @@ function drawP5(){var el=$('p5');
     '<div class="addb" style="margin:10px 0 0"><button id="lnNext">＋ 이번 회차 상환 입력</button></div></div>';}
   h+='</div><div><div class="card"><h2>회차</h2><p class="cap">누르면 세로를 고치거나 지울 수 있어요(지우기는 마지막 회차만) · 최근 순</p>';
   done.slice().reverse().forEach(function(x){h+='<div class="tx" data-ln="'+x[0]+'"><span><span style="color:var(--t3)">'+x[1].slice(2).replace(/-/g,'/')+'</span> 세로 '+esc(x[3])+' · 잔액 '+won(x[4]||0)+'</span><span class="a">'+won(x[9])+'</span>'+
-    '<small>원금 '+won(x[5])+' · 이자 '+(typeof x[6]==='number'?won(x[6]):'-')+(x[7]?' · 수수료 '+won(x[7]):'')+(x[8]?' · 선상환차 '+won(x[8]):'')+' · '+esc(x[10])+' 반영</small></div>';});
+    '<small>원금 '+won(x[5])+' · 이자 '+(typeof x[6]==='number'?won(x[6]):'-')+(x[7]?' · 수수료 '+won(x[7]):'')+(x[8]?' · 선상환차 '+won(x[8]):'')+' · '+esc(x[10])+' 반영'+(x[11]&&x[11]!==LNNO?' · '+esc(x[11]):'')+'</small></div>';});
   h+='</div></div><div><div class="card"><h2>변동 금리</h2><p class="cap">적용일마다 실제 금리를 적어 주세요 · 비어 있으면 직전 금리로 계산 · 누르면 입력</p>';
   var soon=String(Number(today.slice(0,4))+1)+today.slice(4),later='';
   LN.rates.forEach(function(q){var on=typeof q[2]==='number',past=q[1]<=today;
@@ -1570,18 +1570,22 @@ function drawP5(){var el=$('p5');
   var nb=el.querySelector('#lnNext');if(nb)nb.onclick=function(){openLoan(next[0]);};
 }
 function loanBg(set,local){var snap=JSON.stringify(LN);
-  saveNow({show:function(){local();drawP5();},key:'loan',fn:'homeLoanSet',args:[set],undo:function(){LN=JSON.parse(snap);drawP5();},ok:function(r,last){if(!last)return;LN=r;for(var ym in (r.ma||{}))setMa(ym,r.ma[ym]);TXC={};TXV++;if(PAGE==='5')drawP5();}});}
-function lnForm(title,sub,label,val,hint,canDel,onSave,onDel){openPop(title);$('ms').textContent=sub;
-  $('mb').innerHTML='<div class="fm"><label>'+label+'</label><input class="amt" id="lnV" inputmode="decimal" value="'+esc(val)+'"><div class="hint" id="lnH">'+hint+'</div>'+
+  saveNow({show:function(){local();drawP5();},key:'loan',fn:'homeLoanSet',args:[set],undo:function(){LN=JSON.parse(snap);drawP5();},ok:function(r,last){if(!last)return;LN=r;accsApply(r);for(var ym in (r.ma||{}))setMa(ym,r.ma[ym]);TXC={};TXV++;if(PAGE==='5')drawP5();}});}
+function lnForm(title,sub,label,val,hint,canDel,onSave,onDel,more){openPop(title);$('ms').textContent=sub;
+  $('mb').innerHTML='<div class="fm"><label>'+label+'</label><input class="amt" id="lnV" inputmode="decimal" value="'+esc(val)+'"><div class="hint" id="lnH">'+hint+'</div>'+(more||'')+
     '<div class="btns"><button class="b-cancel" id="bCancel">닫기</button>'+(canDel?'<button class="b-del" id="bDel">지우기</button>':'')+'<button class="b-save" id="bSave">저장</button></div><div class="msg" id="fMsg"></div></div>';
   $('bCancel').onclick=closePop;$('bSave').onclick=function(){busy('bSave','계산 중…');onSave($('lnV').value.trim());};
   if(canDel)$('bDel').onclick=function(){busy('bDel','…');onDel();};
   cursor('lnV');}
+var LNNO='안 뺌';
+function lnAccOf(x,has){return x[11]||(!has||x[10]>=D.now?accDef():'')||LNNO;}
+function lnAccHtml(x,has){return '<label>어느 통장에서 뺄까요 (원금 + 이자)</label><div class="pick" id="lnAcc">'+pickB(accNames(cashAccs()).concat(LNNO),lnAccOf(x,has))+'</div>';}
 function openLoan(rn){var R=LN.rows,i=R.findIndex(function(x){return x[0]===rn;}),x=R[i],p=R[i-1],isLast=!R[i+1]||R[i+1][3]===''||R[i+1][3]===null,has=x[3]!==''&&x[3]!==null;
   lnForm(x[1]+' 회차',('남은 '+x[2]+'개월 · 앞 회차 잔액 '+won(p[4]||0)+' · 세로 '+esc(p[3])),'세로 (원금 단위, 만원)',has?x[3]:p[3],
     '잔액 = 남은 개월 × 세로 × 1만원 (예: 88 → '+won(x[2]*88*1e4)+')<br>세로를 줄이면 그만큼 더 갚은 것(중도상환)으로 계산해요.',has&&isLast,
-    function(v){loanBg({row:rn,col:'C',val:v},function(){var c=Number(v);x[3]=v;if(c>0){x[4]=x[2]*c*1e4;x[5]=Math.max(0,(p[4]||0)-x[4]);}},'저장했어요 — 원금·이자는 계산되는 대로 바뀌어요');},
-    function(){if(!confirm(x[1]+' 회차 입력을 지울까요?')){busy('bDel');return;}loanBg({row:rn,col:'C',val:''},function(){x[3]='';},'지웠어요');});
+    function(v){var b=$('lnAcc').querySelector('button.on'),acc=b?b.dataset.v:LNNO;loanBg({row:rn,col:'C',val:v,acc:acc===LNNO?'':acc},function(){var c=Number(v);x[3]=v;x[11]=acc;if(c>0){x[4]=x[2]*c*1e4;x[5]=Math.max(0,(p[4]||0)-x[4]);}},'저장했어요 — 원금·이자는 계산되는 대로 바뀌어요');},
+    function(){if(!confirm(x[1]+' 회차 입력을 지울까요?')){busy('bDel');return;}loanBg({row:rn,col:'C',val:''},function(){x[3]='';x[11]='';},'지웠어요');},lnAccHtml(x,has));
+  pickOn('lnAcc',function(){});
   var inp=$('lnV'),hh=$('lnH'),base=hh.innerHTML;
   inp.oninput=function(){var c=Number(inp.value);hh.innerHTML=c>0?('잔액 '+won(x[2]*c*1e4)+' · 원금 약 '+won(Math.max(0,(p[4]||0)-x[2]*c*1e4))):base;};inp.oninput();}
 function openRate(rn){var q=LN.rates.filter(function(z){return z[0]===rn;})[0];
