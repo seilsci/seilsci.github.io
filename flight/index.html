@@ -53,7 +53,7 @@ function pgChartOut(){if(pgChart.out)return;pgChart.out=1;
 <meta name="robots" content="noindex,nofollow,noarchive"><title>항공권</title><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="icon" href="icon-192.png" sizes="192x192"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://script.google.com"><link rel="preconnect" href="https://script.googleusercontent.com">
 <script>
-var FL={T0:0,boot:null,B:'d30873bf',post:function(fn,args,u,k,ka){return pgPost(u,k,fn,args,false,null,ka);}};
+var FL={T0:0,boot:null,B:'3a4491cf',post:function(fn,args,u,k,ka){return pgPost(u,k,fn,args,false,null,ka);}};
 (function(){try{var u=localStorage.getItem('fl_u'),k=localStorage.getItem('fl_k');if(u&&k){FL.T0=performance.now();FL.boot=FL.post('flightBoot',[],u,k);FL.boot.catch(function(){});}}catch(e){}})();
 </script>
 <style>
@@ -99,7 +99,7 @@ a{color:var(--c1)}
 .btn.go{background:var(--c1);color:#fff;font-weight:700}
 .tgrid{display:grid;grid-template-columns:minmax(0,1fr);gap:0 12px}@media (min-width:760px){.tgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 .air{color:var(--t2);font-weight:600}.tc{container-type:inline-size;cursor:pointer;display:flex;flex-direction:column}.tc>.pr{margin-bottom:10px}.tc>.tb{margin-top:auto;display:flex;gap:6px;align-items:stretch}.tb .btn.wide{flex:1;margin:10px 0 0}.btn.del{margin:10px 0 0;padding:11px 12px;font-size:14px;color:#c0392b}.tt{display:flex;justify-content:space-between;align-items:center;gap:8px}.tt b{font-size:18px}.leg{font-size:13.5px;margin-top:6px;line-height:1.45}@media (max-width:759px){.tc .tt b{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.leg{font-size:min(13.5px,3.6cqi);letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}   /* 폰(한 단): 편 한 줄. 3.6cqi에서 시작해 fitLeg가 이 기기 글꼴로 넘치지 않는 가장 큰 크기로 맞춤(2026-12-16) */
-.pr{border-top:1px solid var(--grid);margin-top:10px;padding-top:8px}.pr .row{align-items:baseline}.spk{height:46px;margin-top:4px}.spb{min-height:1.5em;margin-top:2px}.spb span{display:inline-block;vertical-align:top;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.btn.wide{display:block;width:100%;margin:10px 0 0;padding:11px;font-size:14px}
+.pr{border-top:1px solid var(--grid);margin-top:10px;padding-top:8px}.pr .row{align-items:baseline;white-space:nowrap;font-size:min(1em,4.64cqw)}.pr .row>b{font-size:min(17px,4.93cqw)}.pr .row>b.du{font-size:min(22px,6.38cqw)}/* 좁은 폰에서 '원'만 아랫줄로 가던 것 → 카드 폭에 맞춰 줄임(폭 412부터는 그대로, 2026-12-30 Duet) */@media (min-width:760px) and (max-width:999px){.pr .row{flex-wrap:wrap;font-size:1em}.pr .row>b{font-size:17px;margin-left:auto}.pr .row>b.du{font-size:22px}}/* 두 칸이라 좁은 폭: 글씨를 줄이지 않고 금액을 아랫줄 오른쪽에 *//* 그래프를 누르거나 길게 눌러도 카드가 파랗게 되거나 글자가 골라지지 않게(2026-12-30 사용자 "누를때 이렇게 안되게") */.tc{-webkit-tap-highlight-color:transparent}.spw,.cdl,.dots{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.spk{height:46px;margin-top:4px}.spb{min-height:1.5em;line-height:1.5;margin-top:2px}.spb.b2{min-height:3em}@container (min-width:420px){.spb.b2{min-height:1.5em}}/* 한 줄에 다 들어가는 넓은 카드는 한 줄 자리만 *//* Duet·Google이 함께 있는 카드는 글이 두 줄이 될 때가 있어 미리 두 줄 자리(누를 때마다 카드 길이가 바뀌었음, 2026-12-30 Duet) */.spb span{display:inline-block;vertical-align:top;max-width:100%}/* 좁은 폰에서는 잘리지 않고 다음 줄로 */.btn.wide{display:block;width:100%;margin:10px 0 0;padding:11px;font-size:14px}
 </style></head><body><div class="wrap" id="app"><div class="sub">불러오는 중…</div></div>
 <script>
 var LS=window.localStorage,U=LS.getItem('fl_u'),K=LS.getItem('fl_k'),app=document.getElementById('app');
@@ -296,15 +296,17 @@ function render(){
   app.innerHTML=headHtml(X)+msgHtml()+'<div class="cols"><div>'+nowCard(X)+'<div class="card">'+viewChips()+G.svg+'<div id="gbox"></div>'+(G.foot||'')+'</div></div><div>'+(X.main?logCard(X):'')+recentCard(X)+'</div></div>'+footHtml();
   fitLeg();if(G.pick){G.pick.box=document.getElementById('gbox');pgChart(G.pick.box.previousElementSibling,G.pick);}   // 그래프 고르기 = 공통 pgChart(띠와 상자만 바뀜, 화면을 다시 안 그림)
 }
-function sparkIn(P,t0){var i=0;while(i<P.length&&P[i].t<t0)i++;var q=P.slice(i);if(i>0&&q.length){var p0=P[i-1],p1=q[0];q.unshift({t:t0,amt:p0.amt+(p1.amt-p0.amt)*(t0-p0.t)/(p1.t-p0.t),was:p0});}return q;}
+function sparkIn(P,t0){var i=0;while(i<P.length&&P[i].t<t0)i++;var q=P.slice(i);if(i>0){var p0=P[i-1],p1=q[0];q.unshift({t:t0,amt:p1?p0.amt+(p1.amt-p0.amt)*(t0-p0.t)/(p1.t-p0.t):p0.amt,was:p0});}return q;}
 var SPK=[];
-function spark(DT,G,paid){var t1=Date.now(),t0=t1-3*864e5,a=sparkIn(DT,t0),b=sparkIn(G,t0),all=[];a.concat(b).forEach(function(p){all.push(p.amt);});if(paid)all.push(paid);
+function sparkSpan(P,t1){var t0=P.reduce(function(m,p){return Math.min(m,p.t);},t1),d=Math.max(1,Math.ceil((t1-t0)/864e5));return d>=30?{t0:Math.max(t0,t1-30*864e5),hint:'최근 1달'}:{t0:Math.min(t0,t1-36e5),hint:'최근 '+d+'일'};}
+function spark(DT,G,paid){var t1=DT.concat(G).reduce(function(m,p){return Math.max(m,p.t);},0)||Date.now(),sp=sparkSpan(DT.concat(G),t1),t0=sp.t0,a=sparkIn(DT,t0),b=sparkIn(G,t0),all=[];a.concat(b).forEach(function(p){all.push(p.amt);});if(paid)all.push(paid);
   if(all.length<2)return '';var lo=Math.min.apply(null,all),hi=Math.max.apply(null,all),pd=Math.max((hi-lo)*.15,hi*.003);lo-=pd;hi+=pd;
-  var x=function(t){return (300*(t-t0)/(t1-t0)).toFixed(1);},y=function(v){return (4+38*(1-(v-lo)/(hi-lo))).toFixed(1);},ln=function(q,c){return q.length>1?'<polyline fill="none" stroke="'+c+'" stroke-width="2" points="'+q.map(function(p){return x(p.t)+','+y(p.amt);}).join(' ')+'"/>':q.length?'<circle cx="'+x(q[0].t)+'" cy="'+y(q[0].amt)+'" r="2.5" fill="'+c+'"/>':'';};
+  var x=function(t){return (300*(t-t0)/(t1-t0)).toFixed(1);},y=function(v){return (4+38*(1-(v-lo)/(hi-lo))).toFixed(1);},ln=function(q,c){return q.length>1||q.length&&q[0].t<t1?'<polyline fill="none" stroke="'+c+'" stroke-width="2" points="'+q.map(function(p){return x(p.t)+','+y(p.amt);}).concat('300.0,'+y(last(q).amt)).join(' ')+'"/>':q.length?'<circle cx="297" cy="'+y(q[0].amt)+'" r="2.5" fill="'+c+'"/>':'';};
   var at={},T=[];[[a,'Duet',DU],[b,'Google','#2563eb']].forEach(function(z){z[0].forEach(function(p){var r=p.was||p;if(!at[p.t]){at[p.t]=[];T.push(p.t);}at[p.t].push([r.t,'<b style="color:'+z[2]+'">'+z[1]+'</b> '+won(r.amt)+'원']);});});T.sort(function(p,q){return p-q;});
-  SPK.push({n:T.length,x:function(i){return +x(T[i]);},w:8,left:0,right:300,top:0,bottom:46,hint:'최근 3일',html:function(i){var h='',was=0;   // 시각이 같으면 날짜는 한 번, 다르면 기록마다 한 덩이(폰에서 넘치면 덩이째 다음 줄로)
+  [[a,'Duet',DU],[b,'Google','#2563eb']].forEach(function(z){if(!z[0].length)return;var e=last(z[0]),r=e.was||e;T.forEach(function(t){if(t>e.t)at[t].push([r.t,'<b style="color:'+z[2]+'">'+z[1]+'</b> '+won(r.amt)+'원']);});});   // 먼저 끝나 이어 그린 자리에서는 그 마지막 기록의 진짜 날짜·가격도(2026-12-30 Duet)
+  SPK.push({n:T.length,x:function(i){return +x(T[i]);},w:8,left:0,right:300,top:0,bottom:46,hint:sp.hint,html:function(i){var h='',was=0;   // 시각이 같으면 날짜는 한 번, 다르면 기록마다 한 덩이(폰에서 넘치면 덩이째 다음 줄로)
     at[T[i]].forEach(function(r){h+=r[0]===was?' · '+r[1]:(was?'</span> · ':'')+'<span>'+kst(r[0]).slice(5).replace('-','.')+' · '+r[1];was=r[0];});return h+'</span>';}});
-  return '<svg class="spk" viewBox="0 0 300 46" preserveAspectRatio="none">'+(paid?'<line x1="0" x2="300" y1="'+y(paid)+'" y2="'+y(paid)+'" stroke="#c62828" stroke-dasharray="5 4" vector-effect="non-scaling-stroke"/>':'')+ln(b,'#2563eb')+ln(a,DU)+'</svg><div class="foot spb"></div>';}
+  return '<div class="spw"><svg class="spk" viewBox="0 0 300 46" preserveAspectRatio="none">'+(paid?'<line x1="0" x2="300" y1="'+y(paid)+'" y2="'+y(paid)+'" stroke="#c62828" stroke-dasharray="5 4" vector-effect="non-scaling-stroke"/>':'')+ln(b,'#2563eb')+ln(a,DU)+'</svg><div class="foot spb'+(a.length&&b.length?' b2':'')+'"></div></div>';}
 function addDef(v){var c=v&&v.cfg||{};return{from:c.from||'ICN',to:c.to||'NRT',out:'',outNo:'',back:'',backNo:'',ad:String(c.adults||1),ch:String((c.kids||[]).length),inf:String((c.infants||[]).length),fare:'이코노미 라이트',name:''};}
 function addForm(v){var f=AF||(AF=addDef(v)),inp=function(k,lb,ty,ph,cl){return '<label'+(cl?' class="'+cl+'"':'')+'>'+lb+'<input data-f="'+k+'" type="'+ty+'" value="'+esc(f[k])+'"'+(ph?' placeholder="'+esc(ph)+'"':'')+(ty==='text'&&k!=='name'&&k!=='fare'?' autocapitalize="characters" autocomplete="off"':'')+'></label>';},
   sel=function(k,lb,a,b){var o='';for(var i=a;i<=b;i++)o+='<option'+(String(i)===String(f[k])?' selected':'')+'>'+i+'</option>';return '<label>'+lb+'<select data-f="'+k+'">'+o+'</select></label>';};
@@ -349,9 +351,9 @@ function filterBar(A,L){
     (n?'<div class="fcnt">조건에 맞는 카드 '+others(L)+'장 / '+others(A)+'장</div>':'');
 }
 function cardPrices(t,G){
-  var DT=duetOf(D,t.key),dl=last(DT),gl=t.main?last(G):null,paid=paidOf(D,t),once=!gl&&t.g?' <small class="mu">(1회)</small>':'',big=function(who,p,style,note){return '<div class="row"><span>'+who+' '+dayS(p.ts)+note+'</span><b style="'+style+'">'+won(p.amt)+'원</b></div>';};
+  var DT=duetOf(D,t.key),dl=last(DT),gl=t.main?last(G):null,paid=paidOf(D,t),once=!gl&&t.g?' <small class="mu">(1회)</small>':'',big=function(who,p,cls,note){return '<div class="row"><span>'+who+' '+dayS(p.ts)+note+'</span><b'+cls+'>'+won(p.amt)+'원</b></div>';};
   if(once)gl={amt:t.g,ts:t.gts};var ref=dl||gl,d=ref?ref.amt-paid:0;
-  return '<div class="pr">'+(dl?big(duB('직접'),dl,'color:'+DU+';font-size:22px',''):row(duB('직접'),'아직 없음','mu'))+(gl?big('Google',gl,'font-size:17px',once):'')+
+  return '<div class="pr">'+(dl?big(duB('직접'),dl,' class="du" style="color:'+DU+'"',''):row(duB('직접'),'아직 없음','mu'))+(gl?big('Google',gl,'',once):'')+
     (paid?'<div class="row"><span>산 값 '+won(paid)+'원</span>'+(ref?'<span class="tag '+(d<=0?'dn':'up')+'">'+(dl?'Duet':'Google')+' 기준 '+(d>0?'+':'−')+diffS(d)+'</span>':'<span></span>')+'</div>':'')+spark(DT,t.main?G:[],paid)+'</div>';   // 안 산 카드는 산 값 줄 없음(2026-12-18 사용자 "아직 안삼 공간을 지워")
 }
 function tripCard(t,G){
@@ -445,7 +447,7 @@ var ACT={   // data-a의 값마다
   list:function(){go('');},
   rekey:function(){if(confirm('항공권 웹 앱 주소와 키를 다시 입력할까요?')){LS.removeItem('fl_u');LS.removeItem('fl_k');location.reload();}}
 };
-app.addEventListener('click',function(e){for(var k in TAP){var b=e.target.closest('[data-'+k+']');if(b){e.preventDefault();TAP[k](b.getAttribute('data-'+k));return;}}});
+app.addEventListener('click',function(e){if(e.target.closest('.spw'))return;for(var k in TAP){var b=e.target.closest('[data-'+k+']');if(b){e.preventDefault();TAP[k](b.getAttribute('data-'+k));return;}}});
 function go(key){RNG=0;VIEW='';CUU=false;try{history.pushState(null,'',key?'?t='+encodeURIComponent(key):location.pathname);}catch(e){}openTrip(key);window.scrollTo(0,0);}
 function openTrip(key){TRIP=key;SEL='';SELU=false;SELC=null;if(D){pickSel(D);render();}}
 window.addEventListener('popstate',function(){openTrip(tripUrl());});

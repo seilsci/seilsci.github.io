@@ -31,11 +31,14 @@ runAll([
       await p.click('[data-r="90"]'); eq(await pick(), { n: 90, tip: D21, x: await left(1, 90) }, '90일'); await p.click('[data-r="0"]'); eq(await pick(), { n: 352, tip: D21, x: await left(1, 352) }, '전체'); eq(await p.evaluate(() => [...document.querySelectorAll('#tb tbody tr')].map(r => r.firstChild.textContent).join()), '12-22,12-21,12-20,10-20,01-05', '전체의 날짜 줄');
       const more = JSON.parse(J(DATA)); more.repos['stock-score'].days['2026-12-21'] = [6, 6, 0, 0]; await p.evaluate(d => show(d), more); eq((await pick()).tip, '2026-12-21 · 6개 — 주식 6', '새 자료'); await p.evaluate(d => show(d), DATA); await p.click('[data-r="90"]');
     });
-    await step('숫자: Actions 줄(남은 무료·7일 평균·말일)', async () => eq(await act(p), '무료 600분 · 7일 평균 20분 · 말일 1,580분', 'Actions'));
+    await step('숫자: Actions 줄(남은 무료·7일 평균·말일)', async () => eq(await act(p), '무료 600분 · 7일 평균 20분 · 말일 1,600분', 'Actions'));
     const A = (o, n) => p.evaluate(([o, n]) => { Object.assign(D.actions, o); actDraw(); return 0; }, [o, n]).then(() => act(p));
     await step('숫자: Actions 줄(다 쓰기 전·유료·멈춤·달이 바뀜·자료 없음)', async () => {
-      eq(await A({ days: { '2026-12-22': 700 } }), '무료 600분 · 7일 평균 100분 · 무료 끝 12-28', '이 속도면 무료가 끝나는 날'); eq(await A({ billed: { min: 2100, usd: 0.6 } }), '유료 $0.60/3 · 7일 평균 100분 · 멈춤 12-26', '청구 자료·한도까지'); eq(await A({ days: { '2026-12-22': 70 } }), '유료 $0.60/3 · 7일 평균 10분 · 말일 $1.14', '유료 말일');
+      eq(await A({ days: { '2026-12-22': 700 } }), '무료 600분 · 7일 평균 100분 · 무료 끝 12-28', '이 속도면 무료가 끝나는 날'); eq(await A({ billed: { min: 2100, usd: 0.6 } }), '유료 $0.60/3 · 7일 평균 100분 · 멈춤 12-26', '청구 자료·한도까지'); eq(await A({ days: { '2026-12-22': 70 } }), '유료 $0.60/3 · 7일 평균 10분 · 말일 $1.20', '유료 말일');
       eq(await A({ billed: null, days: {}, repos: {} }), '무료 2,000분 · 7일 평균 0분 · 말일 0분', '하나도 안 씀'); eq(await A({ month: '2026-11', repos: { a: 100 } }), '무료 1,900분 · 7일 평균 0분 · 말일 100분', '지난달 자료'); eq(await p.evaluate(() => { D.actions = null; actDraw(); }).then(() => act(p)), '', '자료 없음'); });
+    await step('숫자: 말일 예상은 이번 달이 끝나는 때(다음 달 1일 오전 9시 KST)까지 남은 시간으로 — 말일에도, 1월 1일 새벽에도', async () => {
+      const at = iso => p.evaluate(iso => { const real = Date.now; Date.now = () => Date.parse(iso + '+09:00'); D.actions = { month: '2026-12', free: 2000, budget: 3, usd_per_min: 0.006, repos: { a: 2400 }, days: Object.fromEntries([25, 26, 27, 28, 29, 30, 31].map(d => ['2026-12-' + d, 40])) }; actDraw(); Date.now = real; return 0; }, iso).then(() => act(p));   // 하루 40분
+      eq([await at('2026-12-30T09:00:00'), await at('2026-12-31T03:00:00'), await at('2026-12-31T21:00:00'), await at('2027-01-01T03:00:00'), await at('2027-01-01T10:00:00')].map(x => x.split(' · ').slice(1).join(' · ')), ['7일 평균 34분 · 말일 $2.81', '7일 평균 40분 · 말일 $2.70', '7일 평균 40분 · 말일 $2.52', '7일 평균 34분 · 말일 $2.45', '7일 평균 34분 · 말일 $2.40'], '남은 48·30·12·6·0시간'); });
     await P.close(); W.close();
   },
   async log => {   // 처음인데 못 받음
