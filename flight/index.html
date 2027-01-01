@@ -63,7 +63,7 @@ function pgChartOut(){if(pgChart.out)return;pgChart.out=1;
 <meta name="robots" content="noindex,nofollow,noarchive"><title>항공권</title><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="icon" href="icon-192.png" sizes="192x192"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://script.google.com"><link rel="preconnect" href="https://script.googleusercontent.com">
 <script>
-var FL={T0:0,boot:null,B:'8f8d9810',post:function(fn,args,u,k,ka){return pgPost(u,k,fn,args,false,null,ka);}};
+var FL={T0:0,boot:null,B:'d3c606d3',post:function(fn,args,u,k,ka){return pgPost(u,k,fn,args,false,null,ka);}};
 (function(){try{var u=localStorage.getItem('fl_u'),k=localStorage.getItem('fl_k');if(u&&k){FL.T0=performance.now();FL.boot=FL.post('flightBoot',[],u,k);FL.boot.catch(function(){});}}catch(e){}})();
 </script>
 <style>
@@ -300,7 +300,7 @@ function gglLine(p){return '<span style="color:var(--c1)">● Google</span> <b>'
 function recentCard(X){
   var L=X.DT.map(function(p){return [p,duetLine];}).concat(X.P.map(function(p){return [p,gglLine];})).sort(function(a,b){return b[0].t-a[0].t;}).slice(0,15);
   return L.length?'<div class="card">'+L.map(function(z){return '<div class="lg"><div>'+z[1](z[0])+'</div></div>';}).join('')+
-    '<div class="foot">최근 '+L.length+'개 · Duet = Claude Duet이 항공사 사이트에서 직접 본 4명 왕복 값(로그인·결제 없이, 30분 안에 반영) · Google 항공편(SerpApi) 4명 왕복 값</div></div>':'';
+    '<div class="foot">최근 '+L.length+'개 · Duet = Claude Duet이 항공사 사이트에서 직접 본 4명 왕복 값 · Google 항공편(SerpApi) 4명 왕복 값</div></div>':'';
 }
 function render(){
   if(!D)return;var tr=TRIP?tripOf(D,TRIP):null;if(!tr)return renderList();
