@@ -267,7 +267,7 @@ details.grp .tx{font-size:12.5px}
 <div class="modal" id="modal"><div class="sheet"><div class="sh-h"><button class="x" id="mx">✕</button><b id="mt"></b><div class="sh-sum" id="ms"></div><div class="chips" id="mc"></div></div><div class="sh-b" id="mb"></div></div></div>
 <script>
 (function(){
-  var ls=window.localStorage,U=ls.getItem('hh_u'),K=ls.getItem('hh_k'),HB='88a868ea';
+  var ls=window.localStorage,U=ls.getItem('hh_u'),K=ls.getItem('hh_k'),HB='86543bc8';
   function msg(t,btn){var bs='font-size:15px;padding:8px 14px;margin:0 8px 8px 0';
     document.body.insertAdjacentHTML('afterbegin','<div style="font:14px sans-serif;padding:16px;max-width:520px;margin:0 auto">'+t+(btn?'<p>'+(btn>1?'<button id="hhRl" style="'+bs+'">다시 불러오기</button>':'')+'<button id="hhRe" style="'+bs+'">주소·키 다시 입력</button></p>':'')+'</div>');
     var b=document.getElementById('hhRe');if(b)b.onclick=function(){ls.removeItem('hh_u');ls.removeItem('hh_k');location.reload();};
@@ -706,7 +706,7 @@ function p1Sheet(C){var ym=C.ym,HC=hhCalc(ym,C.both),n=HC.L.length-1,gray=functi
 function p1SheetDet(d){return d.t?txRow(d.t,true):kvRow((d.sub?'└ ':'')+esc(d[1]),won(d[2]),{css:'font-size:'+(d.sub?'12px;color:var(--t2);padding-left:10px':'13px')});}   // 가계부 표의 줄을 눌렀을 때 나오는 줄
 function p1Assets(C){var ym=C.ym,a=C.am,ks=Object.keys(a).sort(function(p,q){return Math.abs(a[q])-Math.abs(a[p]);}),tot=sumO(a),y=Number(ym.slice(0,4)),diff=function(old){return old?won(tot-old):'-';};
   return '<div class="card"><h2>'+Number(ym.slice(5))+'월 기준 총자산</h2><p class="cap">월말 자산 탭 · 누르면 금액을 고칠 수 있어요</p>'+
-    ks.map(function(k){return kvRow(esc(k),won(a[k]),{at:' data-k="'+esc(k)+'"',sm:k==='주식'?stkSub(ym):''});}).join('')+
+    ks.map(function(k){return kvRow(esc(k),won(a[k]),{at:' data-k="'+esc(k)+'"',sm:k==='주식'?stkSub(ym):k==='수시입출금'?bankSub(ym,k):''});}).join('')+
     (ks.length?kvRow('합계',won(tot),{cls:'sum'})+kvRow('지난달 대비',diff(sumO(C.ap)))+kvRow((y-1)+'/12/31 대비',diff(sumO(maOf((y-1)+'-12'))))+p1Year(ym)
       :'')+'</div>';}
 function p1Year(ym){var h='<div class="kv sec"><span>올해 달마다 (괄호 = 지난달 대비)</span></div>';
@@ -1506,8 +1506,11 @@ function openAsset(ym,item){if(item==='구리수철'||item==='구리이화'){ope
   itemPop(Number(ym.slice(5))+'월 자산 고치기','월말 자산 탭 · '+ym+' · 부채(대출)는 − 금액',item,maOf(ym)[item],ym+' '+item+' 항목을 지울까요?',go);
 }
 function bankOf(ym,item){return ((D.bankBy||{})[item]||{})[ym]||'';}   // 지난달 마지막 통장별 잔액 글('이름:금액|…', 안 적혔으면 빈 글)
-function bankPop(ym,item){var was=bankOf(ym,item),L=cpParse(was),n=Number(ym.slice(5)),orig=D.ma.filter(function(r){return r[0]===ym;});
-  if(item==='수시입출금'){accNames(cashAccs()).forEach(function(x){if(!L.some(function(c){return c.name===x;}))L.push({name:x,amt:0});});L.sort(function(a,b){return accRank(a.name)-accRank(b.name);});}   // 0원 통장도 칸은 보임
+function bankList(ym,item){var L=cpParse(bankOf(ym,item));
+  if(item==='수시입출금'){accNames(cashAccs()).forEach(function(x){if(!L.some(function(c){return c.name===x;}))L.push({name:x,amt:0});});L.sort(function(a,b){return accRank(a.name)-accRank(b.name);});}
+  return L;}
+function bankSub(ym,item){return bankOf(ym,item)?bankList(ym,item).map(function(c){return esc(c.name)+' '+won(c.amt);}).join('<br>'):'';}
+function bankPop(ym,item){var was=bankOf(ym,item),L=bankList(ym,item),n=Number(ym.slice(5)),orig=D.ma.filter(function(r){return r[0]===ym;});
   openPop(n+'월 '+item);$('ms').textContent=n+'월 마지막 통장별 잔액';
   $('mb').innerHTML='<div class="fm">'+L.map(function(c,i){return '<div class="kv" style="display:grid;grid-template-columns:1fr 62%;align-items:center"><span>'+esc(c.name)+'</span><input class="amt" id="bk'+i+'" inputmode="numeric" value="'+pgNum(c.amt)+'"></div>';}).join('')+
     '<div class="kv sum"><span>합계</span><span class="a" id="bkSum"></span></div><div class="note">여기서 고치면 '+n+'월 것만 바뀌고 지금 통장 잔액은 그대로예요.</div>'+
