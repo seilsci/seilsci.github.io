@@ -149,6 +149,7 @@ body{margin:0;background:var(--bg);font-family:-apple-system,"Apple SD Gothic Ne
 .cprow{display:flex;gap:6px;align-items:center}.cprow input{flex:1;min-width:0}.cprow button{border:1px solid var(--grid);border-radius:8px;background:var(--bg);color:var(--t1);font:inherit;font-size:13px;padding:7px 10px;cursor:pointer;white-space:nowrap}
 .wkg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}.wkg>.card{margin:0;padding:10px 7px;min-width:0;display:flex;flex-direction:column}.wct{width:100%;margin-bottom:8px;border-collapse:collapse;font-size:min(12px,2.9vw);margin-top:6px;letter-spacing:-.02em}.wct td{border:1px solid var(--t2);padding:3px 3px;white-space:nowrap}.wct td.n{text-align:center;width:1.2em}.wct td.a{text-align:right}.wct tr.sum td{font-weight:700;border-top:3px double var(--t1)}
 .excb{display:inline-block;margin:6px 0 2px;border:1px dashed var(--line,#ccc);border-radius:999px;background:transparent;color:var(--t2);font:inherit;font-size:12px;padding:4px 10px;cursor:pointer}
+.chkr{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:10px;white-space:nowrap}.chkr .chk,.chkr .excb{margin:0}.chkr .excb{padding:4px 8px}#fNh:empty{display:none}   /* #fNh 할인 안내: 글이 없으면 자리도 없앰(날짜·금액과 내용 사이) */
 .excb.on{border-style:solid;border-color:var(--c2);color:var(--c2);font-weight:700}
 .ympk{display:flex;flex-direction:column;gap:5px;margin:0 0 8px}.ympk .yy,.ympk .mm{display:flex;gap:4px}.ympk .yy{overflow-x:auto;scrollbar-width:none;justify-content:safe center}   /* 연도 줄 가운데(넘치면 왼쪽부터 밀기, 2026-12-14 사용자) */.ympk .yy::-webkit-scrollbar{display:none}.ympk button{border:0;border-radius:999px;background:var(--grid);color:var(--t2);font:inherit;font-size:12px;font-weight:700;padding:4px 0;white-space:nowrap;cursor:pointer}.ympk .yy button{flex:0 0 auto;padding:4px 12px}.ympk .mm button{flex:1 1 0;min-width:0;background:var(--s)}.ympk button.on{background:var(--t1);color:var(--s)}.ympk button:disabled{opacity:.3;cursor:default}
 #p1 .ympk,#p2 .ympk{max-width:560px;margin-left:auto;margin-right:auto}
@@ -269,7 +270,7 @@ details.grp .tx{font-size:12.5px}
 <div class="modal" id="modal"><div class="sheet"><div class="sh-h"><button class="x" id="mx">✕</button><b id="mt"></b><div class="sh-sum" id="ms"></div><div class="chips" id="mc"></div></div><div class="sh-b" id="mb"></div></div></div>
 <script>
 (function(){
-  var ls=window.localStorage,U=ls.getItem('hh_u'),K=ls.getItem('hh_k'),HB='d76a287f';
+  var ls=window.localStorage,U=ls.getItem('hh_u'),K=ls.getItem('hh_k'),HB='760f55c7';
   function msg(t,btn){var bs='font-size:15px;padding:8px 14px;margin:0 8px 8px 0';
     document.body.insertAdjacentHTML('afterbegin','<div style="font:14px sans-serif;padding:16px;max-width:520px;margin:0 auto">'+t+(btn?'<p>'+(btn>1?'<button id="hhRl" style="'+bs+'">다시 불러오기</button>':'')+'<button id="hhRe" style="'+bs+'">주소·키 다시 입력</button></p>':'')+'</div>');
     var b=document.getElementById('hhRe');if(b)b.onclick=function(){ls.removeItem('hh_u');ls.removeItem('hh_k');location.reload();};
@@ -1028,7 +1029,7 @@ function formHtml(e,k){
   return '<div class="pick" id="fKind" style="margin-top:6px">'+pickB(FM.kinds.filter(function(x){return x!=='조정'||(e&&e.kind==='조정');}),k)+'</div>'+
     (e?'':formWays(k))+
     '<div id="fOne"><div class="two"><div><label>날짜</label><input type="date" max="9999-12-31" id="fDate" value="'+(e?e.date:(F.date||today()))+'"></div><div><label>금액</label><input class="amt" id="fAmt" inputmode="numeric" placeholder="0" value="'+(e&&e.amt!==''?pgNum(e.amt):'')+'"></div></div><div class="hint" id="fNh"></div>'+
-    '<label>내용</label><input id="fText" autocomplete="off" placeholder="가게 이름 - 산 것" value="'+esc(e?e.text:'')+'"><div class="hint" id="fHint"></div><div style="display:flex;flex-wrap:wrap;align-items:flex-end;gap:0 14px"><div id="fMonW"></div><div id="fSkipW"></div></div>'+(k==='지출'?'<button type="button" class="excb" id="fExc" title="같은 이름이 여러 분류일 수 있으면(예: 구리시청 = 주차비·대형폐기물) 켜 두세요. 자동으로 정하지 않고 매번 직접 골라요.">🔀 이 이름은 매번 직접 고르기</button>':'')+
+    '<label>내용</label><input id="fText" autocomplete="off" placeholder="가게 이름 - 산 것" value="'+esc(e?e.text:'')+'"><div class="hint" id="fHint"></div><div style="display:flex;flex-wrap:wrap;align-items:flex-end;gap:0 14px"><div id="fMonW"></div><div id="fSkipW"></div></div>'+
     (k==='지출'?'<label>결제</label><div class="pick" id="fPay">'+pickB(FM.pays,e?e.pay:F.pay,function(x){return x.replace('카드','');})+'</div><div id="fCutW"></div>':'')+
     (k==='수입'?'<label>누가</label><div class="pick" id="fWho">'+pickB(FM.whos.concat(['기타']),e?(e.who||'기타'):F.who)+'</div>':'')+formCat(e,k)+(k==='조정'?'':fixAskHtml(k))+
     '<div id="fAccW"></div><label>메모</label><input id="fMemo" value="'+esc(e?accStrip(e.memo):'')+'"></div>'+
@@ -1038,7 +1039,7 @@ function formWays(k){return '<div class="ways">'+[['fJpy','¥ 엔화로 적기',
 function pickB(list,cur,name){return list.map(function(x){return '<button type="button" data-v="'+esc(x)+'"'+(x===cur?' class="on"':'')+'>'+esc(name?name(x):x)+'</button>';}).join('');}
 function formCat(e,k){var opts=k==='수입'?FM.incCats.map(function(c){return [c,c];}):k==='조정'?[]:Object.keys(D.catNames).map(function(c){return [c,c+' '+D.catNames[c]];});if(!opts.length)return '';
   return '<div class="two"><div><label>분류</label><select id="fCat"><option value="__auto">자동</option>'+opts.map(function(o){return '<option value="'+esc(o[0])+'"'+(e&&String(e.cat)===String(o[0])?' selected':'')+'>'+esc(o[1])+'</option>';}).join('')+'</select></div>'+
-    '<div><label>소분류</label><select id="fSubSel"></select><input id="fSub" placeholder="소분류 직접 적기" style="display:none;margin-top:6px" value="'+esc(e?e.sub:'')+'"></div></div><label class="chk"><input type="checkbox" id="fAll"> 같은 내용의 다른 날 거래도 모두 이 분류로 바꾸기</label>';}
+    '<div><label>소분류</label><select id="fSubSel"></select><input id="fSub" placeholder="소분류 직접 적기" style="display:none;margin-top:6px" value="'+esc(e?e.sub:'')+'"></div></div><div class="chkr"><label class="chk"><input type="checkbox" id="fAll"> 같은 내용의 다른 날도 모두 이 분류로</label>'+(k==='지출'?'<button type="button" class="excb" id="fExc" title="같은 이름이 여러 분류일 수 있으면(예: 구리시청 = 주차비·대형폐기물) 켜 두세요. 자동으로 정하지 않고 매번 직접 골라요.">🔀 매번 직접 고르기</button>':'')+'</div>';}
 function fixTo(k){return k==='지출'?'지출로':'수입으로';}
 function fixAskHtml(k){return '<div id="fFixW" hidden><label class="chk"><input type="checkbox" id="fFixAdd"> 앞으로도 매달 고정 '+fixTo(k)+' 넣기</label><div id="fFixT" hidden><label>언제까지 할까요</label><div class="fxu"><div class="pick" id="fFixU">'+pickB(['계속','개월','년'],'계속')+'</div><input id="fFixN" inputmode="numeric" maxlength="3" placeholder="몇" hidden></div><div class="hint" id="fFixH"></div></div></div>';}
 function fixAskable(c){var ym=fxmOf(c.date,c.memo),h=$('fHint'),cat=c.catSel==='__auto'?(h&&h.dataset.cat)||'':c.catSel;
@@ -1221,7 +1222,7 @@ function openJpy(r,defDate){var k=r?r[1]:'지출';openPop(r?'엔화 거래 고�
 function readForm(){var g=function(id){var x=$(id);return x?x.value:'';},on=function(id){var x=document.querySelector('#'+id+' button.on');return x?x.dataset.v:'';};
   return {kind:on('fKind')||'지출',date:g('fDate'),text:g('fText').trim(),amt:g('fAmt'),pay:on('fPay'),exc:EXC.set?EXC.on:undefined,who:on('fWho')==='기타'?'':on('fWho'),catSel:g('fCat'),sub:g('fSub').trim(),memo:g('fMemo').trim(),acc:(function(){var w=$('fAccW');return w&&w.innerHTML?(w.dataset.v||''):'';})(),all:!!($('fAll')&&$('fAll').checked),ok:$('fOk')?$('fOk').checked:true,cut:CUTV,pl:PLAMT};}
 var EXC={on:false,set:false};
-function excDraw(){var b=$('fExc');if(!b)return;b.classList.toggle('on',EXC.on);b.textContent=EXC.on?'🔀 매번 직접 고르는 이름 (눌러서 풀기)':'🔀 이 이름은 매번 직접 고르기';}   // '매번 직접 고르기' 단추 모양
+function excDraw(){var b=$('fExc');if(!b)return;b.classList.toggle('on',EXC.on);b.setAttribute('aria-pressed',!!EXC.on);}   // '매번 직접 고르기' 단추 모양(켜지면 색·굵은 글씨, 글은 그대로라 한 줄이 안 깨짐)
 function hint(){var c=readForm(),h=$('fHint');if(!h)return;if(!c.text||c.kind==='조정'){h.textContent='';return;}
   run('homeClassify',[c.kind,c.text],function(r){if(readForm().text!==c.text)return;
     if(!EXC.set){EXC.on=!!r.exc;excDraw();}
