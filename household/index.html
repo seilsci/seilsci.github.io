@@ -198,6 +198,7 @@ details.grp .tx{font-size:12.5px}
 .tw{overflow-x:auto;margin:0 -13px;padding:0 13px}.tb{border-collapse:collapse;font-size:11.5px;white-space:nowrap;font-variant-numeric:tabular-nums}
 .tb th,.tb td{padding:5px 7px;text-align:right;border-bottom:1px solid var(--grid)}.tb th{font-size:10.5px;color:var(--t2);font-weight:600;position:sticky;top:0;background:var(--s)}
 .tb td:first-child,.tb th:first-child{position:sticky;left:0;background:var(--s);text-align:left;font-weight:600}.tb .ng{color:var(--neg)}.tb tr.tot td{font-weight:700;border-top:2px solid var(--t1)}.tb.ctr{margin:0 auto}.tb.ctr th,.tb.ctr td,.tb.ctr td:first-child,.tb.ctr th:first-child{text-align:center}.tb tr.avg td{color:var(--t2);font-weight:600}.tb tr.avg .ng{color:var(--neg)}
+#p3 .tb th,#p3 .tb td{line-height:17px}#p3 .tb th{border-top:1px solid transparent}#p3 .tb tr.tot td{border-top:0;box-shadow:inset 0 2px 0 var(--t1)}   /* 자산표: 합계의 굵은 줄을 칸 안에 그려 12월·합계 줄도 다른 달과 같은 높이 */
 #p6 .tb td{line-height:17px}#p6 .tb td small{line-height:1}#p6 .tile b{line-height:23px}   /* 미래 탭 표: ◆·▼나 작은 글이 붙은 줄도 같은 높이(2027-01-01 사용자) */
 .tx.ln>.a{font-size:inherit}.tx.ln small{letter-spacing:-.5px;word-spacing:-.5px;word-break:keep-all}   /* 대출 회차: 금액을 왼쪽 글과 같은 크기로, 뺀 통장은 잔액 옆에 두어 선상환차까지 적힌 긴 줄도 한 줄로(2027-01-01 사용자) */
 .accs{display:grid;grid-template-columns:repeat(5,fit-content(100%)) auto;column-gap:6px}.acc{grid-column:1/-1;border-bottom:1px solid var(--grid);padding:8px 0;display:grid;grid-template-columns:subgrid;align-items:baseline;line-height:20px;row-gap:1px}.acc b{grid-column:1/4}.acc .a{grid-column:4/7}.acc small{grid-row:2;grid-column:1/-1;justify-self:start;word-break:keep-all;font-variant-numeric:tabular-nums}.acc .c1{grid-column:1}.acc .c2{grid-column:2}.acc .c3{grid-column:3}.acc .c4{grid-column:4}.acc .c5{grid-column:5}.acc .c6{grid-column:6}.acc .cw{grid-column:5/7}.acc .cp{grid-column:4/6}.acc small.end{justify-self:end}.acc .cw:not(.end){width:0;min-width:100%;letter-spacing:-.65px;word-spacing:-.5px}   /* 통장: 연·세후·이자·지급·만기·D-가 통장마다 같은 자리에서 시작(2027-01-01 사용자). 폰은 통장들이 여섯 칸을 같이 쓰고 칸마다 글 폭만큼만 써서 앞으로 붙임(남는 폭은 맨 끝 칸, 긴 청약 글은 칸 폭을 넓히지 않게 width 0, "전체적으로 좀 붙여요"), PC는 칸 폭이 같음. 수시입출금 통장은 '한도 지급'이 만기 칸까지 쓰고 '수시입출금'은 오른쪽 끝("수시입출금을 오른쪽으로 좀 옮기면 될듯해") */
@@ -278,7 +279,7 @@ details.grp .tx{font-size:12.5px}
 <div class="modal" id="modal"><div class="sheet"><div class="sh-h"><button class="x" id="mx">✕</button><b id="mt"></b><div class="sh-sum" id="ms"></div><div class="chips" id="mc"></div></div><div class="sh-b" id="mb"></div></div></div>
 <script>
 (function(){
-  var ls=window.localStorage,U=ls.getItem('hh_u'),K=ls.getItem('hh_k'),HB='21e0e831';
+  var ls=window.localStorage,U=ls.getItem('hh_u'),K=ls.getItem('hh_k'),HB='83a97b2e';
   function msg(t,btn){var bs='font-size:15px;padding:8px 14px;margin:0 8px 8px 0';
     document.body.insertAdjacentHTML('afterbegin','<div style="font:14px sans-serif;padding:16px;max-width:520px;margin:0 auto">'+t+(btn?'<p>'+(btn>1?'<button id="hhRl" style="'+bs+'">다시 불러오기</button>':'')+'<button id="hhRe" style="'+bs+'">주소·키 다시 입력</button></p>':'')+'</div>');
     var b=document.getElementById('hhRe');if(b)b.onclick=function(){ls.removeItem('hh_u');ls.removeItem('hh_k');location.reload();};
@@ -817,9 +818,9 @@ function drawP3(){var el=$('p3'),ys=yOpts.slice();
     var dlt=(m.nw!==null&&pv&&pv.nw!==null)?m.nw-pv.nw:null,pay=(d.icat||{})['급여']||0,gv=(d.sub['0']||{})['헌금기부']||0,tx=(d.sub['0']||{})['세금보험']||0;
     if(dlt!==null)S.dl+=dlt;S.inc+=m.inc;S.exp+=m.exp;S.pay+=pay;S.gv+=gv;S.tx+=tx;
     if(m.ym<D.now){if(dlt!==null){A.dl+=dlt;A.dn++;}if(m.inc||m.exp){A.n++;A.inc+=m.inc;A.exp+=m.exp;A.pay+=pay;A.gv+=gv;A.tx+=tx;}}
-    var c=function(v){return v===null||v===undefined?'<td>-</td>':'<td'+(v<0?' class="ng"':'')+'>'+won(v)+'</td>';};
+    var c=function(v){return v===null||v===undefined?'<td>-</td>':'<td'+(v<0?' class="ng"':'')+'>'+signed(won(v))+'</td>';};
     h+='<tr><td>'+Number(m.ym.slice(5))+'월'+(m.ym===D.now?'*':'')+'</td>'+c(m.nw)+c(dlt)+c(m.inc)+c(m.exp)+c(m.inc-m.exp)+c(pay)+c(gv)+c(tx)+ik.map(function(k){return c(a[k]);}).join('')+'</tr>';});
-  var c2=function(v){return '<td'+(v<0?' class="ng"':'')+'>'+won(v)+'</td>';};
+  var c2=function(v){return '<td'+(v<0?' class="ng"':'')+'>'+signed(won(v))+'</td>';};
   h+='<tr class="tot"><td>합계</td><td></td>'+c2(S.dl)+c2(S.inc)+c2(S.exp)+c2(S.inc-S.exp)+c2(S.pay)+c2(S.gv)+c2(S.tx)+ik.map(function(){return '<td></td>';}).join('')+'</tr>';
   var av=function(v,n){return n?c2(Math.round(v/n)):'<td>-</td>';};
   h+='<tr class="avg"><td>평균</td><td></td>'+av(A.dl,A.dn)+[A.inc,A.exp,A.inc-A.exp,A.pay,A.gv,A.tx].map(function(v){return av(v,A.n);}).join('')+ik.map(function(){return '<td></td>';}).join('')+'</tr></table></div>';
