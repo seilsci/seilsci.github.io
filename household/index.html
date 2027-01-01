@@ -198,7 +198,9 @@ details.grp .tx{font-size:12.5px}
 .tw{overflow-x:auto;margin:0 -13px;padding:0 13px}.tb{border-collapse:collapse;font-size:11.5px;white-space:nowrap;font-variant-numeric:tabular-nums}
 .tb th,.tb td{padding:5px 7px;text-align:right;border-bottom:1px solid var(--grid)}.tb th{font-size:10.5px;color:var(--t2);font-weight:600;position:sticky;top:0;background:var(--s)}
 .tb td:first-child,.tb th:first-child{position:sticky;left:0;background:var(--s);text-align:left;font-weight:600}.tb .ng{color:var(--neg)}.tb tr.tot td{font-weight:700;border-top:2px solid var(--t1)}.tb.ctr{margin:0 auto}.tb.ctr th,.tb.ctr td,.tb.ctr td:first-child,.tb.ctr th:first-child{text-align:center}.tb tr.avg td{color:var(--t2);font-weight:600}.tb tr.avg .ng{color:var(--neg)}
-#p3 .tb th,#p3 .tb td{line-height:17px}#p3 .tb th{border-top:1px solid transparent}#p3 .tb tr.tot td{border-top:0;box-shadow:inset 0 2px 0 var(--t1)}   /* 자산표: 합계의 굵은 줄을 칸 안에 그려 12월·합계 줄도 다른 달과 같은 높이 */
+:is(#p1,#p3) .tb :is(th,td){line-height:17px}:is(#p1,#p3) .tb th{border-top:1px solid transparent}:is(#p1,#p3) .tb tr.tot td{border-top:0;box-shadow:inset 0 2px 0 var(--t1)}   /* 카드 사용액·자산표: 합계의 굵은 줄을 칸 안에 그려 12월·합계 줄도 다른 달과 같은 높이 */
+/* 가계부 탭의 거래 내용은 늘 한 줄(줄마다 같은 높이): 긴 것(.lo, nmLong)은 폰에서 글자를 조금 줄이고, 그래도 넘치면 …(줄을 누르면 전체가 나옴). 저장 중인 줄은 단추가 있어 그대로 */
+#p1 .tx:not(.pend) .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}@media (max-width:999px){#p1 .tx.lo .nm{font-size:12px;letter-spacing:-.8px}#p1 .hhdet .tx.lo .nm{font-size:11px;letter-spacing:-1px}}
 #p6 .tb td{line-height:17px}#p6 .tb td small{line-height:1}   /* 미래 탭 표: ◆·▼나 작은 글이 붙은 줄도 같은 높이(2027-01-01 사용자) */
 .tx.ln>.a{font-size:inherit}.tx.ln small{letter-spacing:-.5px;word-spacing:-.5px;word-break:keep-all}   /* 대출 회차: 금액을 왼쪽 글과 같은 크기로, 뺀 통장은 잔액 옆에 두어 선상환차까지 적힌 긴 줄도 한 줄로(2027-01-01 사용자) */
 .accs{display:grid;grid-template-columns:repeat(5,fit-content(100%)) auto;column-gap:6px}.acc{grid-column:1/-1;border-bottom:1px solid var(--grid);padding:8px 0;display:grid;grid-template-columns:subgrid;align-items:baseline;line-height:20px;row-gap:1px}.acc b{grid-column:1/4}.acc .a{grid-column:4/7}.acc small{grid-row:2;grid-column:1/-1;justify-self:start;word-break:keep-all;font-variant-numeric:tabular-nums}.acc .c1{grid-column:1}.acc .c2{grid-column:2}.acc .c3{grid-column:3}.acc .c4{grid-column:4}.acc .c5{grid-column:5}.acc .c6{grid-column:6}.acc .cw{grid-column:5/7}.acc .cp{grid-column:4/6}.acc small.end{justify-self:end}.acc .cw:not(.end){width:0;min-width:100%;letter-spacing:-.65px;word-spacing:-.5px}   /* 통장: 연·세후·이자·지급·만기·D-가 통장마다 같은 자리에서 시작(2027-01-01 사용자). 폰은 통장들이 여섯 칸을 같이 쓰고 칸마다 글 폭만큼만 써서 앞으로 붙임(남는 폭은 맨 끝 칸, 긴 청약 글은 칸 폭을 넓히지 않게 width 0, "전체적으로 좀 붙여요"), PC는 칸 폭이 같음. 수시입출금 통장은 '한도 지급'이 만기 칸까지 쓰고 '수시입출금'은 오른쪽 끝("수시입출금을 오른쪽으로 좀 옮기면 될듯해") */
@@ -279,7 +281,7 @@ details.grp .tx{font-size:12.5px}
 <div class="modal" id="modal"><div class="sheet"><div class="sh-h"><button class="x" id="mx">✕</button><b id="mt"></b><div class="sh-sum" id="ms"></div><div class="chips" id="mc"></div></div><div class="sh-b" id="mb"></div></div></div>
 <script>
 (function(){
-  var ls=window.localStorage,U=ls.getItem('hh_u'),K=ls.getItem('hh_k'),HB='eee21c39';
+  var ls=window.localStorage,U=ls.getItem('hh_u'),K=ls.getItem('hh_k'),HB='68c8123c';
   function msg(t,btn){var bs='font-size:15px;padding:8px 14px;margin:0 8px 8px 0';
     document.body.insertAdjacentHTML('afterbegin','<div style="font:14px sans-serif;padding:16px;max-width:520px;margin:0 auto">'+t+(btn?'<p>'+(btn>1?'<button id="hhRl" style="'+bs+'">다시 불러오기</button>':'')+'<button id="hhRe" style="'+bs+'">주소·키 다시 입력</button></p>':'')+'</div>');
     var b=document.getElementById('hhRe');if(b)b.onclick=function(){ls.removeItem('hh_u');ls.removeItem('hh_k');location.reload();};
@@ -593,11 +595,12 @@ function bindSel(el,fn){var go=function(i){if(i>=0){tIdx=i;fn();}};onTap(el,'.mo
   onTap(el,'.ympk .mm button',function(b){go(mOpts.indexOf(b.dataset.ym));});onTap(el,'.ympk .yy button',function(b){go(ymJump(mOpts[tIdx],b.dataset.y));});
   centerYr(el);setTimeout(function(){centerYr(el);},60);}
 function payNm(x){return String(x||'').replace('카드','');}   // 결제 이름을 짧게: 신한카드 → 신한(2027-01-01 사용자 "신한 농협 현대 이런식으로 두글자만"). 표시만, 시트 값은 그대로
+function nmLong(s){return String(s).replace(/[ -~]{2}/g,'가').length>12;}
 function txRow(t,showDate){var inc=t[1]!=='지출',cn=/^[0-9]$/.test(t[6]),who=inc?t[5]:payNm(t[4]),
       meta=[inc?t[6]:((cn?t[6]+' ':'')+(t[7]||(cn?D.catNames[t[6]]:''))).trim(),inc?payNm(t[4]):t[5],t[8]?'자산 이동('+t[8]+')':'',t[11]?'':'예정'].filter(function(x){return x;}).map(function(x){return esc(dn(x));}).join(' · ');
   var top=[showDate?'<b>'+t[0].slice(5).replace('-','/')+'</b>':'',who?'<span class="who">'+esc(dn(who))+'</span>':'',meta].filter(function(x){return x;}).join(' ');
   var pd=t.pend?'<span class="pst'+(t.pend.state==='fail'?' err':'')+'">'+(t.pend.state==='fail'?'저장 못 함':'저장 중…')+'</span>'+(t.pend.state==='fail'?'<span class="pact"><button data-pa="retry" data-pid="'+t.pend.id+'" title="다시 시도">↻</button><button data-pa="del" data-pid="'+t.pend.id+'" title="삭제">🗑</button></span>':''):'';
-  return '<div class="tx'+(t[11]?'':' plan')+(t.pend?' pend':'')+'" data-r="'+t[10]+'"><span class="m">'+top+'</span><span class="a'+(t[1]==='지출'&&t[3]>0?' ng':'')+(!inc&&Math.abs(t[3])>=1e6?' mil':'')+'">'+signed(t[1]==='지출'?(t[3]>0?'-'+won(t[3]):t[3]<0?'+'+won(-t[3]):won(t[3])):won(t[3]))+'</span><span class="nm">'+esc(dn(t[2])).replace(/^(지역화폐 충전 보너스)(\s*\(.*\))$/,'$1<span class="pr">$2</span>')+pd+'</span></div>';}
+  return '<div class="tx'+(t[11]?'':' plan')+(t.pend?' pend':'')+(nmLong(dn(t[2]))?' lo':'')+'" data-r="'+t[10]+'"><span class="m">'+top+'</span><span class="a'+(t[1]==='지출'&&t[3]>0?' ng':'')+(!inc&&Math.abs(t[3])>=1e6?' mil':'')+'">'+signed(t[1]==='지출'?(t[3]>0?'-'+won(t[3]):t[3]<0?'+'+won(-t[3]):won(t[3])):won(t[3]))+'</span><span class="nm">'+esc(dn(t[2])).replace(/^(지역화폐 충전 보너스)(\s*\(.*\))$/,'$1<span class="pr">$2</span>')+pd+'</span></div>';}
 function sumTx(list){return list.reduce(function(s,t){return s+t[3];},0);}
 function byDay(a,b){return a[0]<b[0]?-1:a[0]>b[0]?1:0;}   // 날짜 차례로 늘어놓기(sort에 넘김)
 function inYm(t,ym){return t[0].slice(0,7)===ym;}   // 그 달 거래인지
