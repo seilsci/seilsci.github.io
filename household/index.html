@@ -239,9 +239,9 @@ details.grp .tx{font-size:12.5px}
 .nsg .kv{font-size:13.5px;padding:7px 0;gap:0 8px;word-break:keep-all;overflow-wrap:anywhere}.nsg .kv:first-child{font-size:12px;font-weight:700;color:var(--t2);border:0;padding:12px 0 2px}.nsg .kv:first-child .a{font-size:13.5px;color:var(--t1)}
 .nsl{margin-top:6px}.nsl .tx{padding:8px 0}.nsl .nm{font-weight:600}.nsl .m{font-size:11.5px}.nsl .tx>.a{font-size:13px}.nsl .cdet{margin:0 0 6px;padding:4px 12px}
 .nsr>div:first-child{display:grid;grid-template-columns:1fr 96px;gap:6px;margin-top:6px}.nsr .nsA{text-align:right}.nsr .hint{text-align:right;margin:2px 0 0}.nsr .plst{margin-top:2px}#nsT .kv{margin-top:12px}
-/* 컴퓨터 탭: 부품 한 줄(.pcr) = 종류 · 제품(누구 것) · 값, 둘째 줄에 산 날·메모. 산 날마다의 묶음은 뉴스킨과 같은 .nsg */
-.pcr{display:grid;grid-template-columns:56px 1fr auto;gap:0 8px;align-items:baseline;padding:7px 0;border-bottom:1px solid var(--grid);font-size:13.5px;word-break:keep-all;overflow-wrap:anywhere;break-inside:avoid}.pcr .k{font-size:11.5px;font-weight:600;color:var(--t2)}.pcr .a{text-align:right;font-variant-numeric:tabular-nums}
-.pcr small{grid-column:2/4;font-size:11px;color:var(--t3);margin-top:1px}.pcr i{font-style:normal;font-size:10px;color:var(--t2);border:1px solid var(--grid);border-radius:5px;padding:0 4px;margin-left:5px;white-space:nowrap}#pcK~.chk{display:flex;font-size:14px;color:var(--t1);margin:12px 0 2px}
+/* 컴퓨터 탭: 부품 한 줄(.pcr) = 종류(누구 것) · 제품 · 값, 둘째 줄에 산 날·메모. 산 날마다의 묶음은 뉴스킨과 같은 .nsg */
+.pcr{display:grid;grid-template-columns:56px 1fr auto;gap:0 8px;align-items:baseline;padding:7px 0;border-bottom:1px solid var(--grid);font-size:13.5px;line-height:20px;word-break:keep-all;overflow-wrap:anywhere;break-inside:avoid}.pcr.lo>span:nth-child(2){font-size:12.5px;letter-spacing:-.6px;word-spacing:-.5px}.pcr .k{font-size:11.5px;font-weight:600;color:var(--t2)}.pcr .a{text-align:right;font-variant-numeric:tabular-nums}
+.pcr small{grid-column:2/4;font-size:11px;line-height:17px;letter-spacing:-.3px;color:var(--t3);margin-top:1px}.pcr i{font-style:normal;font-size:10px;line-height:14px;display:inline-block;color:var(--t2);border:1px solid var(--grid);border-radius:5px;padding:0 4px;margin-left:4px;white-space:nowrap;font-weight:400}.who .pcr{grid-template-columns:80px 1fr auto;column-gap:6px}#pcK~.chk{display:flex;font-size:14px;color:var(--t1);margin:12px 0 2px}
 @media (min-width:1000px){.nsd{column-count:2;column-gap:32px}.nsg{break-inside:avoid}.nsl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:32px;align-items:start}}
 .stamp{text-align:center;font-size:10.5px;color:var(--t2);margin-top:6px}
 </style></head>
@@ -277,7 +277,7 @@ details.grp .tx{font-size:12.5px}
 <div class="modal" id="modal"><div class="sheet"><div class="sh-h"><button class="x" id="mx">✕</button><b id="mt"></b><div class="sh-sum" id="ms"></div><div class="chips" id="mc"></div></div><div class="sh-b" id="mb"></div></div></div>
 <script>
 (function(){
-  var ls=window.localStorage,U=ls.getItem('hh_u'),K=ls.getItem('hh_k'),HB='cb37cc77';
+  var ls=window.localStorage,U=ls.getItem('hh_u'),K=ls.getItem('hh_k'),HB='eaa5644c';
   function msg(t,btn){var bs='font-size:15px;padding:8px 14px;margin:0 8px 8px 0';
     document.body.insertAdjacentHTML('afterbegin','<div style="font:14px sans-serif;padding:16px;max-width:520px;margin:0 auto">'+t+(btn?'<p>'+(btn>1?'<button id="hhRl" style="'+bs+'">다시 불러오기</button>':'')+'<button id="hhRe" style="'+bs+'">주소·키 다시 입력</button></p>':'')+'</div>');
     var b=document.getElementById('hhRe');if(b)b.onclick=function(){ls.removeItem('hh_u');ls.removeItem('hh_k');location.reload();};
@@ -1928,10 +1928,11 @@ function nsEdit(row){var r=NS.d.rows.filter(function(x){return x[6]===row;})[0];
     if(tooLong('nsMm','메모',200))return;
     var x={name:n,qty:q,price:Math.round(p),list:isFinite(l)?Math.round(l):'',memo:$('nsMm').value.trim()};
     nsSend('nsSave',[{date:d,items:[x],row:row,chk:chk}],function(rows){rows.forEach(function(z,i){if(z[6]===row)rows[i]=[d,x.name,x.qty,x.price,x.list,x.memo,row];});});};}
-function pcRow(r,day){var sm=[day&&r[0],r[6]].filter(Boolean).map(esc).join(' · ');return '<div class="pcr" data-pc="'+r[7]+'"><span class="k">'+esc(r[1])+'</span><span>'+esc(r[2])+(r[5]?'<i>'+esc(r[5])+'</i>':'')+'</span><span class="a">'+won(r[3])+'</span>'+(sm?'<small>'+sm+'</small>':'')+'</div>';}   // 부품 한 줄(day면 산 날도)
+function pcRow(r,day){var sm=[day&&r[0],r[6]].filter(Boolean).map(esc).join(' · ');return '<div class="pcr'+(r[2].length>22?' lo':'')+'" data-pc="'+r[7]+'"><span class="k">'+esc(r[1])+(r[5]?'<i>'+esc(r[5])+'</i>':'')+'</span><span>'+esc(r[2])+'</span><span class="a">'+won(r[3])+'</span>'+(sm?'<small>'+sm+'</small>':'')+'</div>';}   // 부품 한 줄(day면 산 날도, lo = 긴 이름은 글자를 조금 줄여 폰에서 한 줄)
+function pcCard(L){return '<div class="card'+(L.some(function(r){return r[5];})?' who':'')+'">';}
 function drawP8(){var L=D.pc||[],now=L.filter(function(r){return r[4];}),old=L.filter(function(r){return !r[4];}),none='<div class="note" style="text-align:center">'+(D.pc?'아직 적은 것이 없어요':'불러오는 중…')+'</div>';
-  $('p8').innerHTML='<div class="addb"><button id="pcAdd">＋ 부품 추가</button></div><div class="card"><h2>지금 쓰는 컴퓨터</h2>'+(now.length?kvRow('부품 '+now.length+'개',won(sumTx(now)),{cls:'ttl'})+'<div class="nsd">'+now.map(function(r){return pcRow(r,1);}).join('')+'</div>':none)+'</div>'+
-    '<div class="card"><h2>남은 부품 구매 내역</h2>'+(buyDays(old,String,function(r){return pcRow(r);})||none)+'</div>';
+  $('p8').innerHTML='<div class="addb"><button id="pcAdd">＋ 부품 추가</button></div>'+pcCard(now)+'<h2>지금 쓰는 컴퓨터</h2>'+(now.length?kvRow('부품 '+now.length+'개',won(sumTx(now)),{cls:'ttl'})+'<div class="nsd">'+now.map(function(r){return pcRow(r,1);}).join('')+'</div>':none)+'</div>'+
+    pcCard(old)+'<h2>남은 부품 구매 내역</h2>'+(buyDays(old,String,function(r){return pcRow(r);})||none)+'</div>';
   $('pcAdd').onclick=function(){pcForm();};onTap($('p8'),'[data-pc]',function(d){var row=Number(d.dataset.pc),r=(D.pc||[]).filter(function(x){return x[7]===row;})[0];if(r&&!rowWait(row))pcForm(r);});}
 var PCK=['CPU','메인보드','RAM','VGA','SSD','HDD','모니터','케이스','파워','쿨러','키보드','마우스','케이블'],PCN=0;   // 종류 단추(시트에 적힌 다른 종류도 뒤에 붙음) · 저장 중인 새 줄의 임시 행 번호
 function pcSend(fn,args,mut){var old=D.pc||[],put=function(L){D.pc=L;if(PAGE==='8')drawP8();};
