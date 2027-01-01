@@ -63,7 +63,7 @@ function pgChartOut(){if(pgChart.out)return;pgChart.out=1;
 <meta name="robots" content="noindex,nofollow,noarchive"><title>항공권</title><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="icon" href="icon-192.png" sizes="192x192"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://script.google.com"><link rel="preconnect" href="https://script.googleusercontent.com">
 <script>
-var FL={T0:0,boot:null,B:'39ff96b8',post:function(fn,args,u,k,ka){return pgPost(u,k,fn,args,false,null,ka);}};
+var FL={T0:0,boot:null,B:'8f8d9810',post:function(fn,args,u,k,ka){return pgPost(u,k,fn,args,false,null,ka);}};
 (function(){try{var u=localStorage.getItem('fl_u'),k=localStorage.getItem('fl_k');if(u&&k){FL.T0=performance.now();FL.boot=FL.post('flightBoot',[],u,k);FL.boot.catch(function(){});}}catch(e){}})();
 </script>
 <style>
@@ -238,9 +238,9 @@ function viewOf(v,tr){
   return{v:v,tr:tr,main:tr.main,paid:paidOf(v,tr),P:P,good:good,cur:last(good),DT:DT,dl:dl,t0:t0,t1:Math.max(end,dl?dl.t:0),inR:function(p){return p.t>=t0;}};
 }
 function headHtml(X){
-  var tr=X.tr,d=ddayOf(tr),from=[X.main?'Google 항공편 가격':'',X.dl?'<span style="color:'+DU+'">Duet 직접 확인</span>':''].filter(Boolean).join(' · ');
-  return '<a href="./" data-a="list" class="back">← 여정 목록</a><h1 class="one">✈ '+esc(ttl(tr))+'</h1><div class="sub"><div class="leg">'+legH(tr.out)+'</div><div class="leg">'+legH(tr.back)+'</div>'+(tr.who?esc(tr.who)+' · ':'')+
-    (d!==null?'<b>'+(d>=0?'출발까지 D-'+d:'지난 여정')+'</b> · ':'')+from+'</div>';
+  var tr=X.tr,d=ddayOf(tr);
+  return '<a href="./" data-a="list" class="back">← 여정 목록</a><h1 class="one">✈ '+esc(ttl(tr))+'</h1><div class="sub"><div class="leg">'+legH(tr.out)+'</div><div class="leg">'+legH(tr.back)+'</div>'+
+    [tr.who?esc(tr.who):'',d!==null?'<b>'+(d>=0?'출발까지 D-'+d:'지난 여정')+'</b>':''].filter(Boolean).join(' · ')+'</div>';
 }
 function seenAt(p){return esc(p.place||'')+' ('+dayS(p.ts)+' KST)';}           // Duet이 본 곳과 때
 function bigRow(note,amt,paid,color){
