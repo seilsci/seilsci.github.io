@@ -48,7 +48,8 @@ function pgDbPut(put,del){return pgDb().then(function(db){return new Promise(fun
 function pgWords(q){return String(q||'').toLowerCase().split(/\s+/).filter(function(x){return x;});}   // 찾을 말을 띄어쓰기로 나눔(모두 들어 있어야 찾음)
 function pgHit(ws,parts){var h=parts.join(' ').toLowerCase();return ws.every(function(w){return h.indexOf(w)>=0;});}   // 찾을 말이 모두 들어 있는지
 function pgMark(s,ws){s=pgEsc(s==null?'':s);ws.forEach(function(w){var e=pgEsc(w).replace(/[.*+?^${}()|[\]\\]/g,'\\$&');if(e)s=s.replace(new RegExp('('+e+')','ig'),'<mark>$1</mark>');});return s;}   // 찾은 말에 노란 표시
-function pgItem(id,tt,sub,rt,rb,ng){return '<div class="si'+(sub?'':' s1')+'" data-sq="'+id+'"><div class="l"><div class="tt">'+tt+'</div>'+(sub?'<small>'+sub+'</small>':'')+'</div><div class="rt">'+(rb!=null?'<b'+(ng?' class="ng"':'')+'>'+rb+'</b>':'')+(rt||'')+'</div></div>';}   // 검색 결과 한 줄(rb = 굵은 오른쪽 글, ng = 빨간 글). 작은 글이 없어도(s1) 줄 높이는 같음
+function pgOne(s){var a=s.split('<br>'),hit=a.filter(function(x){return x.indexOf('<mark>')>=0;});return hit.concat(a.filter(function(x){return hit.indexOf(x)<0;})).join(' · ');}   // 여러 줄인 작은 글을 한 줄로(찾은 말이 든 줄을 앞에: 길면 끝이 …로 잘림)
+function pgItem(id,tt,sub,rt,rb,ng){return '<div class="si'+(sub?'':' s1')+'" data-sq="'+id+'"><div class="l"><div class="tt">'+tt+'</div>'+(sub?'<small>'+pgOne(sub)+'</small>':'')+'</div><div class="rt">'+(rb!=null?'<b'+(ng?' class="ng"':'')+'>'+rb+'</b>':'')+(rt||'')+'</div></div>';}   // 검색 결과 한 줄(rb = 굵은 오른쪽 글, ng = 빨간 글). 작은 글이 없어도(s1) 줄 높이는 같음
 function pgGroup(title,L){return L.length?'<div class="sg">'+title+' '+L.length+'</div>'+L.join(''):'';}   // 갈래 하나(없으면 빈 글)
 function pgSay(title,t){return '<div class="sg">'+title+'</div><div class="em">'+t+'</div>';}   // 아직 못 찾은 갈래의 알림
 function pgHead(title,n,m,more){return '<div class="sg">'+title+' '+pgNum(n)+'건'+(n>m?' (최근 '+m+'건)':'')+more+'</div>';}   // 많을 수 있는 갈래의 이름 줄: 건수(다 안 보이면 보이는 수) · 덧붙일 글
@@ -95,7 +96,7 @@ function pgFindTx(ws,X,L){if(X==null||X==='busy')return pgSay('가계부 거래'
   return pgHead('가계부 거래',X.n,X.rows.length,(X.n?' · 확정 합계 '+pgWon(sum):'')+(L.full&&L.busy?' · 최신으로 맞추는 중':L.full&&L.err?' · 최신을 못 받은 지난 목록이에요':''))+(L.full&&L.err&&!L.busy?pgMore('again',true,'↻ 다시 받기'):'')+
     (X.rows.length?X.rows.map(function(t,i){return pgItem('tx:'+i,pgMark(t[2],ws),pgEsc([t[1],t[4],t[5]].filter(Boolean).join(' · '))+(t[11]?'':' · <b>확정 안 함</b>')+(t[12]?'<br>'+pgMark(t[12],ws):''),pgEsc(t[0]),(t[1]==='지출'?'-':'')+pgWon(t[3]),t[1]==='지출');}).join(''):'<div class="em">거래 없음</div>')+
     pgMore('more',X.n>X.rows.length,'더 보기 (+500건)');}
-var PGFCSS='<style>#sq{position:fixed;inset:0;z-index:8;background:var(--bg);overflow:auto;-webkit-overflow-scrolling:touch}#sq .sb{position:sticky;top:0;background:var(--bg);padding:10px 12px 8px;display:flex;gap:8px;z-index:2}#sq input{flex:1;font-size:16px;padding:10px 12px;border:1px solid var(--grid);border-radius:12px;background:var(--s);color:var(--t1);min-width:0}#sq .sb button{border:0;background:none;font-size:15px;font-weight:600;color:var(--t2);padding:0 6px}#sq .sr{padding:0 12px 40px}#sq .sg{font-size:12px;color:var(--t2);font-weight:600;margin:14px 4px 4px}#sq .si{background:var(--s);border-radius:12px;padding:10px 12px;margin:6px 0;display:flex;gap:10px;align-items:flex-start;cursor:pointer}#sq .si .l{flex:1;min-width:0;min-height:42px}#sq .si.s1{align-items:center}#sq .si.s1 .tt{line-height:42px}#sq .si .tt{font-size:15px;line-height:22px;color:var(--t1);word-break:keep-all;overflow-wrap:anywhere}#sq .si small{display:block;font-size:12px;line-height:18px;color:var(--t2);margin-top:2px;word-break:keep-all;overflow-wrap:anywhere}#sq .si .rt{text-align:right;font-size:12px;color:var(--t2);white-space:nowrap}#sq .si .rt b{display:block;font-size:14px;color:var(--t1)}#sq .si .rt b.ng{color:var(--neg)}#sq mark{background:#ffe58a;color:inherit;border-radius:3px}#sq .em{color:var(--t2);font-size:14px;padding:20px 4px;text-align:center}#sq .more{display:block;text-align:center;font-size:13px;color:var(--t2);padding:8px}</style>';
+var PGFCSS='<style>#sq{position:fixed;inset:0;z-index:8;background:var(--bg);overflow:auto;-webkit-overflow-scrolling:touch}#sq .sb{position:sticky;top:0;background:var(--bg);padding:10px 12px 8px;display:flex;gap:8px;z-index:2}#sq input{flex:1;font-size:16px;padding:10px 12px;border:1px solid var(--grid);border-radius:12px;background:var(--s);color:var(--t1);min-width:0}#sq .sb button{border:0;background:none;font-size:15px;font-weight:600;color:var(--t2);padding:0 6px}#sq .sr{padding:0 12px 40px}#sq .sg{font-size:12px;color:var(--t2);font-weight:600;margin:14px 4px 4px}#sq .si{background:var(--s);border-radius:12px;padding:10px 12px;margin:6px 0;display:flex;gap:10px;align-items:flex-start;cursor:pointer}#sq .si .l{flex:1;min-width:0;min-height:42px}#sq .si.s1{align-items:center}#sq .si.s1 .tt{line-height:42px}#sq .si .tt{font-size:15px;line-height:22px;color:var(--t1);word-break:keep-all;overflow-wrap:anywhere}#sq .si small{display:block;font-size:12px;line-height:18px;color:var(--t2);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#sq .si .rt{text-align:right;font-size:12px;color:var(--t2);white-space:nowrap}#sq .si .rt b{display:block;font-size:14px;color:var(--t1)}#sq .si .rt b.ng{color:var(--neg)}#sq mark{background:#ffe58a;color:inherit;border-radius:3px}#sq .em{color:var(--t2);font-size:14px;padding:20px 4px;text-align:center}#sq .more{display:block;text-align:center;font-size:13px;color:var(--t2);padding:8px}</style>';
 function pgFind(o){var S={q:'',ns:30,shown:[]},w=null,tx=null,asked='',tm=0,seq=0,lim=200,L=pgTxList({v:o.v,put:o.put,call:o.call,draw:function(){S.draw();}});
   function paint(){var r=$('sq_r'),ws=pgWords(S.q),X=L.full?pgTxFind(L,ws,lim):tx;S.shown=X&&X.rows||[];r.innerHTML=ws.length?o.parts(ws)+pgFindTx(ws,X,L):'<div class="em">'+o.empty+'</div>';}   // 결과 그리기: 그 쪽의 갈래들 → 거래
   function ask(q){var key=q+'|'+lim,my;if(asked===key)return;asked=key;my=++seq;tx='busy';paint();o.call('txSearch',[q,lim]).then(function(r){if(my===seq){tx=r;S.draw();}},function(e){if(my===seq){tx={err:e.message};S.draw();}});}
@@ -113,7 +114,7 @@ function pgFind(o){var S={q:'',ns:30,shown:[]},w=null,tx=null,asked='',tm=0,seq=
 <link rel="preconnect" href="https://script.google.com"><link rel="preconnect" href="https://script.googleusercontent.com">
 <script>/* 처음 열기 자료(tdBoot)를 화면 코드(약 150KB)를 읽기 전에 먼저 요청(2026-12-14, 주식점수 LITE_P·순위컷 __GK와 같음).
    TDA.post = 서버 부르기(공통 pgPost: 1.5초 뒤 두 번 더, once면 한 번만). TDA.B = 판 번호(build.py가 넣음) */
-var TDA={B:'38fc5a15',boot:null,post:function(fn,args,u,k,once,ka){return pgPost(u,k,fn,args,once,null,ka);}};   // 서버 부르기 = 공통 pgPost(tools/pages/common.js)
+var TDA={B:'3e615414',boot:null,post:function(fn,args,u,k,once,ka){return pgPost(u,k,fn,args,once,null,ka);}};   // 서버 부르기 = 공통 pgPost(tools/pages/common.js)
 /* 2026-12-18 시트 나누기: 할 일 탭(TDA.TS 함수)은 '할 일' 웹 앱(td_u·td_k), 가계부 부분(todoHh·검색·예정 줄 확정 등)은 가계부 웹 앱(hh_u·hh_k)에 동시에 물음.
    할 일을 먼저 그리고 가계부 부분은 오는 대로 채움, 가계부 쪽이 실패해도 할 일은 열림. td_u가 없으면 열 때 할 일 주소·키를 물음. */
 TDA.TS={tdBoot:1,todoSave:1,todoDel:1,todoDone:1,todoImport:1,todoOps:1,hcDone:1,ddSave:1,ddDel:1,ddImport:1,prSave:1,prDel:1,prImport:1,prPregSet:1,loveSet:1,dySave:1,dyDel:1,moSave:1,moDel:1,moOrder:1,frSave:1,frDel:1,rpNmSet:1,nvList:2,nvSave:2,nvDel:2};   // 2 = 처음 열기 자료(tdBoot)에 없는 것(네이버 메모)
@@ -160,7 +161,7 @@ button{font-family:inherit;cursor:pointer}
 .it .rt{text-align:right;font-size:11.5px;color:var(--t2);white-space:nowrap;line-height:1.35}.it .rt b{display:block;font-size:13px;color:var(--t1)}
 .it.done .tt{color:var(--t3);text-decoration:line-through}.it.done small,.it.done .rt,.it.done .rt b{color:var(--t3)}
 .it.info .tt{font-weight:500;color:var(--t2)}
-.it .memo{color:var(--t3)}.it .ml{min-width:0}.it.o1 small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.it .memo{color:var(--t3)}.it .ml{min-width:0}.it.o1 small,.it[data-pl] small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 a.go{color:var(--c1);font-weight:600;white-space:nowrap;text-decoration:none}
 .src{font-style:normal;font-size:10px;font-weight:700;border-radius:5px;padding:1px 5px;margin-right:4px;color:#fff;vertical-align:1px}
 .src.mk{background:var(--mk)}.src.tx{background:var(--tx)}.dot.tx i{background:var(--tx)}.cal .e.tx{background:var(--tx)}.src.st{background:var(--st)}.src.hh{background:var(--c1)}.src.dd{background:var(--dd)}.src.me{background:var(--me)}
@@ -777,7 +778,7 @@ function sqSnip(t,ws){t=String(t||'').replace(/\s*\n\s*/g,' · ');var lo=t.toLow
 function sqD(x){return x==null?'':String(ymdP(x)[0]).slice(2)+'.'+md(x);}   // 26.12/5(토)
 function sqParts(ws){return pgGroup('할 일',sqTd(ws))+pgGroup('일기',sqDy(ws))+pgGroup('메모',sqMo(ws))+(NV.rows?pgGroup('네이버 메모',sqNv(ws)):pgSay('네이버 메모',NV.err?'못 찾았어요: '+esc(NV.err):'불러오는 중…'))+
     pgGroup('디데이',sqDd(ws))+pgGroup('생리 기록',sqPr(ws))+pgGroup('항공기록',sqFr(ws))+pgGroup('가계부 (예정·고정·통장·대출)',sqHh(ws))+pgFindNs(ws,NK,SQ.ns)+pgFindPc(ws,HH.pc);}
-function sqMemo(m,ws){return m?'<br>'+pgMark(m.replace(/\n/g,' · '),ws):'';}   // 할 일·디데이의 메모 줄
+function sqMemo(m,ws){return m?'<br>'+pgMark(sqSnip(m,ws),ws):'';}   // 할 일·디데이의 메모 줄
 function sqTd(ws){return TD.filter(function(t){return pgHit(ws,[t.title,t.memo,t.date,t.rep,t.val,Object.keys(t.done).join(' ')]);}).map(function(t){
   var ds=Object.keys(t.done).filter(function(k){return t.done[k];}).sort(),nx=nextUndone(t,TODAY);
   return pgItem('td:'+t.row,pgMark(t.title,ws),esc(ruleText(t))+(ds.length?' · 체크 '+ds.length+'번, 마지막 '+esc(ds[ds.length-1])+(t.at[ds[ds.length-1]]?'('+ckMd(t.at[ds[ds.length-1]])+')':''):'')+sqMemo(t.memo,ws),nx!=null?sqD(nx):'끝남');});}
@@ -896,7 +897,7 @@ function rtOf(o,opt){var c=o.done&&o.at?'<b>'+ckMd(o.at)+'</b>':'';if(opt.nodate
 function dotOf(src){return '<div class="dot '+src+'"><i></i></div>';}   // 줄 왼쪽의 색 점
 function ttOf(t){return esc(t.title)+(t.time?'<span class="tm">'+esc(t.time)+'</span>':'');}   // 제목과 시각
 function memoTag(m){return m?'<br><span class="memo">'+memoHtml(m)+'</span>':'';}   // 제목 아래 메모
-function movedNote(r,x){var d=parseD(r[0]);return d===x?'':' · 시트 날짜 '+md(d)+(x<d?' → 전 영업일':' → 다음 영업일');}   // 예정 줄이 휴일 때문에 옮겨졌으면 시트에 적힌 날
+function movedNote(r,x){var d=parseD(r[0]);return d===x?'':' · 휴일 '+md(d).replace(/\(.*/,'')+' '+(x<d?'당김':'미룸');}   // 예정 줄이 휴일 때문에 옮겨졌으면 시트에 적힌 날
 function hcCk(o){return o.ck?'<button class="ck'+(o.at?' on':'')+'" data-hc="'+esc(o.hk)+'" aria-label="했어요">'+(o.at?'✔':'')+'</button>':o.done?'<div class="ck on">✔</div>':'';}
 var ITK={
   td:function(o,r,opt){var key=r.row+'|'+ymd(r.aft&&!o.done?TODAY:o.x),wait=PEND[key];   // '한 날부터'는 체크한 날(오늘)을 기록
@@ -908,8 +909,8 @@ var ITK={
   mat:function(o,r){var d=parseD(r[3]);return {tt:esc(r[0])+' 만기',left:hcCk(o),done:o.done,
     sub:esc([r[1],r[2]?'잔액 '+man(r[2]):'',r[4]?'만기 이자 '+man(r[4]):'',r[6]?'부모님·아이 통장':'',d!==o.x?'만기일 '+md(d)+' 휴일 → 다음 영업일':''].filter(Boolean).join(' · '))+' · 찾아서 옮기기'};},
   loan:function(o,r){var a=+r[1]||0,b=+r[2]||0;return {tt:'대출 원리금 '+won(a+b)+'원',left:hcCk(o),done:o.done,sub:'대출 탭 · 원금 '+won(a)+'원 + 이자 '+won(b)+'원'+(r[3]?' · 냈어요':'')};},
-  plan:function(o,r){return {tt:esc(r[2])+' '+won(r[3]),at:' data-pl="'+r[6]+'"',sub:esc((r[1]||'')+' 예정'+(r[4]?' · '+r[4]:'')+movedNote(r,o.x))+' · 고치기·확정·지우기'};},
-  pd:function(o,r){return {tt:esc(r[2])+' '+won(r[3]),info:1,done:1,sub:esc((r[1]||'')+' 가계부 확정 ✔'+(r[4]?' · '+r[4]:'')+movedNote(r,o.x))};},
+  plan:function(o,r){return {tt:esc(r[2])+' '+won(r[3]),at:' data-pl="'+r[6]+'"',sub:esc((r[1]||'')+' 예정'+(r[4]?' · '+r[4]:'')+movedNote(r,o.x))+(movedNote(r,o.x)?'':' · 고치기·확정·지우기')};},
+  pd:function(o,r){return {tt:esc(r[2])+' '+won(r[3]),info:1,done:1,sub:esc((r[1]||'')+' 확정 ✔'+(r[4]?' · '+r[4]:'')+movedNote(r,o.x))};},
   card:function(o,r){return {tt:r.c+'카드 카드값'+(r.unk?'':' '+won(r.v)),left:hcCk(o),done:o.done,
     sub:r.um+'월 사용분'+(r.unk?' · 금액은 그달이 지나야 나와요':r.run?'(지금까지 확정분)':'')+(r.x14!==o.x?' · 14일 휴일 → 다음 영업일':'')};},
   hc:function(o,r){return {tt:esc(r[0]),left:hcCk(o),done:1,sub:'체크한 기록'};},
@@ -1023,7 +1024,7 @@ function allRows(){var L=TD.map(function(t){var x=lastMiss(t);return {t:t,x:x!=n
   return L.sort(function(a,b){return (a.x==null?1e9:a.x)-(b.x==null?1e9:b.x)||(a.t.title<b.t.title?-1:1);});}
 function allLine(o){var t=o.t,S=o.S,end=o.x==null,rt=end?'끝남'+(ckLast(t)?'<b>'+ckMd(ckLast(t))+'</b>':''):md(o.x)+'<b>'+dnText(o.x)+'</b>';
   if(o.pr)return itHtml('it o1',' data-tab="pr"','<div class="dot"><i style="background:var(--pr)"></i></div>','🩸 생리 예정','<span class="src" style="background:var(--pr)">생리</span>평균 주기 '+S.cyc+'일 · 기간 약 '+S.dur+'일 · 누르면 생리 탭',rt);
-  return itHtml('it o1'+(end?' done':''),' data-ed="'+t.row+'"',end?'<div class="ck on">✔</div>':dotOf(t.src),ttOf(t),srcTag(t.src)+esc(ruleText(t)+(t.lead?' · '+t.lead+'일 전부터':'')+(t.carry?' · 놓치면 남김':''))+memoTag(t.memo).replace('<br>',' · '),rt);}
+  return itHtml('it o1'+(end?' done':''),' data-ed="'+t.row+'"',end?'<div class="ck on">✔</div>':dotOf(t.src),ttOf(t),srcTag(t.src)+esc(ruleText(t)+(t.lead?' · '+t.lead+'일 전부터':'')+(t.carry?' · 놓치면 남김':''))+memoTag(t.memo).replace(/<br>|\s*\n\s*/g,' · '),rt);}
 function prStat(){var n=PR.length,cs=[],ds=[],c12=[],call=[];
   for(var i=n-1;i>0;i--){var c=PR[i].s-PR[i-1].s;if(c<15||c>45)continue;if(cs.length<6)cs.push(c);if(c12.length<12)c12.push(c);call.push(c);}
   for(var j=n-1;j>=0&&ds.length<6;j--)ds.push(PR[j].e-PR[j].s+1);
