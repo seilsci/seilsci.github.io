@@ -193,7 +193,7 @@ details.grp .tx{font-size:12.5px}
 .tw{overflow-x:auto;margin:0 -13px;padding:0 13px}.tb{border-collapse:collapse;font-size:11.5px;white-space:nowrap;font-variant-numeric:tabular-nums}
 .tb th,.tb td{padding:5px 7px;text-align:right;border-bottom:1px solid var(--grid)}.tb th{font-size:10.5px;color:var(--t2);font-weight:600;position:sticky;top:0;background:var(--s)}
 .tb td:first-child,.tb th:first-child{position:sticky;left:0;background:var(--s);text-align:left;font-weight:600}.tb .ng{color:var(--neg)}.tb tr.tot td{font-weight:700;border-top:2px solid var(--t1)}.tb.ctr{margin:0 auto}.tb.ctr th,.tb.ctr td,.tb.ctr td:first-child,.tb.ctr th:first-child{text-align:center}.tb tr.avg td{color:var(--t2);font-weight:600}.tb tr.avg .ng{color:var(--neg)}
-.acc{border-bottom:1px solid var(--grid);padding:8px 0;display:grid;grid-template-columns:1fr auto;gap:1px 8px}.acc b{font-size:13.5px}.acc .a{text-align:right;font-weight:700;font-size:13.5px}.acc small{font-size:11px;color:var(--t2)}.acc .dd{text-align:right}.acc .soon{color:var(--c2);font-weight:700}
+.acc{border-bottom:1px solid var(--grid);padding:8px 0;display:grid;grid-template-columns:1fr auto;align-items:baseline;line-height:20px;gap:1px 8px}.acc b{font-size:13.5px}.acc .a{text-align:right;font-weight:700;font-size:13.5px}.acc small{line-height:17px;letter-spacing:-.4px;font-size:11px;color:var(--t2)}.acc .dd{text-align:right}.acc .soon{color:var(--c2);font-weight:700}
 @media (min-width:1000px){
  .wrap{max-width:1516px;padding:0 28px 30px}.wrap.hd{max-width:none;padding:18px 28px 0}   /* 맨 위 줄은 할 일과 같은 자리(창 끝에서 28px, 2026-12-29 사용자 "오른쪽 위 위치를 맞춰줘"), 본문은 넓은 창에서 가운데 */
  #p0.wide{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}#p0.wide>div>.card:first-child{margin-top:0!important}
@@ -270,7 +270,7 @@ details.grp .tx{font-size:12.5px}
 <div class="modal" id="modal"><div class="sheet"><div class="sh-h"><button class="x" id="mx">✕</button><b id="mt"></b><div class="sh-sum" id="ms"></div><div class="chips" id="mc"></div></div><div class="sh-b" id="mb"></div></div></div>
 <script>
 (function(){
-  var ls=window.localStorage,U=ls.getItem('hh_u'),K=ls.getItem('hh_k'),HB='2b1a9b82';
+  var ls=window.localStorage,U=ls.getItem('hh_u'),K=ls.getItem('hh_k'),HB='27bcb48b';
   function msg(t,btn){var bs='font-size:15px;padding:8px 14px;margin:0 8px 8px 0';
     document.body.insertAdjacentHTML('afterbegin','<div style="font:14px sans-serif;padding:16px;max-width:520px;margin:0 auto">'+t+(btn?'<p>'+(btn>1?'<button id="hhRl" style="'+bs+'">다시 불러오기</button>':'')+'<button id="hhRe" style="'+bs+'">주소·키 다시 입력</button></p>':'')+'</div>');
     var b=document.getElementById('hhRe');if(b)b.onclick=function(){ls.removeItem('hh_u');ls.removeItem('hh_k');location.reload();};
@@ -595,7 +595,7 @@ function inYm(t,ym){return t[0].slice(0,7)===ym;}   // 그 달 거래인지
 function isSelfMv(t){return t[6]==='구리 이동'||t[6]==='적금 이체';}   // 내 지갑·통장끼리 옮긴 조정 두 줄(합 0) → 수입에 안 셈(서버 config.gs SELF_MV_)
 function isCard(t){return CARDS.indexOf(t[4])>=0;}   // 신한·농협·현대 카드인지
 function txRows(list){return list.map(function(t){return txRow(t,true);}).join('');}   // 거래 여러 줄
-function signed(h){return String(h).replace(/^([(₩]?)([-−+]?)(\d[\d,.]*)/,function(m,p,g,n){return p||g?p+'<span class="sn">'+(g?'<i>'+g+'</i>':'')+n+'</span>':m;});}
+function signed(h){return String(h).replace(/^([(₩¥$]?)([-−+]?)(\d[\d,.]*)/,function(m,p,g,n){return p||g?p+'<span class="sn">'+(g?'<i>'+g+'</i>':'')+n+'</span>':m;});}
 function kvRow(name,val,o){o=o||{};return '<div class="kv'+(o.cls?' '+o.cls:'')+'"'+(o.at||'')+(o.css?' style="'+o.css+'"':'')+'><span>'+name+'</span><span class="a'+(o.ng?' ng':'')+'">'+signed(val)+'</span>'+(o.sm?'<small>'+o.sm+'</small>':'')+'</div>';}
 function mini(t,c){return '<small style="display:inline;color:var(--'+(c||'t3')+')">'+t+'</small>';}   // 이름 옆에 붙는 작은 글(c = 색 이름, 없으면 흐리게)
 function bindTx(el,all){var by={};all.forEach(function(t){by[t[10]]=t;});
@@ -827,11 +827,11 @@ function drawP4(){var el=$('p4'),A=D.accounts||{head:[],rows:[]},H=A.head;
   var tot=0,ty=0,tc=0,tsv=0;live.forEach(function(r){if(yen(r))ty+=g(r,'m');else{tot+=g(r,'m');if(isCash(r))tc+=g(r,'m');else if(dday(r)!==null)tsv+=g(r,'m');}});
   var card=function(r){var dd=dday(r),mat=String(g(r,'mat')||''),rate=g(r,'r');if(typeof rate!=='number'||rate>30||yen(r))rate='';
     var sub=[rate!==''&&rate!==null?('연 '+rate+'%'+(typeof g(r,'re')==='number'?' (세후 '+(+Number(g(r,'re')).toFixed(2))+'%)':'')):'',g(r,'it')!==''&&g(r,'it')!==null?'이자 '+won(g(r,'it')):'',g(r,'lim')!==''?'한도 '+esc(g(r,'lim')):'',g(r,'pay')!==''?'지급 '+esc(g(r,'pay')):''].filter(function(x){return x;}).join(' · ');
-    return '<div class="acc" data-a="'+r[H.length]+'"><b>'+esc(r[0])+' <span style="font-weight:400;color:var(--t2);font-size:12px">'+esc(g(r,'b'))+'</span></b><span class="a">'+(typeof g(r,'m')==='number'?(yen(r)?'¥'+won(g(r,'m')):won(g(r,'m'))):esc(g(r,'m')))+'</span>'+
+    return '<div class="acc" data-a="'+r[H.length]+'"><b>'+esc(r[0])+' <span style="font-weight:400;color:var(--t2);font-size:12px">'+esc(g(r,'b'))+'</span></b><span class="a">'+(typeof g(r,'m')==='number'?signed((yen(r)?'¥':'')+won(g(r,'m'))):esc(g(r,'m')))+'</span>'+
       '<small>'+sub+'</small><small class="dd'+(dd!==null&&dd<=90&&!isOpen(r[0])?' soon':'')+'">'+(dd!==null&&isOpen(r[0])?'계속 · 최소 기간 '+mat:dd!==null?('만기 '+mat+' · '+(dd>=0?'D-'+dd:'지남')):esc(mat))+'</small></div>';};
   var h='<div class="card"><h2>통장</h2><p class="cap">자산·부채 탭 · 수시입출금 먼저, 그다음 만기 가까운 순 · 90일 안은 주황 · 누르면 고치거나 지울 수 있어요</p><div class="addb"><button id="savMv">정기적금 이체</button><button id="addAcc">＋ 통장 추가</button></div>'+'<div class="accs">'+live.map(card).join('')+'</div>'+kvRow('수시입출금 합계',won(tc))+kvRow('적금 합계 (만기 있는 통장)',won(tsv))+kvRow('합계 (원화)',won(tot),{cls:'sum'})+(ty?kvRow('엔화 통장(유초) 합계','¥'+won(ty)):'')+'<div class="note">부모님·아이 통장은 합계에서 빼요. 수시입출금 합계·적금 합계는 월말 자산의 가장 최근 달 수시입출금·정기예금에 자동으로 들어가요.</div></div>';
   if(!H.length)h='<div class="card"><div class="note">자산·부채 탭을 읽지 못했어요.</div></div>';
-  h+='<div class="card"><h2>현금</h2><p class="cap">계좌가 아닌 지갑 · 엔화는 원화로 바꾸지 않고 엔끼리만 계산 · 누르면 잔액을 고쳐요(환전해서 넣었을 때)</p><div class="accs"><div class="acc" id="jpyW"><b>엔화 현금 <span style="font-weight:400;color:var(--t2);font-size:12px">지갑</span></b><span class="a">¥'+won(jpyW())+'</span><small>엔화 지출은 저장할 때 자동으로 빠져요</small></div><div class="acc" id="usdW"><b>달러 현금 <span style="font-weight:400;color:var(--t2);font-size:12px">지갑</span></b><span class="a">$'+pgNum(jpyD().usd||0)+'</span><small>잔액만 적어 둬요(지출 기록 없음)</small></div></div></div>';   // 엔화 통장 합계 바로 아래(2026-12-23 사용자)
+  h+='<div class="card"><h2>현금</h2><p class="cap">계좌가 아닌 지갑 · 엔화는 원화로 바꾸지 않고 엔끼리만 계산 · 누르면 잔액을 고쳐요(환전해서 넣었을 때)</p><div class="accs"><div class="acc" id="jpyW"><b>엔화 현금 <span style="font-weight:400;color:var(--t2);font-size:12px">지갑</span></b><span class="a">'+signed('¥'+won(jpyW()))+'</span><small>엔화 지출은 저장할 때 자동으로 빠져요</small></div><div class="acc" id="usdW"><b>달러 현금 <span style="font-weight:400;color:var(--t2);font-size:12px">지갑</span></b><span class="a">'+signed('$'+pgNum(jpyD().usd||0))+'</span><small>잔액만 적어 둬요(지출 기록 없음)</small></div></div></div>';   // 엔화 통장 합계 바로 아래(2026-12-23 사용자)
   if(pl.length){var pt=0;pl.forEach(function(r){if(!yen(r))pt+=g(r,'m');});h+='<div class="card"><details class="grp" style="border:0"><summary><span>부모님·아이 통장 '+pl.length+'개 (합계 제외)</span><span class="a">'+won(pt)+'</span></summary>'+'<div class="accs">'+pl.map(card).join('')+'</div></details></div>';}
   if(zero.length)h+='<div class="card"><details class="grp" style="border:0"><summary><span>잔액 0·빈 통장 '+zero.length+'개</span><span class="a"></span></summary>'+'<div class="accs">'+zero.map(card).join('')+'</div></details></div>';
   el.innerHTML=h;var jw=el.querySelector('#jpyW');if(jw)jw.onclick=function(){walletEdit('wallet');};var uw=el.querySelector('#usdW');if(uw)uw.onclick=function(){walletEdit('usd');};
