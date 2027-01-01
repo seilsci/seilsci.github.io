@@ -182,7 +182,7 @@ svg text{font-family:inherit}
 .tabs button{flex:0 0 auto;font-size:13px;border:0;border-radius:16px;padding:7px 13px;background:var(--s);color:var(--t2)}.tabs button.on{background:var(--t1);color:var(--s);font-weight:600}
 @media (max-width:999px){.tabs{overflow:visible;gap:3px;flex-wrap:wrap}.tabs button{flex:1 1 0;min-width:max-content;padding:7px 0;font-size:min(13px,2.9vw);white-space:nowrap;letter-spacing:-.3px}}
 .kv{display:grid;grid-template-columns:1fr auto;font-size:13px;border-bottom:1px solid var(--grid);padding:5px 0}.kv .a{text-align:right;font-variant-numeric:tabular-nums}.kv.neg .a{color:var(--t1)}.kv.sum{font-weight:700;border-bottom:0;border-top:2px solid var(--t1);margin-top:2px}.kv.ttl{border:0;font-weight:700;font-size:15px;padding:2px 0 6px}.kv.sec{font-size:11px;color:var(--t3);border:0;padding:8px 0 0}
-.kv.due{grid-template-columns:1fr auto minmax(54px,auto);column-gap:4px}.kv.due>span:first-child{letter-spacing:-.5px}.hhday{white-space:nowrap;font-variant-numeric:tabular-nums}   /* 가계부 표의 고정 이체 날: 금액 칸 폭을 맞춰 날짜가 한 세로줄에 섬. 가장 긴 이름(국민연금 - 이화 ▾)도 폰 412 두 칸에서 한 줄 */
+.kv.due{grid-template-columns:1fr auto minmax(54px,auto);column-gap:4px}.kv.due>span:first-child{letter-spacing:-.5px}.hhday{white-space:nowrap;font-variant-numeric:tabular-nums}.hhday.plan{color:var(--t3)}   /* 가계부 표의 고정 이체 날: 금액 칸 폭을 맞춰 날짜가 한 세로줄에 섬. 가장 긴 이름(국민연금 - 이화 ▾)도 폰 412 두 칸에서 한 줄 */
 .kv small{grid-column:1/3;font-size:10.5px;color:var(--t3)}
 details.grp{border-bottom:1px solid var(--grid)}details.grp summary{list-style:none;display:grid;grid-template-columns:1fr auto 14px;gap:6px;font-size:13px;padding:8px 0;cursor:pointer}details.grp summary::-webkit-details-marker{display:none}
 details.grp summary .a{text-align:right;font-weight:600}details.grp summary .tt{font-size:15px;font-weight:700;color:var(--t1)}details.grp summary:after{content:'▾';color:var(--t3)}details.grp[open] summary:after{content:'▴'}
@@ -268,7 +268,7 @@ details.grp .tx{font-size:12.5px}
 <div class="modal" id="modal"><div class="sheet"><div class="sh-h"><button class="x" id="mx">✕</button><b id="mt"></b><div class="sh-sum" id="ms"></div><div class="chips" id="mc"></div></div><div class="sh-b" id="mb"></div></div></div>
 <script>
 (function(){
-  var ls=window.localStorage,U=ls.getItem('hh_u'),K=ls.getItem('hh_k'),HB='a1785867';
+  var ls=window.localStorage,U=ls.getItem('hh_u'),K=ls.getItem('hh_k'),HB='6a62e801';
   function msg(t,btn){var bs='font-size:15px;padding:8px 14px;margin:0 8px 8px 0';
     document.body.insertAdjacentHTML('afterbegin','<div style="font:14px sans-serif;padding:16px;max-width:520px;margin:0 auto">'+t+(btn?'<p>'+(btn>1?'<button id="hhRl" style="'+bs+'">다시 불러오기</button>':'')+'<button id="hhRe" style="'+bs+'">주소·키 다시 입력</button></p>':'')+'</div>');
     var b=document.getElementById('hhRe');if(b)b.onclick=function(){ls.removeItem('hh_u');ls.removeItem('hh_k');location.reload();};
@@ -708,7 +708,7 @@ function p1CardRow(C,c,mg){var L=cardTxOf(C.both,prevYm(C.ym)).filter(function(t
 function p1Sheet(C){var ym=C.ym,HC=hhCalc(ym,C.both),n=HC.L.length-1,gray=function(s){return ' <small style="color:var(--t3)">'+s+'</small>';};
   return '<div class="card"><h2>'+ym.slice(0,4)+'년 '+ym.slice(5)+'월 가계부</h2><p class="cap">엑셀 월 시트와 같은 줄 · 확정(✔) 거래'+(ym<D.now?'':' · 고정 이체는 확정 전이면 고정 금액')+'</p>'+
     HC.L.map(function(r,i){var last=i===n,dl=r[2];   // 마지막 줄 = 카드값
-      return '<div class="kv hhrow'+(r[3]?' due':'')+'"'+(dl.length?' style="cursor:pointer"':'')+(last&&!HC.billSet?' title="지난달 '+cardCap(cardTxOf(C.both,prevYm(ym)))+' 사용 합계"':'')+'><span>'+esc(r[0])+(last&&HC.billSet?gray('(실제 청구액)'):'')+(dl.length?gray('▾'):'')+'</span>'+(r[3]?'<span class="hhday">'+r[3]+'</span>':'')+'<span class="a">'+won(r[1])+'</span></div>'+
+      return '<div class="kv hhrow'+(r[3]?' due':'')+'"'+(dl.length?' style="cursor:pointer"':'')+(last&&!HC.billSet?' title="지난달 '+cardCap(cardTxOf(C.both,prevYm(ym)))+' 사용 합계"':'')+'><span>'+esc(r[0])+(last&&HC.billSet?gray('(실제 청구액)'):'')+(dl.length?gray('▾'):'')+'</span>'+(r[3]?'<span class="hhday'+(r[3].plan?' plan':'')+'">'+r[3].t+'</span>':'')+'<span class="a">'+won(r[1])+'</span></div>'+
         (dl.length?'<div class="hhdet" hidden style="background:var(--bg,#f6f7f9);border-radius:8px;padding:2px 10px;margin:2px 0 6px">'+dl.map(p1SheetDet).join('')+'</div>':'');}).join('')+
     kvRow('합계',won(HC.tot),{cls:'sum'})+'</div>';}
 function p1SheetDet(d){return d.t?txRow(d.t,true):kvRow((d.sub?'└ ':'')+esc(d[1]),won(d[2]),{css:'font-size:'+(d.sub?'12px;color:var(--t2);padding-left:10px':'13px')});}   // 가계부 표의 줄을 눌렀을 때 나오는 줄
@@ -1383,7 +1383,7 @@ function hhCalc(ym,both){var all=both.filter(function(t){return t[11]&&inYm(t,ym
   return {L:L,tot:L.reduce(function(s,r){return s+r[1];},0),su:su,ih:ih,oi:oi,cash:cash,guri:guri,billSet:(D.bills||{})[ym]!==undefined};}
 function isXfer(t){return t[4]==='이체'||!t[4];}   // 결제 칸이 비었거나 옛 '이체'
 function hhDet(list){return list.map(function(t){var x=[t[0],t[2],t[3]];if(t.length>=12)x.t=t;return x;});}
-function hhDay(list,day){var of=function(L){return L.map(function(t){return Number(t[0].slice(8));});},plan=of(list.filter(function(t){return !t[11];})),d=plan.length?Math.min.apply(null,plan):list.length?Math.max.apply(null,of(list)):day;return d?d+'일':'';}
+function hhDay(list,day){var of=function(L){return L.map(function(t){return Number(t[0].slice(8));});},plan=of(list.filter(function(t){return !t[11];})),d=plan.length?Math.min.apply(null,plan):list.length?Math.max.apply(null,of(list)):day;return d?{t:d+'일',plan:plan.length>0||!list.length}:null;}
 function hhFixed(ym,both,ex){var past=ym<D.now,used={},rows=[];
   fixedXfer(ym).forEach(function(x,i,T){var same=fxShare(x,T,ex.filter(function(t){return nameKey(t[2])===nameKey(x[1]);})),r=same.filter(function(t){return isXfer(t)||t[4]==='현금';});
     if(!r.length&&same.length)return;   // 카드로 낸 달은 카드 쪽에서 셈
