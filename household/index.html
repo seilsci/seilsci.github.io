@@ -270,7 +270,7 @@ details.grp .tx{font-size:12.5px}
 <div class="modal" id="modal"><div class="sheet"><div class="sh-h"><button class="x" id="mx">✕</button><b id="mt"></b><div class="sh-sum" id="ms"></div><div class="chips" id="mc"></div></div><div class="sh-b" id="mb"></div></div></div>
 <script>
 (function(){
-  var ls=window.localStorage,U=ls.getItem('hh_u'),K=ls.getItem('hh_k'),HB='720c114e';
+  var ls=window.localStorage,U=ls.getItem('hh_u'),K=ls.getItem('hh_k'),HB='99ff7693';
   function msg(t,btn){var bs='font-size:15px;padding:8px 14px;margin:0 8px 8px 0';
     document.body.insertAdjacentHTML('afterbegin','<div style="font:14px sans-serif;padding:16px;max-width:520px;margin:0 auto">'+t+(btn?'<p>'+(btn>1?'<button id="hhRl" style="'+bs+'">다시 불러오기</button>':'')+'<button id="hhRe" style="'+bs+'">주소·키 다시 입력</button></p>':'')+'</div>');
     var b=document.getElementById('hhRe');if(b)b.onclick=function(){ls.removeItem('hh_u');ls.removeItem('hh_k');location.reload();};
@@ -1468,14 +1468,14 @@ function openGuri(){var a=maOf(D.now),s=a['구리수철']||0,h=a['구리이화']
       ok:function(r){if(r&&r.ma)for(var my in r.ma)setMa(my,r.ma[my]);var ts=(r&&r.tuples)||[];
         if(ts.length)patchTxs(ts.map(adjT));else if(DRAW[PAGE])DRAW[PAGE]();toast('구리 '+m[1]+' 저장했어요');}});};
 }
-function savAccs(){var A=D.accounts||{head:[],rows:[]},H=A.head,cm=H.indexOf('자금'),cx=H.indexOf('만기'),cp=H.indexOf('지급'),t=today();
-  return A.rows.filter(function(r){return isSavAcc(H,r)&&!isLump(String(r[0]))&&(isOpen(String(r[0]))||String(r[cx])>=t);}).sort(function(a,b){var x=isOpen(String(a[0])),y=isOpen(String(b[0]));return x!==y?(x?1:-1):String(a[cx])<String(b[cx])?-1:1;})
+function savAccs(){var A=D.accounts||{head:[],rows:[]},H=A.head,cm=H.indexOf('자금'),cx=H.indexOf('만기'),cp=H.indexOf('지급'),ym=today().slice(0,7);
+  return A.rows.filter(function(r){return isSavAcc(H,r)&&!isLump(String(r[0]))&&(isOpen(String(r[0]))||String(r[cx]).slice(0,7)>ym);}).sort(function(a,b){var x=isOpen(String(a[0])),y=isOpen(String(b[0]));return x!==y?(x?1:-1):String(a[cx])<String(b[cx])?-1:1;})
     .map(function(r){return {name:String(r[0]).trim(),bal:typeof r[cm]==='number'?r[cm]:0,row:r[H.length],pay:cp>=0?savPay(r[cp]):null};});}
 function openSav(){var F=cashAccs(),T=savAccs(),a=F[0],
     list=function(){return T.map(function(b,i){return {acc:b,on:$('svT').querySelector('[data-v="'+i+'"]').classList.contains('on'),amt:Math.round(pgAmt($('sv'+i).value))||0};});},
     mine=function(){return list().filter(function(x){return x.on;});},sumOf=function(L){return L.reduce(function(s,x){return s+x.amt;},0);};
   openPop('정기적금 이체');$('ms').textContent=today()+' · 거래 탭에 적금마다 조정 두 줄';
-  if(!F.length||!T.length){$('mb').innerHTML='<div class="fm"><div class="note">'+(F.length?'통장 탭에 만기 날짜가 남은 적금이 없어요.':'통장 탭에 수시입출금 통장이 없어요.')+'</div></div>';return;}
+  if(!F.length||!T.length){$('mb').innerHTML='<div class="fm"><div class="note">'+(F.length?'통장 탭에 이번 달에 넣을 적금이 없어요.':'통장 탭에 수시입출금 통장이 없어요.')+'</div></div>';return;}
   $('mb').innerHTML=savHtml(F,T);
   var draw=function(){var L=list(),v=sumOf(mine());   // 적금마다 지금 잔액 → 넣은 뒤, 맨 위는 뺄 통장과 합계
       $('svTop').innerHTML=mvBox('svA',esc(a.name),a.bal)+'<div style="flex:0 0 30px;display:flex;align-items:center;justify-content:center;color:#1a7f5a">'+MVARR+'</div>'+mvBox('svB','적금 '+mine().length+'개',v);
