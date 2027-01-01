@@ -241,7 +241,7 @@ details.grp .tx{font-size:12.5px}
 .nsr>div:first-child{display:grid;grid-template-columns:1fr 96px;gap:6px;margin-top:6px}.nsr .nsA{text-align:right}.nsr .hint{text-align:right;margin:2px 0 0}.nsr .plst{margin-top:2px}#nsT .kv{margin-top:12px}
 /* 컴퓨터 탭: 부품 한 줄(.pcr) = 종류(누구 것) · 제품 · 값, 둘째 줄에 산 날·메모. 산 날마다의 묶음은 뉴스킨과 같은 .nsg */
 .pcr{display:grid;grid-template-columns:56px 1fr auto;gap:0 8px;align-items:baseline;padding:7px 0;border-bottom:1px solid var(--grid);font-size:13.5px;line-height:20px;word-break:keep-all;overflow-wrap:anywhere;break-inside:avoid}.pcr.lo>span:nth-child(2){font-size:12.5px;letter-spacing:-.6px;word-spacing:-.5px}.pcr .k{font-size:11.5px;font-weight:600;color:var(--t2)}.pcr .a{text-align:right;font-variant-numeric:tabular-nums}
-.pcr small{grid-column:2/4;font-size:11px;line-height:17px;letter-spacing:-.3px;color:var(--t3);margin-top:1px}.pcr i{font-style:normal;font-size:10px;line-height:14px;display:inline-block;color:var(--t2);border:1px solid var(--grid);border-radius:5px;padding:0 4px;margin-left:4px;white-space:nowrap;font-weight:400}.who .pcr{grid-template-columns:80px 1fr auto;column-gap:6px}#pcK~.chk{display:flex;font-size:14px;color:var(--t1);margin:12px 0 2px}
+.pcr small{grid-column:2/4;font-size:11px;line-height:17px;letter-spacing:-.3px;color:var(--t3);margin-top:1px}.pcr i{font-style:normal;font-size:10px;line-height:14px;display:inline-block;color:var(--t2);border:1px solid var(--grid);border-radius:5px;padding:0 4px;margin-left:4px;white-space:nowrap;font-weight:400}.who .pcr{grid-template-columns:80px 1fr auto;column-gap:6px}.who .k{display:flex;justify-content:space-between;align-items:baseline}#pcK~.chk{display:flex;font-size:14px;color:var(--t1);margin:12px 0 2px}
 @media (min-width:1000px){.nsd{column-count:2;column-gap:32px}.nsg{break-inside:avoid}.nsl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:32px;align-items:start}}
 .stamp{text-align:center;font-size:10.5px;color:var(--t2);margin-top:6px}
 </style></head>
@@ -277,7 +277,7 @@ details.grp .tx{font-size:12.5px}
 <div class="modal" id="modal"><div class="sheet"><div class="sh-h"><button class="x" id="mx">✕</button><b id="mt"></b><div class="sh-sum" id="ms"></div><div class="chips" id="mc"></div></div><div class="sh-b" id="mb"></div></div></div>
 <script>
 (function(){
-  var ls=window.localStorage,U=ls.getItem('hh_u'),K=ls.getItem('hh_k'),HB='eaa5644c';
+  var ls=window.localStorage,U=ls.getItem('hh_u'),K=ls.getItem('hh_k'),HB='c5e325ac';
   function msg(t,btn){var bs='font-size:15px;padding:8px 14px;margin:0 8px 8px 0';
     document.body.insertAdjacentHTML('afterbegin','<div style="font:14px sans-serif;padding:16px;max-width:520px;margin:0 auto">'+t+(btn?'<p>'+(btn>1?'<button id="hhRl" style="'+bs+'">다시 불러오기</button>':'')+'<button id="hhRe" style="'+bs+'">주소·키 다시 입력</button></p>':'')+'</div>');
     var b=document.getElementById('hhRe');if(b)b.onclick=function(){ls.removeItem('hh_u');ls.removeItem('hh_k');location.reload();};
