@@ -267,7 +267,7 @@ details.grp .tx{font-size:12.5px}
 <div class="modal" id="modal"><div class="sheet"><div class="sh-h"><button class="x" id="mx">✕</button><b id="mt"></b><div class="sh-sum" id="ms"></div><div class="chips" id="mc"></div></div><div class="sh-b" id="mb"></div></div></div>
 <script>
 (function(){
-  var ls=window.localStorage,U=ls.getItem('hh_u'),K=ls.getItem('hh_k'),HB='a97aeec4';
+  var ls=window.localStorage,U=ls.getItem('hh_u'),K=ls.getItem('hh_k'),HB='61240d8e';
   function msg(t,btn){var bs='font-size:15px;padding:8px 14px;margin:0 8px 8px 0';
     document.body.insertAdjacentHTML('afterbegin','<div style="font:14px sans-serif;padding:16px;max-width:520px;margin:0 auto">'+t+(btn?'<p>'+(btn>1?'<button id="hhRl" style="'+bs+'">다시 불러오기</button>':'')+'<button id="hhRe" style="'+bs+'">주소·키 다시 입력</button></p>':'')+'</div>');
     var b=document.getElementById('hhRe');if(b)b.onclick=function(){ls.removeItem('hh_u');ls.removeItem('hh_k');location.reload();};
@@ -1516,7 +1516,7 @@ function bankOf(ym,item){return ((D.bankBy||{})[item]||{})[ym]||'';}   // 지난
 function bankList(ym,item){var L=cpParse(bankOf(ym,item));
   if(item==='수시입출금'){accNames(cashAccs()).forEach(function(x){if(!L.some(function(c){return c.name===x;}))L.push({name:x,amt:0});});L.sort(function(a,b){return accRank(a.name)-accRank(b.name);});}
   return L;}
-function bankSub(ym,item){return bankOf(ym,item)?bankList(ym,item).map(function(c){return esc(c.name)+' '+won(c.amt);}).join('<br>'):'';}
+function bankSub(ym,item){var L=ym===D.now&&item==='수시입출금'?cashAccs().map(function(a){return {name:a.name,amt:a.bal};}):bankOf(ym,item)?bankList(ym,item):[];return L.map(function(c){return esc(c.name)+' '+won(c.amt);}).join('<br>');}
 function bankPop(ym,item){var was=bankOf(ym,item),L=bankList(ym,item),n=Number(ym.slice(5)),orig=D.ma.filter(function(r){return r[0]===ym;});
   openPop(n+'월 '+item);$('ms').textContent=n+'월 마지막 통장별 잔액';
   $('mb').innerHTML='<div class="fm">'+L.map(function(c,i){return '<div class="kv" style="display:grid;grid-template-columns:1fr 62%;align-items:center"><span>'+esc(c.name)+'</span><input class="amt" id="bk'+i+'" inputmode="numeric" value="'+pgNum(c.amt)+'"></div>';}).join('')+
