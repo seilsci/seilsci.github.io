@@ -114,7 +114,7 @@ function pgFind(o){var S={q:'',ns:30,shown:[]},w=null,tx=null,asked='',tm=0,seq=
 <link rel="preconnect" href="https://script.google.com"><link rel="preconnect" href="https://script.googleusercontent.com">
 <script>/* 처음 열기 자료(tdBoot)를 화면 코드(약 150KB)를 읽기 전에 먼저 요청(2026-12-14, 주식점수 LITE_P·순위컷 __GK와 같음).
    TDA.post = 서버 부르기(공통 pgPost: 1.5초 뒤 두 번 더, once면 한 번만). TDA.B = 판 번호(build.py가 넣음) */
-var TDA={B:'a095388f',boot:null,post:function(fn,args,u,k,once,ka){return pgPost(u,k,fn,args,once,null,ka);}};   // 서버 부르기 = 공통 pgPost(tools/pages/common.js)
+var TDA={B:'d1e0db18',boot:null,post:function(fn,args,u,k,once,ka){return pgPost(u,k,fn,args,once,null,ka);}};   // 서버 부르기 = 공통 pgPost(tools/pages/common.js)
 /* 2026-12-18 시트 나누기: 할 일 탭(TDA.TS 함수)은 '할 일' 웹 앱(td_u·td_k), 가계부 부분(todoHh·검색·예정 줄 확정 등)은 가계부 웹 앱(hh_u·hh_k)에 동시에 물음.
    할 일을 먼저 그리고 가계부 부분은 오는 대로 채움, 가계부 쪽이 실패해도 할 일은 열림. td_u가 없으면 열 때 할 일 주소·키를 물음. */
 TDA.TS={tdBoot:1,todoSave:1,todoDel:1,todoDone:1,todoImport:1,todoOps:1,hcDone:1,ddSave:1,ddDel:1,ddImport:1,prSave:1,prDel:1,prImport:1,prPregSet:1,loveSet:1,dySave:1,dyDel:1,moSave:1,moDel:1,moOrder:1,frSave:1,frDel:1,rpNmSet:1,nvList:2,nvSave:2,nvDel:2};   // 2 = 처음 열기 자료(tdBoot)에 없는 것(네이버 메모)
@@ -149,7 +149,7 @@ button{font-family:inherit;cursor:pointer}
 .rpr textarea{min-height:260px;resize:vertical;line-height:1.5}.rpr button{flex:0 0 auto;border:0;border-radius:8px;padding:8px 8px;font-size:12.5px;font-weight:600;background:var(--bg);color:var(--c1);white-space:nowrap}
 .hd{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:2px}.hd b{font-size:14.5px;white-space:nowrap}.hd span{font-size:11.5px;color:var(--t2);text-align:right}.hd.red b{color:var(--neg)}
 .addb{display:flex;gap:8px;margin:0 0 10px}.addb button{flex:1;font-size:14px;font-weight:600;border:1px dashed var(--c1);color:var(--c1);background:var(--s);border-radius:10px;padding:10px}
-.tiles{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;margin-bottom:10px}   /* 카드가 몇 개든 한 줄(2026-12-20 사용자), 좁으면 글자는 잘리지 않고 줄바꿈 */.tile{background:var(--s);border-radius:12px;padding:9px 10px;min-width:0;cursor:pointer}.tile small{font-size:10.5px;color:var(--t2);display:block;line-height:1.3;word-break:keep-all;overflow-wrap:anywhere}.tile b{display:block;font-size:16px;margin-top:2px}.tile .x{font-size:11px;color:var(--t2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.tiles{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;margin-bottom:10px}   /* 카드가 몇 개든 한 줄(2026-12-20 사용자), 좁으면 글자는 잘리지 않고 줄바꿈. 글은 가운데(2027-01-02 사용자) */.tile{background:var(--s);border-radius:12px;padding:9px 10px;min-width:0;text-align:center;cursor:pointer}.tile small{font-size:10.5px;color:var(--t2);display:block;line-height:1.3;word-break:keep-all;overflow-wrap:anywhere}.tile b{display:block;font-size:16px;margin-top:2px}.tile .x{font-size:11px;color:var(--t2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
 .tile.st b{color:var(--st)}.tile.vc b{color:var(--me)}.tile.hh b{color:var(--c1)}.tile.dd b{color:var(--dd)}
 @media (max-width:600px){.tiles{gap:6px}.tile{padding:8px 7px}.tile .x{white-space:normal;word-break:keep-all;overflow-wrap:anywhere;line-height:1.3}}   /* 위 .tile 다음에 둬야 덮음 */
 .it{display:grid;grid-template-columns:24px 1fr auto;gap:0 9px;align-items:center;padding:8px 0;border-bottom:1px solid var(--grid)}.it:last-child{border-bottom:0}.it[data-ed],.it[data-dd],.it[data-bill]{cursor:pointer}
