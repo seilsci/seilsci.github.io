@@ -63,7 +63,7 @@ function pgChartOut(){if(pgChart.out)return;pgChart.out=1;
 <meta name="robots" content="noindex,nofollow,noarchive"><title>항공권</title><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="icon" href="icon-192.png" sizes="192x192"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://script.google.com"><link rel="preconnect" href="https://script.googleusercontent.com">
 <script>
-var FL={T0:0,boot:null,B:'e07a7e9c',post:function(fn,args,u,k,ka){return pgPost(u,k,fn,args,false,null,ka);}};
+var FL={T0:0,boot:null,B:'39ff96b8',post:function(fn,args,u,k,ka){return pgPost(u,k,fn,args,false,null,ka);}};
 (function(){try{var u=localStorage.getItem('fl_u'),k=localStorage.getItem('fl_k');if(u&&k){FL.T0=performance.now();FL.boot=FL.post('flightBoot',[],u,k);FL.boot.catch(function(){});}}catch(e){}})();
 </script>
 <style>
@@ -166,7 +166,8 @@ function lineup(v,T,G){var wk=Date.now()-864e5,pr=function(t){var d=duetOf(v,t.k
   T.forEach(function(t){t.pr=pr(t);});
   return T.filter(function(t){return t.main||(t.pr>0&&t.pt>=wk);}).sort(function(a,b){return (b.main-a.main)||((a.pr>0?0:1)-(b.pr>0?0:1))||(a.pr-b.pr);});}
 function moreN(s){s=String(s||'').trim();var m=s.match(/^더\s*보기\s*(\d+)\s*회\s*후$/);return /^첫\s*목록$/.test(s)?'더보기 0회':m?'더보기 '+m[1]+'회':null;}
-function duetOf(v,key){return (v.duet||[]).filter(function(r){return String(r[1])===key;}).map(function(r){var n=moreN(r[7]);return{ts:String(r[0]),t:kms(r[0]),place:r[2],amt:typeof r[3]==='number'?r[3]:Number(String(r[3]).replace(/[^\d.]/g,''))||0,out:r[4],back:r[5],fare:n?(r[6]?r[6]+' · ':'')+n:r[6],memo:n?'':r[7]};}).filter(function(p){return isFinite(p.t)&&p.amt>0;}).sort(function(a,b){return a.t-b.t;});}
+function memoS(t){return String(t||'').replace(/\s*\(로그인·결제 없이[^)]*\)/g,'');}   // 메모에서 늘 똑같은 괄호 글은 안 보임(2027-01-02 사용자 "이 문구 삭제"). 시트에 적힌 것은 그대로
+function duetOf(v,key){return (v.duet||[]).filter(function(r){return String(r[1])===key;}).map(function(r){var n=moreN(r[7]);return{ts:String(r[0]),t:kms(r[0]),place:r[2],amt:typeof r[3]==='number'?r[3]:Number(String(r[3]).replace(/[^\d.]/g,''))||0,out:r[4],back:r[5],fare:n?(r[6]?r[6]+' · ':'')+n:r[6],memo:n?'':memoS(r[7])};}).filter(function(p){return isFinite(p.t)&&p.amt>0;}).sort(function(a,b){return a.t-b.t;});}
 function minLine(P){var last={},out=[];P.forEach(function(p){last[p.src]=p;var m=null;for(var s in last){var q=last[s];if(p.t-q.t<=864e5&&(m===null||q.amt<m.amt))m=q;}if(m)out.push({t:p.t,v:m.amt,from:m});});return out;}
 function candles(line,pts,unit){var m=unit*36e5,o={},ks=[];
   line.forEach(function(p){var k=Math.floor((p.t+9*36e5)/m);if(!o[k]){o[k]={k:k,t:k*m-9*36e5,o:p,c:p,h:p,l:p,n:0,ver:0};ks.push(k);}var c=o[k];c.c=p;if(p.v>c.h.v)c.h=p;if(p.v<c.l.v)c.l=p;});
