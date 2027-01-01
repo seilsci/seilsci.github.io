@@ -193,7 +193,8 @@ details.grp .tx{font-size:12.5px}
 .tw{overflow-x:auto;margin:0 -13px;padding:0 13px}.tb{border-collapse:collapse;font-size:11.5px;white-space:nowrap;font-variant-numeric:tabular-nums}
 .tb th,.tb td{padding:5px 7px;text-align:right;border-bottom:1px solid var(--grid)}.tb th{font-size:10.5px;color:var(--t2);font-weight:600;position:sticky;top:0;background:var(--s)}
 .tb td:first-child,.tb th:first-child{position:sticky;left:0;background:var(--s);text-align:left;font-weight:600}.tb .ng{color:var(--neg)}.tb tr.tot td{font-weight:700;border-top:2px solid var(--t1)}.tb.ctr{margin:0 auto}.tb.ctr th,.tb.ctr td,.tb.ctr td:first-child,.tb.ctr th:first-child{text-align:center}.tb tr.avg td{color:var(--t2);font-weight:600}.tb tr.avg .ng{color:var(--neg)}
-.accs{display:grid;grid-template-columns:repeat(6,auto);justify-content:space-between;column-gap:5px}.acc{grid-column:1/-1;border-bottom:1px solid var(--grid);padding:8px 0;display:grid;grid-template-columns:subgrid;align-items:baseline;line-height:20px;row-gap:1px}.acc b{grid-column:1/4}.acc .a{grid-column:4/7}.acc small{grid-row:2;grid-column:1/-1;justify-self:start;word-break:keep-all;font-variant-numeric:tabular-nums}.acc .c1{grid-column:1}.acc .c2{grid-column:2}.acc .c3{grid-column:3}.acc .c4{grid-column:4}.acc .c5{grid-column:5}.acc .c6{grid-column:6}.acc .cw{grid-column:5/7}.acc .cp{grid-column:4/6}.acc small.end{justify-self:end}   /* 통장: 연·세후·이자·지급·만기·D-가 통장마다 같은 자리에서 시작(2027-01-01 사용자). 폰은 통장들이 여섯 칸을 같이 씀, PC는 칸 비율이 같음. 수시입출금 통장은 '한도 지급'이 만기 칸까지 쓰고 '수시입출금'은 오른쪽 끝("수시입출금을 오른쪽으로 좀 옮기면 될듯해") */
+.tx.ln>.a{font-size:inherit}.tx.ln small{letter-spacing:-.5px;word-spacing:-.5px;word-break:keep-all}   /* 대출 회차: 금액을 왼쪽 글과 같은 크기로, 뺀 통장은 잔액 옆에 두어 선상환차까지 적힌 긴 줄도 한 줄로(2027-01-01 사용자) */
+.accs{display:grid;grid-template-columns:repeat(5,fit-content(100%)) auto;column-gap:6px}.acc{grid-column:1/-1;border-bottom:1px solid var(--grid);padding:8px 0;display:grid;grid-template-columns:subgrid;align-items:baseline;line-height:20px;row-gap:1px}.acc b{grid-column:1/4}.acc .a{grid-column:4/7}.acc small{grid-row:2;grid-column:1/-1;justify-self:start;word-break:keep-all;font-variant-numeric:tabular-nums}.acc .c1{grid-column:1}.acc .c2{grid-column:2}.acc .c3{grid-column:3}.acc .c4{grid-column:4}.acc .c5{grid-column:5}.acc .c6{grid-column:6}.acc .cw{grid-column:5/7}.acc .cp{grid-column:4/6}.acc small.end{justify-self:end}.acc .cw:not(.end){width:0;min-width:100%}   /* 통장: 연·세후·이자·지급·만기·D-가 통장마다 같은 자리에서 시작(2027-01-01 사용자). 폰은 통장들이 여섯 칸을 같이 쓰고 칸마다 글 폭만큼만 써서 앞으로 붙임(남는 폭은 맨 끝 칸, 긴 청약 글은 칸 폭을 넓히지 않게 width 0, "전체적으로 좀 붙여요"), PC는 칸 폭이 같음. 수시입출금 통장은 '한도 지급'이 만기 칸까지 쓰고 '수시입출금'은 오른쪽 끝("수시입출금을 오른쪽으로 좀 옮기면 될듯해") */
 .acc b{font-size:13.5px}.acc .bk{display:inline-block;min-width:2em;margin-right:5px;font-weight:400;color:var(--t2);font-size:12px}.acc .a{text-align:right;font-weight:700;font-size:13.5px}.acc small{line-height:17px;letter-spacing:-.4px;font-size:11px;color:var(--t2)}.acc .soon{color:var(--c2);font-weight:700}
 @media (min-width:1000px){
  .wrap{max-width:1516px;padding:0 28px 30px}.wrap.hd{max-width:none;padding:18px 28px 0}   /* 맨 위 줄은 할 일과 같은 자리(창 끝에서 28px, 2026-12-29 사용자 "오른쪽 위 위치를 맞춰줘"), 본문은 넓은 창에서 가운데 */
@@ -202,7 +203,7 @@ details.grp .tx{font-size:12.5px}
  .cols3{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}.cols3>div{min-width:0}   /* PC도 같은 너비 2단(통장·대출·미래 등, 2026-12-14 사용자) */.cols3>div>.card{margin-bottom:12px}
  #p2 .body>.card{margin:10px 0 0}   /* 주간: 모바일처럼 위아래로, 주 카드만 같은 너비 2개씩(.wkg) */
  #p1 .mon,#p2 .mon{max-width:560px;margin-left:auto;margin-right:auto}
- .accs{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:24px}.acc{grid-column:auto;grid-template-columns:3.6fr 5.6fr 5.6fr 4fr 7.5fr 3.8fr;column-gap:5px}
+ .accs{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:24px}.acc{grid-column:auto;grid-template-columns:43px 60px 66px 40px 80px 1fr;column-gap:6px}
  .tabs{justify-content:center}
  .chips.yc{display:flex;flex-wrap:wrap;justify-content:center}   /* PC는 연도를 한 줄로(모자라면 두 줄, 2026-12-14 사용자) */
  #p3 .tb{margin:0 auto}#p3 .card{text-align:center}   /* 자산표 가운데 */
@@ -271,7 +272,7 @@ details.grp .tx{font-size:12.5px}
 <div class="modal" id="modal"><div class="sheet"><div class="sh-h"><button class="x" id="mx">✕</button><b id="mt"></b><div class="sh-sum" id="ms"></div><div class="chips" id="mc"></div></div><div class="sh-b" id="mb"></div></div></div>
 <script>
 (function(){
-  var ls=window.localStorage,U=ls.getItem('hh_u'),K=ls.getItem('hh_k'),HB='d13c9058';
+  var ls=window.localStorage,U=ls.getItem('hh_u'),K=ls.getItem('hh_k'),HB='d85ae50e';
   function msg(t,btn){var bs='font-size:15px;padding:8px 14px;margin:0 8px 8px 0';
     document.body.insertAdjacentHTML('afterbegin','<div style="font:14px sans-serif;padding:16px;max-width:520px;margin:0 auto">'+t+(btn?'<p>'+(btn>1?'<button id="hhRl" style="'+bs+'">다시 불러오기</button>':'')+'<button id="hhRe" style="'+bs+'">주소·키 다시 입력</button></p>':'')+'</div>');
     var b=document.getElementById('hhRe');if(b)b.onclick=function(){ls.removeItem('hh_u');ls.removeItem('hh_k');location.reload();};
@@ -1597,8 +1598,8 @@ function drawP5(){var el=$('p5');
     kvRow('지금 세로('+esc(last[3])+')대로면 잔액',won(est))+kvRow('그때 원금',won(Math.max(0,(last[4]||0)-est)))+
     '<div class="addb" style="margin:10px 0 0"><button id="lnNext">＋ 이번 회차 상환 입력</button></div></div>';}
   h+='</div><div><div class="card"><h2>회차</h2><p class="cap">누르면 세로를 고치거나 지울 수 있어요(지우기는 마지막 회차만) · 최근 순</p>';
-  done.slice().reverse().forEach(function(x){h+='<div class="tx" data-ln="'+x[0]+'"><span><span style="color:var(--t3)">'+x[1].slice(2).replace(/-/g,'/')+'</span> 세로 '+esc(x[3])+' · 잔액 '+won(x[4]||0)+'</span><span class="a">'+won(x[9])+'</span>'+
-    '<small>원금 '+won(x[5])+' · 이자 '+(typeof x[6]==='number'?won(x[6]):'-')+(x[7]?' · 수수료 '+won(x[7]):'')+(x[8]?' · 선상환차 '+won(x[8]):'')+' · '+esc(x[10])+' 반영'+(x[11]&&x[11]!==LNNO?' · '+esc(x[11]):'')+'</small></div>';});
+  done.slice().reverse().forEach(function(x){h+='<div class="tx ln" data-ln="'+x[0]+'"><span><span style="color:var(--t3)">'+x[1].slice(2).replace(/-/g,'/')+'</span> 세로 '+esc(x[3])+' · 잔액 '+won(x[4]||0)+(x[11]&&x[11]!==LNNO?' '+mini(esc(x[11])):'')+'</span><span class="a">'+won(x[9])+'</span>'+
+    '<small>원금 '+won(x[5])+' · 이자 '+(typeof x[6]==='number'?won(x[6]):'-')+(x[7]?' · 수수료 '+won(x[7]):'')+(x[8]?' · 선상환차 '+won(x[8]):'')+' · '+esc(x[10])+' 반영</small></div>';});
   h+='</div></div><div><div class="card"><h2>변동 금리</h2><p class="cap">적용일마다 실제 금리를 적어 주세요 · 비어 있으면 직전 금리로 계산 · 누르면 입력</p>';
   var soon=String(Number(today.slice(0,4))+1)+today.slice(4),later='';
   LN.rates.forEach(function(q){var on=typeof q[2]==='number',past=q[1]<=today;
