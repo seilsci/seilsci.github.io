@@ -153,6 +153,7 @@ body{margin:0;background:var(--bg);font-family:var(--num,-apple-system),-apple-s
 .wkg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}.wkg>.card{margin:0;padding:10px 7px;min-width:0;display:flex;flex-direction:column}.wct{width:100%;margin-bottom:8px;border-collapse:collapse;font-size:min(12px,2.9vw);margin-top:6px;letter-spacing:-.02em}.wct td{border:1px solid var(--t2);padding:3px 3px;white-space:nowrap;line-height:18px;vertical-align:baseline;font-variant-numeric:tabular-nums}.wct td.n{text-align:center;width:1.2em}.wct td.a{text-align:right}.wct tr.sum td{font-weight:700;border-top:3px double var(--t1)}
 .excb{display:inline-block;margin:6px 0 2px;border:1px dashed var(--line,#ccc);border-radius:999px;background:transparent;color:var(--t2);font:inherit;font-size:12px;padding:4px 10px;cursor:pointer}
 .chkr{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:10px;white-space:nowrap}.chkr .chk,.chkr .excb{margin:0}.chkr .excb{padding:4px 8px}#fNh:empty,#fHint:empty{display:none}   /* #fNh 할인 안내 · #fHint 분류 안내: 글이 없으면 자리도 없앰(날짜·금액과 내용, 내용과 결제 사이) */
+.fxl{display:flex;justify-content:space-between;align-items:center;height:27px}   /* 고정 항목 창의 둘째 줄: 단추가 없는 줄도 있는 줄과 같은 높이 */
 .excb.on{border-style:solid;border-color:var(--c2);color:var(--c2);font-weight:700}
 .ympk{display:flex;flex-direction:column;gap:5px;margin:0 0 8px}.ympk .yy,.ympk .mm{display:flex;gap:4px}.ympk .yy{overflow-x:auto;scrollbar-width:none;justify-content:safe center}   /* 연도 줄 가운데(넘치면 왼쪽부터 밀기, 2026-12-14 사용자) */.ympk .yy::-webkit-scrollbar{display:none}.ympk button{border:0;border-radius:999px;background:var(--grid);color:var(--t2);font:inherit;font-size:12px;font-weight:700;padding:4px 0;white-space:nowrap;cursor:pointer}.ympk .yy button{flex:0 0 auto;padding:4px 12px}.ympk .mm button{flex:1 1 0;min-width:0;background:var(--s)}.ympk button.on{background:var(--t1);color:var(--s)}.ympk button:disabled{opacity:.3;cursor:default}
 #p1 .ympk,#p2 .ympk{max-width:560px;margin-left:auto;margin-right:auto}
@@ -277,7 +278,7 @@ details.grp .tx{font-size:12.5px}
 <div class="modal" id="modal"><div class="sheet"><div class="sh-h"><button class="x" id="mx">✕</button><b id="mt"></b><div class="sh-sum" id="ms"></div><div class="chips" id="mc"></div></div><div class="sh-b" id="mb"></div></div></div>
 <script>
 (function(){
-  var ls=window.localStorage,U=ls.getItem('hh_u'),K=ls.getItem('hh_k'),HB='c5e325ac';
+  var ls=window.localStorage,U=ls.getItem('hh_u'),K=ls.getItem('hh_k'),HB='21e0e831';
   function msg(t,btn){var bs='font-size:15px;padding:8px 14px;margin:0 8px 8px 0';
     document.body.insertAdjacentHTML('afterbegin','<div style="font:14px sans-serif;padding:16px;max-width:520px;margin:0 auto">'+t+(btn?'<p>'+(btn>1?'<button id="hhRl" style="'+bs+'">다시 불러오기</button>':'')+'<button id="hhRe" style="'+bs+'">주소·키 다시 입력</button></p>':'')+'</div>');
     var b=document.getElementById('hhRe');if(b)b.onclick=function(){ls.removeItem('hh_u');ls.removeItem('hh_k');location.reload();};
@@ -550,7 +551,7 @@ function popFixed(kind){
   openPop('고정 '+kind+' 항목');
   var off=function(x){return (x[7]||[]).indexOf(D.now)>=0;},it=D.fixed.items.filter(function(x){return x[0]===kind&&(fcAct(x,D.now)||off(x));}).sort(function(a,b){return off(a)-off(b)||(a[2]||99)-(b[2]||99);}),on=it.filter(function(x){return !off(x);}),tot=0;on.forEach(function(x){tot+=x[3];});   // 이번 달을 뺀 줄은 맨 아래에 '이번 달 뺌'으로(합계에는 안 넣음)
   $('ms').textContent=on.length+'개 · 한 달 '+money(tot)+' · 날짜순';
-  $('mb').innerHTML=it.map(function(x,i){return '<div class="tx"><span>'+esc(x[1])+'</span><span class="a">'+pgNum(x[3])+'</span><small style="grid-column:1/3;display:flex;justify-content:space-between;align-items:center">'+(x[2]?'매월 '+x[2]+'일':'날짜 없음')+(off(x)?' · 이번 달 뺌':'')+skipBtn(x,i)+'</small></div>';}).join('')||'<div class="note">항목 없음</div>';
+  $('mb').innerHTML=it.map(function(x,i){return '<div class="tx"><span>'+esc(x[1])+'</span><span class="a">'+pgNum(x[3])+'</span><small class="fxl">'+(x[2]?'매월 '+x[2]+'일':'날짜 없음')+(off(x)?' · 이번 달 뺌':'')+skipBtn(x,i)+'</small></div>';}).join('')||'<div class="note">항목 없음</div>';
   onTap($('mb'),'[data-fs]',function(b){skipTap(it[Number(b.dataset.fs)],b.dataset.k);});
 }
 function skipRun(x){var n=0,m=nextYm(D.now);while((x[7]||[]).indexOf(m)>=0){n++;m=nextYm(m);}return n;}   // 다음 달부터 이어서 몇 달을 뺐나
