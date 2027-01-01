@@ -63,7 +63,7 @@ function pgChartOut(){if(pgChart.out)return;pgChart.out=1;
 <meta name="robots" content="noindex,nofollow,noarchive"><title>항공권</title><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="icon" href="icon-192.png" sizes="192x192"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://script.google.com"><link rel="preconnect" href="https://script.googleusercontent.com">
 <script>
-var FL={T0:0,boot:null,B:'426a9760',post:function(fn,args,u,k,ka){return pgPost(u,k,fn,args,false,null,ka);}};
+var FL={T0:0,boot:null,B:'e07a7e9c',post:function(fn,args,u,k,ka){return pgPost(u,k,fn,args,false,null,ka);}};
 (function(){try{var u=localStorage.getItem('fl_u'),k=localStorage.getItem('fl_k');if(u&&k){FL.T0=performance.now();FL.boot=FL.post('flightBoot',[],u,k);FL.boot.catch(function(){});}}catch(e){}})();
 </script>
 <style>
@@ -74,7 +74,7 @@ body{margin:0;background:var(--bg);font-family:var(--num,-apple-system),-apple-s
 button{font-family:inherit;cursor:pointer}
 .wrap{max-width:560px;margin:0 auto;padding:14px 12px 28px;box-sizing:border-box}
 @media (min-width:1000px){.wrap{max-width:1100px}.cols{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}.cols>div>.card:first-child{margin-top:0}}
-h1{font-size:20px;margin:2px 0 3px}.sub{color:var(--t2);font-size:13px;line-height:1.55}
+h1{font-size:20px;margin:2px 0 3px}.sub{color:var(--t2);font-size:13px;line-height:1.55}@media (max-width:759px){h1.one{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
 .card{background:var(--s);border-radius:14px;padding:13px 14px;margin-top:12px}
 .ttl{font-weight:700;font-size:14.5px;margin-bottom:6px}
 .chips{display:flex;flex-wrap:nowrap;gap:4px;margin:4px 0 8px;overflow-x:auto;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}.chips button{flex:0 0 auto;white-space:nowrap;border:1px solid var(--grid);border-radius:16px;padding:5px 8px;font-size:12px;background:var(--s);color:var(--t1)}   /* 그래프 단추 7개 한 줄(2026-12-20 사용자 "6시간만 다음줄로 넘어갔는데 버튼이 한줄로"), 아주 좁으면 옆으로 밀기 */
@@ -92,7 +92,7 @@ svg{display:block;width:100%;height:auto;overflow:visible}.g2{display:grid;grid-
 .btn{border:0;border-radius:10px;padding:7px 12px;font-size:12.5px;background:var(--box);color:var(--t1);margin:4px 4px 0 0}
 .err{background:var(--upb);color:var(--up);font-size:12.5px;border-radius:10px;padding:9px 11px;margin-top:10px}
 .okm{background:var(--dnb);color:var(--dn);font-size:12.5px;border-radius:10px;padding:9px 11px;margin-top:10px}
-.lg{font-size:11.5px;line-height:1.45;color:var(--t2);border-bottom:1px solid var(--grid);padding:5px 0}
+.lg{display:flex;align-items:center;min-height:33.5px;font-size:11.5px;line-height:1.45;color:var(--t2);border-bottom:1px solid var(--grid);padding:5px 0}
 a{color:var(--c1)}
 .back{display:inline-block;font-size:13px;text-decoration:none;margin-bottom:6px}
 .hd{background:#1f2430;color:#fff;text-align:center;border-radius:14px;padding:18px 12px 15px}.hd h1{margin:0;font-size:22px}.hd div{opacity:.75;font-size:13px;margin-top:5px}
@@ -108,7 +108,7 @@ a{color:var(--c1)}
 .af{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px;margin-top:6px}.af label{display:block;font-size:12px;color:var(--t2)}.af .w2{grid-column:1/3}.af input,.af select{display:block;width:100%;box-sizing:border-box;margin-top:3px;border:1px solid var(--grid);border-radius:10px;padding:9px 10px;font-size:16px;font-family:inherit;background:var(--s);color:var(--t1)}.af input[autocapitalize]{text-transform:uppercase}.af3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
 .btn.go{background:var(--c1);color:#fff;font-weight:700}
 .tgrid{display:grid;grid-template-columns:minmax(0,1fr);gap:0 12px}@media (min-width:760px){.tgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
-.air{color:var(--t2);font-weight:600}.tc{container-type:inline-size;cursor:pointer;display:flex;flex-direction:column}.tc>.pr{margin-bottom:10px}.tc>.tb{margin-top:auto;display:flex;gap:6px;align-items:stretch}.tb .btn.wide{flex:1;margin:10px 0 0}.btn.del{margin:10px 0 0;padding:11px 12px;font-size:14px;color:#c0392b}.tt{display:flex;justify-content:space-between;align-items:center;gap:8px}.tt b{font-size:18px}.leg{font-size:13.5px;margin-top:6px;line-height:1.45}@media (max-width:759px){.tc .tt b{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.leg{font-size:min(13.5px,3.6cqi);letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}   /* 폰(한 단): 편 한 줄. 3.6cqi에서 시작해 fitLeg가 이 기기 글꼴로 넘치지 않는 가장 큰 크기로 맞춤(2026-12-16) */
+.air{color:var(--t2);font-weight:600}.tc{container-type:inline-size;cursor:pointer;display:flex;flex-direction:column}.tc>.pr{margin-bottom:10px}.tc>.tb{margin-top:auto;display:flex;gap:6px;align-items:stretch}.tb .btn.wide{flex:1;margin:10px 0 0}.btn.del{margin:10px 0 0;padding:11px 12px;font-size:14px;color:#c0392b}.tt{display:flex;justify-content:space-between;align-items:center;gap:8px}.tt b{font-size:18px}.leg{font-size:13.5px;margin-top:6px;line-height:1.45}@media (max-width:759px){.tc .tt b{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.leg{font-size:min(13.5px,3.6cqi);letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}   /* 여정 자세히의 두 편도 같은 줄이기를 씀 */.sub .leg{font-size:13px;margin-top:0;line-height:inherit}   /* 폰(한 단): 편 한 줄. 3.6cqi에서 시작해 fitLeg가 이 기기 글꼴로 넘치지 않는 가장 큰 크기로 맞춤(2026-12-16) */
 .pr{border-top:1px solid var(--grid);margin-top:10px;padding-top:8px}.pr .row{align-items:baseline;white-space:nowrap;font-size:min(1em,4.64cqw)}.pr .row>b{font-size:min(17px,4.93cqw)}.pr .row>b.du{font-size:min(22px,6.38cqw)}/* 좁은 폰에서 '원'만 아랫줄로 가던 것 → 카드 폭에 맞춰 줄임(폭 412부터는 그대로, 2026-12-30 Duet) */@media (min-width:760px) and (max-width:999px){.pr .row{flex-wrap:wrap;font-size:1em}.pr .row>b{font-size:17px;margin-left:auto}.pr .row>b.du{font-size:22px}}/* 두 칸이라 좁은 폭: 글씨를 줄이지 않고 금액을 아랫줄 오른쪽에 *//* 그래프를 누르거나 길게 눌러도 카드가 파랗게 되거나 글자가 골라지지 않게(2026-12-30 사용자 "누를때 이렇게 안되게") */.tc{-webkit-tap-highlight-color:transparent}.spw,.cdl,.dots{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.spk{height:46px;margin-top:4px}.spb{min-height:1.5em;line-height:1.5;margin-top:2px}.spb.b2{min-height:3em}@container (min-width:420px){.spb.b2{min-height:1.5em}}/* 한 줄에 다 들어가는 넓은 카드는 한 줄 자리만 *//* Duet·Google이 함께 있는 카드는 글이 두 줄이 될 때가 있어 미리 두 줄 자리(누를 때마다 카드 길이가 바뀌었음, 2026-12-30 Duet) */.spb span{display:inline-block;vertical-align:top;max-width:100%}/* 좁은 폰에서는 잘리지 않고 다음 줄로 */.btn.wide{display:block;width:100%;margin:10px 0 0;padding:11px;font-size:14px}
 </style></head><body><div class="wrap" id="app"><div class="sub">불러오는 중…</div></div>
 <script>
@@ -229,7 +229,7 @@ function gglBox(p,paid){
 }
 /* ───── 두 화면(여정 자세히·여정 카드 목록)이 같이 쓰는 위 알림과 맨 아래 줄 ───── */
 function msgHtml(){return (MSG?'<div class="err">'+esc(MSG)+(LERR?'<br><button class="btn" data-a="reload">다시 불러오기</button>':'')+'</div>':'')+(OKM?'<div class="okm">'+esc(OKM)+'</div>':'');}
-function footHtml(){return '<div class="foot" style="text-align:center;margin-top:12px;font-size:min(11px,2.85vw)"><span id="flT">'+esc(STAMP)+'</span> · <span id="flNow">'+esc(D.now)+'</span> · <a href="#" data-a="rekey">입력</a></div>';}
+function footHtml(){return '<div class="foot" style="text-align:center;margin-top:12px;font-size:min(11px,2.85vw)"><span id="flT">'+esc(STAMP)+'</span> · <span id="flNow">'+esc(D.now)+'</span> · <a href="#" data-a="rekey" style="white-space:nowrap">입력</a></div>';}
 /* ───── 여정 자세히(?t=일정): 보일 자료 viewOf → 머리 · 지금 값 · 그래프(캔들이나 점) | 기록 · 가격 기록 → 그래프 고르기 ───── */
 function viewOf(v,tr){
   var P=tr.main?rowsOf(v):[],DT=duetOf(v,tr.key),good=goodOf(P),dl=last(DT),now=Date.now(),end=P.length?Math.max(now,last(P).t):now,first=P[0]||DT[0];
@@ -238,7 +238,7 @@ function viewOf(v,tr){
 }
 function headHtml(X){
   var tr=X.tr,d=ddayOf(tr),from=[X.main?'Google 항공편 가격':'',X.dl?'<span style="color:'+DU+'">Duet 직접 확인</span>':''].filter(Boolean).join(' · ');
-  return '<a href="./" data-a="list" class="back">← 여정 목록</a><h1>✈ '+esc(ttl(tr))+'</h1><div class="sub">'+legH(tr.out)+'<br>'+legH(tr.back)+'<br>'+(tr.who?esc(tr.who)+' · ':'')+
+  return '<a href="./" data-a="list" class="back">← 여정 목록</a><h1 class="one">✈ '+esc(ttl(tr))+'</h1><div class="sub"><div class="leg">'+legH(tr.out)+'</div><div class="leg">'+legH(tr.back)+'</div>'+(tr.who?esc(tr.who)+' · ':'')+
     (d!==null?'<b>'+(d>=0?'출발까지 D-'+d:'지난 여정')+'</b> · ':'')+from+'</div>';
 }
 function seenAt(p){return esc(p.place||'')+' ('+dayS(p.ts)+' KST)';}           // Duet이 본 곳과 때
@@ -293,11 +293,12 @@ function logCard(X){
   return '<div class="card"><div class="ttl">기록</div><table><tr><th>받음</th><th>YP731·732</th><th>확인됨</th><th>응답</th><th>남은 한도</th></tr><tr><td>'+td.join('</td><td>')+'</td></tr></table>'+
     '<div class="foot">'+(hasG(v)?planS(v.gplan||{k:0,at:[]})+' · 남은 한도에 맞춰 날마다 다시 정함':'<span class="up">SerpApi 키 없음(스크립트 속성 SERPAPI_KEY)</span>')+(v.on?'':' · <span class="up">자동 실행 꺼짐</span>')+'</div>'+(hasG(v)?shootBtn(v.nowq):'')+'</div>';
 }
-function duetLine(p){return '<span style="color:'+DU+'">● Duet</span> <b>'+esc(p.ts.slice(5))+'</b> · '+amtB(p.amt)+' · '+esc(p.place||'')+(p.fare?' · '+esc(p.fare):'')+(p.out||p.back?'<br>'+legsS(p):'')+(p.memo?'<br>'+esc(p.memo):'');}
-function gglLine(p){return '<span style="color:var(--c1)">● Google</span> <b>'+esc(p.ts.slice(5))+'</b> · '+(p.amt?amtB(p.amt):'—')+(p.ver===1?' · 살 수 있음 확인':'')+(p.out?'<br>'+legsS(p):'')+(p.err?' · <span class="up">'+esc(p.err)+'</span>':'');}
+function lg2(a){a=a.filter(Boolean).join(' · ');return a?'<br>'+a:'';}   // 기록 줄의 둘째 줄: 편과 메모를 한 줄에(따로 두면 그 줄만 높아짐). 둘 다 없으면 첫 줄이 가운데로
+function duetLine(p){return '<span style="color:'+DU+'">● Duet</span> <b>'+esc(p.ts.slice(5))+'</b> · '+amtB(p.amt)+' · '+esc(p.place||'')+(p.fare?' · '+esc(p.fare):'')+lg2([p.out||p.back?legsS(p):'',esc(p.memo||'')]);}
+function gglLine(p){return '<span style="color:var(--c1)">● Google</span> <b>'+esc(p.ts.slice(5))+'</b> · '+(p.amt?amtB(p.amt):'—')+(p.ver===1?' · 살 수 있음 확인':'')+lg2([p.out?legsS(p):''])+(p.err?' · <span class="up">'+esc(p.err)+'</span>':'');}
 function recentCard(X){
   var L=X.DT.map(function(p){return [p,duetLine];}).concat(X.P.map(function(p){return [p,gglLine];})).sort(function(a,b){return b[0].t-a[0].t;}).slice(0,15);
-  return L.length?'<div class="card">'+L.map(function(z){return '<div class="lg">'+z[1](z[0])+'</div>';}).join('')+
+  return L.length?'<div class="card">'+L.map(function(z){return '<div class="lg"><div>'+z[1](z[0])+'</div></div>';}).join('')+
     '<div class="foot">최근 '+L.length+'개 · Duet = Claude Duet이 항공사 사이트에서 직접 본 4명 왕복 값(로그인·결제 없이, 30분 안에 반영) · Google 항공편(SerpApi) 4명 왕복 값</div></div>':'';
 }
 function render(){
@@ -380,7 +381,7 @@ function renderList(){
   fitLeg();app.querySelectorAll('.spk').forEach(function(e,i){SPK[i].box=e.nextElementSibling;pgChart(e,SPK[i]);});
 }
 var LEGS='2027/01/22(금) 08:45~11:20 ICN(T1)-NRT(T2) YP731 · 유나이티드항공';
-function fitTtl(){if(innerWidth>759)return;app.querySelectorAll('.tc .tt b').forEach(function(b){b.style.fontSize='';pgFit(b,.5,10);});}
+function fitTtl(){if(innerWidth>759)return;app.querySelectorAll('.tc .tt b,h1.one').forEach(function(b){b.style.fontSize='';pgFit(b,.5,10);});}
 function fitLeg(){fitTtl();var L=app.querySelectorAll('.leg');if(!L.length||innerWidth>759)return;L.forEach(function(e){e.style.fontSize='';});
   var pr=document.createElement('div');pr.className='leg';pr.style.visibility='hidden';pr.innerHTML=esc(LEGS).replace(/ · (\S+)$/,' <span class="air">· $1</span>');L[0].parentNode.insertBefore(pr,L[0]);
   var f=pgFit(pr,.25,8);pr.remove();L.forEach(function(e){e.style.fontSize=f+'px';});}
